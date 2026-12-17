@@ -87,32 +87,10 @@ public final class HomeScreen {
         }
     }
 
-    /**
-     * Opens the exercise he tapped. When the pack has alternatives for it, he
-     * picks one first and the workout opens on what he picked.
-     */
-    private static void startExercise(final Activity activity, final DataStore data,
-                                      final Navigation navigation, final Models.TrainingDay day,
-                                      final int position) {
-        Models.PlanItem item = day.items.get(position);
-        Models.Exercise original = item.originalExercise != null ? item.originalExercise : item.exercise;
-        final List<Models.Exercise> options = data.exerciseOptions(original);
-        if (options.size() <= 1) {
-            navigation.openWorkout(WorkoutSession.of(day.items, position, dayTitle(activity, day),
-                    data.savedWeights()));
-            return;
-        }
-        ExerciseChooserDialog.show(activity, data,
-                ArabicText.format(activity, R.string.chooser_title), options,
-                item.sets, item.reps,
-                new ExerciseChooserDialog.Listener() {
-                    @Override public void onExerciseChosen(Models.Exercise exercise) {
-                        WorkoutSession session = WorkoutSession.of(day.items, position,
-                                dayTitle(activity, day), data.savedWeights());
-                        session.chooseExercise(exercise);
-                        navigation.openWorkout(session);
-                    }
-                });
+    /** Opens the exercise he tapped. */
+    private static void startExercise(Activity activity, DataStore data,
+                                      Navigation navigation, Models.TrainingDay day, int position) {
+        navigation.openWorkout(WorkoutSession.of(day.items, position, dayTitle(activity, day)));
     }
 
     private static String dayTitle(Activity activity, Models.TrainingDay day) {

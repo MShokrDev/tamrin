@@ -79,23 +79,8 @@ public final class ExercisesScreen {
                     UiKit.RowStyle.COMPACT);
             row.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View view) {
-                    List<Models.Exercise> options = data.exerciseOptions(exercise);
-                    if (options.size() > 1) {
-                        ExerciseChooserDialog.show(activity, data,
-                                ArabicText.format(activity, R.string.chooser_title), options,
-                                exercise.defaultSets, exercise.defaultReps,
-                                new ExerciseChooserDialog.Listener() {
-                                    @Override public void onExerciseChosen(Models.Exercise chosen) {
-                                        navigation.openWorkout(WorkoutSession.single(chosen,
-                                                ArabicText.format(activity, R.string.library_title),
-                                                data.savedWeights()));
-                                    }
-                                });
-                    } else {
-                        navigation.openWorkout(WorkoutSession.single(exercise,
-                                ArabicText.format(activity, R.string.library_title),
-                                data.savedWeights()));
-                    }
+                    navigation.openWorkout(WorkoutSession.single(exercise,
+                            ArabicText.format(activity, R.string.library_title)));
                 }
             });
             body.addView(row);

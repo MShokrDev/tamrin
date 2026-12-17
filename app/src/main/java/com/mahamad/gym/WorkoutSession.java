@@ -1,12 +1,7 @@
 package com.mahamad.gym;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /**
  * The workout in progress: which exercise is on screen, which alternative he
@@ -15,44 +10,32 @@ import java.util.Set;
  */
 public final class WorkoutSession {
 
-    private static final long MILLIS_PER_MINUTE = 60_000L;
-    private static final String MUSCLE_SEPARATOR = " · ";
-
     private final List<Models.PlanItem> items;
     private final String title;
-    private final Map<String, Integer> savedWeights;
-    private final Map<String, Integer> weightsUsed = new HashMap<>();
-    private final List<Models.SessionEntry> completedEntries = new ArrayList<>();
     private long startedAtMs;
 
     private int index;
     private int completedSets;
     private boolean finished;
-    private boolean logged;
     private boolean resumed;
-    private long finishedAtMs;
 
-    private WorkoutSession(List<Models.PlanItem> items, int startIndex, String title,
-                           Map<String, Integer> savedWeights) {
+    private WorkoutSession(List<Models.PlanItem> items, int startIndex, String title) {
         this.items = new ArrayList<>(items);
         this.title = title;
-        this.savedWeights = new HashMap<>(savedWeights);
         this.startedAtMs = System.currentTimeMillis();
         this.index = clamp(startIndex);
     }
 
     /** A session over a training day's list, starting at {@code startIndex}. */
-    public static WorkoutSession of(List<Models.PlanItem> items, int startIndex, String title,
-                                    Map<String, Integer> savedWeights) {
-        return new WorkoutSession(items, startIndex, title, savedWeights);
+    public static WorkoutSession of(List<Models.PlanItem> items, int startIndex, String title) {
+        return new WorkoutSession(items, startIndex, title);
     }
 
     /** A session over one exercise, used when an exercise is opened from the library. */
-    public static WorkoutSession single(Models.Exercise exercise, String title,
-                                        Map<String, Integer> savedWeights) {
+    public static WorkoutSession single(Models.Exercise exercise, String title) {
         List<Models.PlanItem> only = new ArrayList<>();
         only.add(itemFor(exercise));
-        return new WorkoutSession(only, 0, title, savedWeights);
+        return new WorkoutSession(only, 0, title);
     }
 
     private static Models.PlanItem itemFor(Models.Exercise exercise) {
@@ -79,15 +62,6 @@ public final class WorkoutSession {
 
     public boolean isFinished() {
         return finished;
-    }
-
-    /** True once this session has been written to history.json. */
-    public boolean isLogged() {
-        return logged;
-    }
-
-    public void markLogged() {
-        logged = true;
     }
 
     /** True when this session came back from disk after the app was closed mid-workout. */
@@ -127,35 +101,6 @@ public final class WorkoutSession {
         return item == null ? "" : item.reps;
     }
 
-    /** Weight for the exercise on screen: what he set, else what he last used, else the plan. */
-    public Integer weightKg() {
-        Models.PlanItem item = current();
-        if (item == null) return null;
-        Integer used = weightsUsed.get(item.exercise.id);
-        if (used != null) return used;
-        Integer saved = savedWeights.get(item.exercise.id);
-        if (saved != null) return saved;
-        return item.plannedWeightKg;
-    }
-
-    public void setWeight(int weightKg) {
-        Models.PlanItem item = current();
-        if (item == null) return;
-        weightsUsed.put(item.exercise.id, weightKg);
-    }
-
-    /**
-     * Swaps in a different exercise (or an alternative) for the item on screen.
-     * The slot keeps the plan's sets and reps, and the sets already done still
-     * count: a substitute does the same job in the same place.
-     */
-    public void chooseExercise(Models.Exercise exercise) {
-        Models.PlanItem item = current();
-        if (item == null || exercise == null) return;
-        item.exercise = exercise;
-        item.plannedWeightKg = null;
-    }
-
     public boolean hasNext() {
         return index + 1 < items.size();
     }
@@ -176,22 +121,18 @@ public final class WorkoutSession {
         if (finished || isEmpty()) return;
         completedSets++;
         if (completedSets < targetSets()) return;
-        recordCurrentExercise();
         if (hasNext()) {
             moveToNext();
         } else {
             finished = true;
-            finishedAtMs = System.currentTimeMillis();
         }
     }
 
     /** Skips the current exercise. Returns false when it was the last one. */
     public boolean skipCurrent() {
         if (finished || isEmpty()) return false;
-        if (completedSets > 0) recordCurrentExercise();
         if (!hasNext()) {
             finished = true;
-            finishedAtMs = System.currentTimeMillis();
             return false;
         }
         moveToNext();
@@ -201,64 +142,6 @@ public final class WorkoutSession {
     private void moveToNext() {
         index++;
         completedSets = 0;
-    }
-
-    private void recordCurrentExercise() {
-        Models.SessionEntry entry = new Models.SessionEntry();
-        entry.exerciseId = current().exercise.id;
-        entry.sets = completedSets;
-        entry.weightKg = weightsUsed.get(entry.exerciseId);
-        completedEntries.add(entry);
-    }
-
-    // ----------------------------------------------------------- the log
-
-    /** What was actually completed, in the order it was done. */
-    public List<Models.SessionEntry> completedEntries() {
-        return Collections.unmodifiableList(completedEntries);
-    }
-
-    public int loggedExerciseCount() {
-        return completedEntries.size();
-    }
-
-    public int loggedSetCount() {
-        int total = 0;
-        for (Models.SessionEntry entry : completedEntries) total += entry.sets;
-        return total;
-    }
-
-    public int elapsedMinutes() {
-        long end = finished ? finishedAtMs : System.currentTimeMillis();
-        long minutes = Math.round((end - startedAtMs) / (float) MILLIS_PER_MINUTE);
-        return (int) Math.max(minutes, 1);
-    }
-
-    /** The session as it will be written to history.json. */
-    public Models.Session buildLog(android.content.Context context, DataStore data) {
-        Models.Session session = new Models.Session();
-        session.isoDate = ArabicText.todayIso();
-        session.minutes = elapsedMinutes();
-        session.entries.addAll(completedEntries);
-        session.focus = focusOf(context, data);
-        return session;
-    }
-
-    /** The muscle groups actually trained, in the order they were trained. */
-    private String focusOf(android.content.Context context, DataStore data) {
-        Set<String> muscles = new LinkedHashSet<>();
-        for (Models.SessionEntry entry : completedEntries) {
-            Models.Exercise exercise = data.exerciseById(entry.exerciseId);
-            if (exercise == null) continue;
-            String muscle = ArabicText.muscle(context, exercise.muscle);
-            if (!muscle.isEmpty()) muscles.add(muscle);
-        }
-        StringBuilder focus = new StringBuilder();
-        for (String muscle : muscles) {
-            if (focus.length() > 0) focus.append(MUSCLE_SEPARATOR);
-            focus.append(muscle);
-        }
-        return focus.toString();
     }
 
     // ------------------------------------------------------- saving progress
@@ -282,21 +165,9 @@ public final class WorkoutSession {
                 entry.put("original", item.originalExercise == null ? "" : item.originalExercise.id);
                 entry.put("sets", item.sets);
                 entry.put("reps", item.reps);
-                if (item.plannedWeightKg != null) entry.put("plannedWeight", item.plannedWeightKg);
-                Integer used = item.exercise == null ? null : weightsUsed.get(item.exercise.id);
-                if (used != null) entry.put("weight", used);
                 itemArray.put(entry);
             }
             json.put("items", itemArray);
-            org.json.JSONArray entryArray = new org.json.JSONArray();
-            for (Models.SessionEntry entry : completedEntries) {
-                org.json.JSONObject object = new org.json.JSONObject();
-                object.put("exercise", entry.exerciseId);
-                object.put("sets", entry.sets);
-                if (entry.weightKg != null) object.put("weight", entry.weightKg);
-                entryArray.put(object);
-            }
-            json.put("entries", entryArray);
             return json;
         } catch (org.json.JSONException e) {
             throw new IllegalStateException("could not write the session", e);
@@ -322,32 +193,13 @@ public final class WorkoutSession {
                 if (item.originalExercise == null) item.originalExercise = exercise;
                 item.sets = entry.optInt("sets", 0);
                 item.reps = entry.optString("reps", "");
-                if (entry.has("plannedWeight")) item.plannedWeightKg = entry.optInt("plannedWeight");
                 restoredItems.add(item);
             }
             WorkoutSession session = new WorkoutSession(restoredItems, object.optInt("index", 0),
-                    object.optString("title", ""), data.savedWeights());
+                    object.optString("title", ""));
             session.startedAtMs = object.optLong("startedAtMs", System.currentTimeMillis());
             session.completedSets = object.optInt("completedSets", 0);
             session.finished = object.optBoolean("finished", false);
-            org.json.JSONArray entryArray = object.optJSONArray("entries");
-            if (entryArray != null) {
-                for (int i = 0; i < entryArray.length(); i++) {
-                    org.json.JSONObject entry = entryArray.optJSONObject(i);
-                    if (entry == null) continue;
-                    Models.SessionEntry saved = new Models.SessionEntry();
-                    saved.exerciseId = entry.optString("exercise", "");
-                    saved.sets = entry.optInt("sets", 0);
-                    if (entry.has("weight")) saved.weightKg = entry.optInt("weight");
-                    session.completedEntries.add(saved);
-                }
-            }
-            for (int i = 0; i < itemArray.length(); i++) {
-                org.json.JSONObject entry = itemArray.optJSONObject(i);
-                if (entry == null || !entry.has("weight")) continue;
-                Models.Exercise exercise = session.items.get(i).exercise;
-                if (exercise != null) session.weightsUsed.put(exercise.id, entry.optInt("weight"));
-            }
             session.resumed = true;
             return session;
         } catch (org.json.JSONException e) {

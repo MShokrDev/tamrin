@@ -41,8 +41,6 @@ public final class Models {
         public Exercise exercise;
         public int sets;
         public String reps = "";
-        /** Weight in kg from plan.json, or null when it sets none. */
-        public Integer plannedWeightKg;
 
     }
 
@@ -64,37 +62,10 @@ public final class Models {
         public static final String FIGURE_CODE = "code";
 
         /** Shown when settings.json is missing a value, so no row is ever blank. */
-        public static final String DEFAULT_GOAL = "تنشيف العضل";
-        public static final String DEFAULT_LANGUAGE = "العربية";
-        public static final String DEFAULT_UNITS = "كجم · سم";
         public static final String DEFAULT_VERSION = "1.0";
 
-        /** 0 means he has not told the app yet; the screen shows a dash instead of a number. */
-        public double weightKg;
-        public int heightCm;
-        public String goal = DEFAULT_GOAL;
-        public final List<String> trainingDayCodes = new ArrayList<>();
-        public boolean reminderEnabled;
-        public String language = DEFAULT_LANGUAGE;
-        public String units = DEFAULT_UNITS;
         public String appVersion = DEFAULT_VERSION;
         public String figureMode = FIGURE_IMAGES;
-    }
-
-    /** One exercise as it was actually done, inside a logged session. */
-    public static final class SessionEntry {
-        public String exerciseId = "";
-        public int sets;
-        /** Weight used, or null when none was recorded. */
-        public Integer weightKg;
-    }
-
-    /** One entry of history.json: a session the app logged. */
-    public static final class Session {
-        public String isoDate = "";
-        public String focus = "";
-        public int minutes;
-        public final List<SessionEntry> entries = new ArrayList<>();
     }
 
     private Models() {}

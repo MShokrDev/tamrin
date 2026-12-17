@@ -74,16 +74,6 @@ public final class Icons {
             canvas.drawLine(x, bounds.centerY() - half, x, bounds.centerY() + half, paint);
         }
     }
-
-    public static void clock(Canvas canvas, RectF bounds, Paint paint) {
-        float radius = Math.min(bounds.width(), bounds.height()) * CLOCK_RADIUS;
-        canvas.drawCircle(bounds.centerX(), bounds.centerY(), radius, paint);
-        canvas.drawLine(bounds.centerX(), bounds.centerY(),
-                bounds.centerX(), bounds.centerY() - radius * CLOCK_HAND, paint);
-        canvas.drawLine(bounds.centerX(), bounds.centerY(),
-                bounds.centerX() + radius * CLOCK_HAND_SIDE, bounds.centerY(), paint);
-    }
-
     public static void person(Canvas canvas, RectF bounds, Paint paint) {
         float width = bounds.width();
         float height = bounds.height();

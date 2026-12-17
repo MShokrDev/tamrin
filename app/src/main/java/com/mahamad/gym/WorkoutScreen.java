@@ -7,20 +7,13 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * The active exercise: progress through the day, the drawing, the prescription,
- * the weight he can set, the version of the exercise he chose, and what comes
- * next. Finishing the last set of the last exercise hands over to the finished
- * screen, which is what writes the session to the log.
+ * and what comes next. Finishing the last set of the last exercise ends the
+ * workout and clears the saved progress.
  */
 public final class WorkoutScreen {
 
-    private static final int WEIGHT_STEP_KG = 1;
-    private static final int FIRST_WEIGHT_KG = 20;
-    private static final int MAX_WEIGHT_KG = 400;
     /** The word plan.json uses for a hold counted in seconds. */
     private static final String SECONDS_WORD = "ثانية";
 
@@ -37,7 +30,6 @@ public final class WorkoutScreen {
         }
 
         final Models.Exercise exercise = session.chosenExercise();
-        final List<Models.Exercise> options = chooserOptions(data, session);
 
         if (session.isResumed()) {
             TextView note = UiKit.text(activity,
@@ -51,6 +43,7 @@ public final class WorkoutScreen {
                     Design.dp(activity, Dimens.WORKOUT_ALTERNATIVE_HEIGHT),
                     Dimens.WORKOUT_ALTERNATIVE_TOP_GAP));
         }
+
         screen.body.addView(UiKit.fixedText(activity,
                 ArabicText.format(activity, R.string.workout_counter,
                         ArabicText.digits(session.position()), ArabicText.digits(session.size())),
@@ -89,13 +82,7 @@ public final class WorkoutScreen {
                 ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.WORKOUT_META_BOX),
                 Dimens.WORKOUT_META_TOP_GAP));
 
-        if (options.size() > 1) {
-            screen.body.addView(alternativeRow(activity, data, navigation, session, exercise, options),
-                    UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.WRAP_CONTENT, Dimens.WORKOUT_ALTERNATIVE_TOP_GAP));
-        }
-
-        screen.body.addView(weightAwareStatCard(activity, data, navigation, session),
+        screen.body.addView(statCard(activity, session),
                 UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
                         Design.dp(activity, Dimens.STAT_CARD_HEIGHT_WORKOUT),
                         Dimens.WORKOUT_STATS_TOP_GAP));
@@ -107,14 +94,6 @@ public final class WorkoutScreen {
 
         attachFooter(activity, screen, navigation, session);
         return screen.root;
-    }
-
-    /** The plan's exercise for this slot, then every alternative the pack has for it. */
-    static List<Models.Exercise> chooserOptions(DataStore data, WorkoutSession session) {
-        Models.PlanItem item = session.current();
-        if (item == null) return new ArrayList<>();
-        Models.Exercise original = item.originalExercise != null ? item.originalExercise : item.exercise;
-        return data.exerciseOptions(original);
     }
 
     private static LinearLayout titleRow(Activity activity, String title, Models.Exercise exercise) {
@@ -143,7 +122,7 @@ public final class WorkoutScreen {
         return progress;
     }
 
-    /** "جهاز · صدر · ٤ مجموعات" for the exercise on screen, substitute included. */
+    /** "جهاز · صدر · ٤ مجموعات" for the exercise on screen. */
     private static String metaLine(Activity activity, WorkoutSession session) {
         Models.Exercise exercise = session.chosenExercise();
         return ArabicText.format(activity, R.string.workout_meta,
@@ -152,52 +131,16 @@ public final class WorkoutScreen {
                 ArabicText.digits(session.targetSets()));
     }
 
-    /** Shows which version he is on and reopens the chooser. */
-    private static TextView alternativeRow(final Activity activity, final DataStore data,
-                                           final Navigation navigation, final WorkoutSession session,
-                                           Models.Exercise chosen, final List<Models.Exercise> options) {
-        boolean isOriginal = session.current().originalExercise == chosen
-                || session.current().originalExercise.id.equals(chosen.id);
-        String label = isOriginal
-                ? ArabicText.format(activity, R.string.workout_alternative_change)
-                : ArabicText.format(activity, R.string.workout_alternative_chosen,
-                        ArabicText.choiceLabel(chosen.arabicName));
-        TextView row = UiKit.text(activity, label, Dimens.WORKOUT_ALTERNATIVE_SIZE,
-                Design.TEXT_PRIMARY, Design.MEDIUM);
-        row.setGravity(Gravity.CENTER);
-        row.setBackground(UiKit.roundedBackground(activity, Dimens.WORKOUT_ALTERNATIVE_RADIUS,
-                Design.SURFACE_CHIP));
-        row.setLayoutParams(UiKit.layoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                Design.dp(activity, Dimens.WORKOUT_ALTERNATIVE_HEIGHT)));
-        row.setClickable(true);
-        row.setFocusable(true);
-        row.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                ExerciseChooserDialog.show(activity, data,
-                        ArabicText.format(activity, R.string.chooser_title), options,
-                        session.targetSets(), session.reps(),
-                        new ExerciseChooserDialog.Listener() {
-                            @Override public void onExerciseChosen(Models.Exercise exercise) {
-                                session.chooseExercise(exercise);
-                                navigation.openWorkout(session);
-                            }
-                        });
-            }
-        });
-        return row;
-    }
-
-    /** The design's three stats, with the weight cell editable in place. */
-    private static LinearLayout weightAwareStatCard(final Activity activity, final DataStore data,
-                                                    final Navigation navigation,
-                                                    final WorkoutSession session) {
+    /** The design's two stats: how many sets of how many, and the reps or hold. */
+    private static LinearLayout statCard(final Activity activity, final WorkoutSession session) {
         LinearLayout card = UiKit.horizontalRow(activity);
         card.setBackground(UiKit.roundedBackground(activity, Dimens.STAT_CARD_RADIUS, Design.SURFACE_STAT));
         card.setLayoutParams(UiKit.layoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 Design.dp(activity, Dimens.STAT_CARD_HEIGHT_WORKOUT)));
 
         card.addView(statCell(activity,
-                        ArabicText.digits(session.completedSets()) + "/" + ArabicText.digits(session.targetSets()),
+                        ArabicText.digits(session.completedSets()) + "/"
+                                + ArabicText.digits(session.targetSets()),
                         ArabicText.format(activity, R.string.stat_set)),
                 UiKit.layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         card.addView(separator(activity), separatorParams(activity));
@@ -207,9 +150,6 @@ public final class WorkoutScreen {
                                 timed ? withoutSecondsWord(session.reps()) : session.reps())),
                         ArabicText.format(activity,
                                 timed ? R.string.stat_seconds : R.string.stat_reps)),
-                UiKit.layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        card.addView(separator(activity), separatorParams(activity));
-        card.addView(weightCell(activity, data, navigation, session),
                 UiKit.layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         return card;
     }
@@ -251,110 +191,6 @@ public final class WorkoutScreen {
         return UiKit.layoutParams(Design.dp(activity, Dimens.DIVIDER_HEIGHT),
                 Design.dp(activity, Dimens.STAT_CARD_HEIGHT_WORKOUT
                         * Dimens.STAT_SEPARATOR_HEIGHT_RATIO));
-    }
-
-    /** − value + , and tapping the value types an exact weight. */
-    private static LinearLayout weightCell(final Activity activity, final DataStore data,
-                                           final Navigation navigation, final WorkoutSession session) {
-        final Models.Exercise exercise = session.chosenExercise();
-        LinearLayout cell = UiKit.verticalColumn(activity);
-        cell.setGravity(Gravity.CENTER);
-
-        LinearLayout stepper = UiKit.horizontalRow(activity);
-        stepper.setGravity(Gravity.CENTER);
-        stepper.addView(stepButton(activity, R.string.weight_decrease,
-                new View.OnClickListener() {
-                    @Override public void onClick(View view) {
-                        changeWeight(activity, data, navigation, session, -WEIGHT_STEP_KG);
-                    }
-                }));
-        stepper.addView(weightValue(activity, data, navigation, session, exercise));
-        stepper.addView(stepButton(activity, R.string.weight_increase,
-                new View.OnClickListener() {
-                    @Override public void onClick(View view) {
-                        changeWeight(activity, data, navigation, session, WEIGHT_STEP_KG);
-                    }
-                }));
-        cell.addView(stepper, UiKit.layoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                Design.dp(activity, Dimens.STAT_VALUE_BOX)));
-
-        TextView label = UiKit.text(activity, ArabicText.format(activity, R.string.stat_kg),
-                Dimens.STAT_LABEL_SIZE, Design.TEXT_MUTED, Design.REGULAR);
-        label.setGravity(Gravity.CENTER);
-        cell.addView(label, UiKit.layoutParamsWithTopMargin(activity,
-                ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.STAT_LABEL_BOX),
-                Dimens.STAT_VALUE_LABEL_GAP));
-        return cell;
-    }
-
-    private static TextView stepButton(Activity activity, int labelRes, View.OnClickListener listener) {
-        TextView button = UiKit.text(activity, ArabicText.format(activity, labelRes),
-                Dimens.WEIGHT_STEP_SIZE, Design.TEXT_PRIMARY, Design.BOLD);
-        button.setGravity(Gravity.CENTER);
-        button.setBackground(UiKit.roundedBackground(activity, Dimens.WEIGHT_STEP_RADIUS,
-                Design.SURFACE_CHIP));
-        button.setClickable(true);
-        button.setFocusable(true);
-        button.setOnClickListener(listener);
-        button.setLayoutParams(UiKit.layoutParams(Design.dp(activity, Dimens.WEIGHT_STEP_WIDTH),
-                Design.dp(activity, Dimens.STAT_VALUE_BOX)));
-        return button;
-    }
-
-    private static TextView weightValue(final Activity activity, final DataStore data,
-                                        final Navigation navigation, final WorkoutSession session,
-                                        Models.Exercise exercise) {
-        Integer weight = session.weightKg();
-        boolean missing = weight == null;
-        String text = missing
-                ? ArabicText.format(activity, R.string.value_missing)
-                : ArabicText.digits(weight);
-        // The dash stands for "no weight yet", so it is drawn small and muted:
-        // at the bold value size it reads like another minus beside the stepper.
-        TextView value = UiKit.text(activity, text,
-                missing ? Dimens.STAT_LABEL_SIZE : Dimens.STAT_VALUE_SIZE,
-                missing ? Design.TEXT_MUTED : Design.TEXT_PRIMARY,
-                missing ? Design.MEDIUM : Design.BOLD);
-        value.setGravity(Gravity.CENTER);
-        value.setClickable(true);
-        value.setFocusable(true);
-        value.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                NumberInputDialog.show(activity,
-                        ArabicText.format(activity, R.string.weight_dialog_title),
-                        session.weightKg() == null ? FIRST_WEIGHT_KG : session.weightKg(),
-                        0, MAX_WEIGHT_KG, new NumberInputDialog.Listener() {
-                            @Override public void onValue(int value) {
-                                applyWeight(activity, data, navigation, session, value);
-                            }
-                        });
-            }
-        });
-        return value;
-    }
-
-    /**
-     * Steps the weight. With no weight set yet the first tap lands on the
-     * starting weight rather than 1 kg, so he is not tapping twenty times.
-     */
-    private static void changeWeight(Activity activity, DataStore data, Navigation navigation,
-                                     WorkoutSession session, int delta) {
-        Integer current = session.weightKg();
-        if (current == null && delta < 0) return;
-        int next;
-        if (current == null) {
-            next = FIRST_WEIGHT_KG;
-        } else {
-            next = Math.max(0, Math.min(MAX_WEIGHT_KG, current + delta));
-        }
-        applyWeight(activity, data, navigation, session, next);
-    }
-
-    private static void applyWeight(Activity activity, DataStore data, Navigation navigation,
-                                    WorkoutSession session, int weightKg) {
-        session.setWeight(weightKg);
-        data.saveWeight(session.chosenExercise().id, weightKg);
-        navigation.openWorkout(session);
     }
 
     private static LinearLayout nextBlock(final Activity activity, final Navigation navigation,

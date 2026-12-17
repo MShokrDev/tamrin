@@ -19,10 +19,8 @@ import android.widget.TextView;
  */
 public class MainActivity extends Activity implements Navigation {
 
-    static final int REQUEST_NOTIFICATIONS = 42;
-
     private static final int[] TAB_LABELS = {
-            R.string.nav_home, R.string.nav_progress, R.string.nav_history, R.string.nav_account};
+            R.string.nav_home, R.string.nav_progress, R.string.nav_account};
 
     private DataStore data;
     private FrameLayout content;
@@ -46,7 +44,6 @@ public class MainActivity extends Activity implements Navigation {
         super.onResume();
         if (data == null) return;
         data.reload();
-        if (data.settings().reminderEnabled) ReminderScheduler.scheduleNext(this);
         if (!showingWorkout && !showingLibrary) showTab(activeTab);
     }
 
@@ -166,16 +163,12 @@ public class MainActivity extends Activity implements Navigation {
         showingLibrary = false;
         workoutSession = session;
         if (session.isFinished()) {
-            if (!session.isLogged()) {
-                data.logSession(session.buildLog(this, data));
-                session.markLogged();
-            }
             data.clearSavedWorkout();
-            setContent(WorkoutFinishedScreen.create(this, data, this, session));
-        } else {
-            data.saveWorkout(session.toJson().toString());
-            setContent(WorkoutScreen.create(this, data, this, session));
+            showTab(TAB_HOME);
+            return;
         }
+        data.saveWorkout(session.toJson().toString());
+        setContent(WorkoutScreen.create(this, data, this, session));
         highlightTab(TAB_HOME);
     }
 
@@ -186,17 +179,10 @@ public class MainActivity extends Activity implements Navigation {
         highlightTab(TAB_HOME);
     }
 
-    @Override public void showSessionDetails(Models.Session session) {
-        SessionDialog.show(this, data, session);
-    }
-
     private void showTab(int tab) {
         showingWorkout = false;
         showingLibrary = false;
         switch (tab) {
-            case TAB_HISTORY:
-                setContent(HistoryScreen.create(this, data, this));
-                break;
             case TAB_PROGRESS:
                 setContent(ProgressScreen.create(this, data, this));
                 break;
@@ -223,24 +209,6 @@ public class MainActivity extends Activity implements Navigation {
             tabLabels[i].setTextColor(color);
             ((UiKit.TabIconView) tabIcons[i]).setColor(color);
         }
-    }
-
-    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions,
-                                                    int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode != REQUEST_NOTIFICATIONS) return;
-        boolean granted = grantResults.length > 0
-                && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
-        if (granted) {
-            data.settings().reminderEnabled = true;
-            data.saveSettings();
-            ReminderScheduler.setEnabled(this, true);
-        } else {
-            android.widget.Toast.makeText(this,
-                    ArabicText.format(this, R.string.reminder_permission_needed),
-                    android.widget.Toast.LENGTH_LONG).show();
-        }
-        showTab(TAB_ACCOUNT);
     }
 
     @Override public void onBackPressed() {

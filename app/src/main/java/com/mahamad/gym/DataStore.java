@@ -27,8 +27,8 @@ import java.util.Map;
  * <p>The bundled assets are seeded once into the app's data folder so the files
  * can be edited by hand. Reads always come from that folder. Three things are
  * written back by the app itself, and each write only touches its own keys so a
- * hand edit survives: the session log (history.json), the weights he picked
- * (weights.json) and the settings he changed (settings.json).</p>
+ * hand edit survives: the settings he changed (settings.json) and a workout he
+ * has not finished yet (workout.json).</p>
  */
 public final class DataStore {
 
@@ -38,8 +38,6 @@ public final class DataStore {
     private static final String EXERCISES_FILE = "exercises.json";
     private static final String PLAN_FILE = "plan.json";
     private static final String SETTINGS_FILE = "settings.json";
-    private static final String HISTORY_FILE = "history.json";
-    private static final String WEIGHTS_FILE = "weights.json";
     /** The workout in progress, so a killed app does not lose the sets already done. */
     private static final String WORKOUT_FILE = "workout.json";
     private static final Charset UTF_8 = Charset.forName("UTF-8");
@@ -48,12 +46,9 @@ public final class DataStore {
     private final Context context;
     private final File dataFolder;
     private final Map<String, Models.Exercise> exerciseById = new HashMap<>();
-    private final Map<String, List<Models.Exercise>> alternativesByExerciseId = new HashMap<>();
-    private final Map<String, Integer> savedWeights = new HashMap<>();
 
     private List<Models.Exercise> exercises = new ArrayList<>();
     private List<Models.TrainingDay> trainingDays = new ArrayList<>();
-    private List<Models.Session> sessions = new ArrayList<>();
     private Models.Settings settings = new Models.Settings();
 
     public DataStore(Context context) {
@@ -80,10 +75,6 @@ public final class DataStore {
         return Collections.unmodifiableList(exercises);
     }
 
-    public List<Models.Session> sessions() {
-        return Collections.unmodifiableList(sessions);
-    }
-
     public Models.Settings settings() {
         return settings;
     }
@@ -93,22 +84,7 @@ public final class DataStore {
     }
 
     /** Alternatives that stand in for {@code exerciseId}, in pack order. */
-    public List<Models.Exercise> alternativesFor(String exerciseId) {
-        List<Models.Exercise> found = alternativesByExerciseId.get(exerciseId);
-        return found == null ? Collections.<Models.Exercise>emptyList() : found;
-    }
-
     /** The plan's exercise first, then every alternative the pack offers for it. */
-    public List<Models.Exercise> exerciseOptions(Models.Exercise original) {
-        List<Models.Exercise> options = new ArrayList<>();
-        if (original == null) return options;
-        options.add(original);
-        for (Models.Exercise alternative : alternativesFor(original.id)) {
-            if (!alternative.id.equals(original.id)) options.add(alternative);
-        }
-        return options;
-    }
-
     /**
      * What the library lists: the pack's own exercises. The alternates are not
      * separate entries there, because they are reached by choosing an exercise
@@ -122,19 +98,11 @@ public final class DataStore {
         return result;
     }
 
-    public Map<String, Integer> savedWeights() {
-        return Collections.unmodifiableMap(savedWeights);
-    }
-
     public android.content.Context context() {
         return context;
     }
 
     /** The weight he last used for this exercise, or null when he never set one. */
-    public Integer savedWeightFor(String exerciseId) {
-        return savedWeights.get(exerciseId);
-    }
-
     public File dataFolder() {
         return dataFolder;
     }
@@ -182,41 +150,7 @@ public final class DataStore {
         return trainingDays.size();
     }
 
-    public int totalSessions() {
-        return sessions.size();
-    }
-
-    public int totalExercisesInHistory() {
-        int total = 0;
-        for (Models.Session session : sessions) total += session.entries.size();
-        return total;
-    }
-
     /** Sessions logged in the current month, which is what the history header claims. */
-    public int sessionsThisMonth() {
-        int total = 0;
-        for (Models.Session session : sessions) {
-            if (isThisMonth(session.isoDate)) total++;
-        }
-        return total;
-    }
-
-    public int exercisesThisMonth() {
-        int total = 0;
-        for (Models.Session session : sessions) {
-            if (isThisMonth(session.isoDate)) total += session.entries.size();
-        }
-        return total;
-    }
-
-    public int minutesThisMonth() {
-        int total = 0;
-        for (Models.Session session : sessions) {
-            if (isThisMonth(session.isoDate)) total += session.minutes;
-        }
-        return total;
-    }
-
     /** "2026-12-17" is in this month when its year and month match today's. */
     private static boolean isThisMonth(String isoDate) {
         String today = ArabicText.todayIso();
@@ -224,42 +158,8 @@ public final class DataStore {
                 && isoDate.substring(0, 7).equals(today.substring(0, 7));
     }
 
-    public int totalMinutesInHistory() {
-        int total = 0;
-        for (Models.Session session : sessions) total += session.minutes;
-        return total;
-    }
-
     /** Exercises logged per muscle code, in the design's muscle order. */
-    public Map<String, Integer> exercisesPerMuscle() {
-        Map<String, Integer> counts = new HashMap<>();
-        for (Models.Session session : sessions) {
-            for (Models.SessionEntry entry : session.entries) {
-                Models.Exercise exercise = exerciseById.get(entry.exerciseId);
-                String muscle = exercise == null ? "" : exercise.muscle;
-                if (muscle.isEmpty()) continue;
-                Integer current = counts.get(muscle);
-                counts.put(muscle, current == null ? 1 : current + 1);
-            }
-        }
-        return counts;
-    }
-
     /** Heaviest weight recorded per exercise id, most recent value winning ties. */
-    public Map<String, Integer> bestWeightPerExercise() {
-        Map<String, Integer> best = new HashMap<>();
-        for (Models.Session session : sessions) {
-            for (Models.SessionEntry entry : session.entries) {
-                if (entry.weightKg == null) continue;
-                Integer current = best.get(entry.exerciseId);
-                if (current == null || entry.weightKg > current) {
-                    best.put(entry.exerciseId, entry.weightKg);
-                }
-            }
-        }
-        return best;
-    }
-
     // ------------------------------------------------- workout in progress
 
     /** The saved workout, or null when there is none. */
@@ -285,13 +185,8 @@ public final class DataStore {
         for (Models.Exercise exercise : exercises) {
             exerciseById.put(exercise.id, exercise);
         }
-        buildAlternatives();
         trainingDays = loadTrainingDays();
         settings = loadSettings();
-        trainingDays = onlyChosenDays(trainingDays, settings);
-        savedWeights.clear();
-        savedWeights.putAll(loadWeights());
-        sessions = loadSessions();
     }
 
     private List<Models.Exercise> loadExercises() {
@@ -323,43 +218,6 @@ public final class DataStore {
      * offered anywhere: the pack carries copies of exercises that are already in the
      * list, and showing one of those as an alternative to itself would be a fake row.
      */
-    private void buildAlternatives() {
-        alternativesByExerciseId.clear();
-        for (Models.Exercise candidate : exercises) {
-            if (!candidate.isAlternative()) continue;
-            String ownerId = ownerIdOf(candidate);
-            if (ownerId == null) continue;
-            List<Models.Exercise> list = alternativesByExerciseId.get(ownerId);
-            if (list == null) {
-                list = new ArrayList<>();
-                alternativesByExerciseId.put(ownerId, list);
-            }
-            list.add(candidate);
-        }
-    }
-
-    private String ownerIdOf(Models.Exercise alternative) {
-        String stated = alternative.alternativeOf;
-        if (stated != null && !stated.isEmpty()) {
-            return exerciseById.containsKey(stated) ? stated : null;
-        }
-        return null;
-    }
-
-    /**
-     * Keeps the plan days he has switched on in settings. The chips are the plan: a day he
-     * turned off is not offered on home, and its exercises stay untouched in plan.json.
-     */
-    private List<Models.TrainingDay> onlyChosenDays(List<Models.TrainingDay> days,
-                                                    Models.Settings settings) {
-        if (settings.trainingDayCodes.isEmpty()) return days;
-        List<Models.TrainingDay> kept = new ArrayList<>();
-        for (Models.TrainingDay day : days) {
-            if (settings.trainingDayCodes.contains(day.dayCode)) kept.add(day);
-        }
-        return kept;
-    }
-
     private List<Models.TrainingDay> loadTrainingDays() {
         List<Models.TrainingDay> result = new ArrayList<>();
         JSONArray array = readArray(PLAN_FILE, "days");
@@ -389,9 +247,6 @@ public final class DataStore {
                 item.exercise = exerciseById.get(json.optString("id", ""));
                 item.sets = json.optInt("sets", 0);
                 item.reps = json.optString("reps", "");
-                if (json.has("kg") && !json.isNull("kg")) {
-                    item.plannedWeightKg = json.optInt("kg", 0);
-                }
             }
             if (item.exercise == null) continue; // unknown id: keep the rest of the day
             item.originalExercise = item.exercise;
@@ -407,147 +262,25 @@ public final class DataStore {
         if (json == null) return result;
         try {
             JSONObject object = new JSONObject(json);
-            result.weightKg = object.optDouble("weight_kg", 0);
-            result.heightCm = object.optInt("height_cm", 0);
-            result.goal = object.optString("goal", Models.Settings.DEFAULT_GOAL);
-            result.reminderEnabled = object.optBoolean("reminder", false);
-            result.language = object.optString("language", Models.Settings.DEFAULT_LANGUAGE);
-            result.units = object.optString("units", Models.Settings.DEFAULT_UNITS);
             result.appVersion = object.optString("version", Models.Settings.DEFAULT_VERSION);
             result.figureMode = object.optString("figure", Models.Settings.FIGURE_IMAGES);
-            JSONArray days = object.optJSONArray("workout_days");
-            if (days != null) {
-                for (int i = 0; i < days.length(); i++) {
-                    result.trainingDayCodes.add(days.optString(i, ""));
-                }
-            }
         } catch (JSONException e) {
             Log.w(TAG, "bad " + SETTINGS_FILE, e);
         }
         return result;
     }
 
-    private Map<String, Integer> loadWeights() {
-        Map<String, Integer> result = new HashMap<>();
-        String json = readText(WEIGHTS_FILE);
-        if (json == null) return result;
-        try {
-            JSONObject weights = new JSONObject(json).optJSONObject("weights");
-            if (weights == null) return result;
-            java.util.Iterator<String> keys = weights.keys();
-            while (keys.hasNext()) {
-                String key = keys.next();
-                result.put(key, weights.optInt(key, 0));
-            }
-        } catch (JSONException e) {
-            Log.w(TAG, "bad " + WEIGHTS_FILE, e);
-        }
-        return result;
-    }
-
-    private List<Models.Session> loadSessions() {
-        List<Models.Session> result = new ArrayList<>();
-        JSONArray array = readArray(HISTORY_FILE, "sessions");
-        if (array == null) return result;
-        for (int i = 0; i < array.length(); i++) {
-            JSONObject json = array.optJSONObject(i);
-            if (json == null) continue;
-            Models.Session session = new Models.Session();
-            session.isoDate = json.optString("date", "");
-            session.focus = json.optString("focus", "");
-            session.minutes = json.optInt("minutes", 0);
-            JSONArray entries = json.optJSONArray("exercises");
-            if (entries != null) {
-                for (int j = 0; j < entries.length(); j++) {
-                    Object raw = entries.opt(j);
-                    Models.SessionEntry entry = new Models.SessionEntry();
-                    if (raw instanceof String) {
-                        entry.exerciseId = (String) raw;
-                    } else if (raw instanceof JSONObject) {
-                        JSONObject entryJson = (JSONObject) raw;
-                        entry.exerciseId = entryJson.optString("id", "");
-                        entry.sets = entryJson.optInt("sets", 0);
-                        if (entryJson.has("kg") && !entryJson.isNull("kg")) {
-                            entry.weightKg = entryJson.optInt("kg", 0);
-                        }
-                    }
-                    if (!entry.exerciseId.isEmpty()) session.entries.add(entry);
-                }
-            }
-            result.add(session);
-        }
-        return result;
-    }
-
     // ----------------------------------------------------------------- write
-
-    /** Appends a finished session to history.json and re-reads it. */
-    public void logSession(Models.Session session) {
-        try {
-            JSONObject root = readJsonObjectOrEmpty(HISTORY_FILE, "sessions");
-            JSONArray array = root.optJSONArray("sessions");
-            if (array == null) {
-                array = new JSONArray();
-                root.put("sessions", array);
-            }
-            array.put(toJson(session));
-            writeText(HISTORY_FILE, root.toString(JSON_INDENT));
-            sessions = loadSessions();
-        } catch (JSONException e) {
-            Log.w(TAG, "could not log the session", e);
-        }
-    }
-
-    /** Remembers the weight he picked for an exercise. */
-    public void saveWeight(String exerciseId, int weightKg) {
-        savedWeights.put(exerciseId, weightKg);
-        try {
-            JSONObject root = readJsonObjectOrEmpty(WEIGHTS_FILE, "weights");
-            JSONObject weights = root.optJSONObject("weights");
-            if (weights == null) {
-                weights = new JSONObject();
-                root.put("weights", weights);
-            }
-            weights.put(exerciseId, weightKg);
-            writeText(WEIGHTS_FILE, root.toString(JSON_INDENT));
-        } catch (JSONException e) {
-            Log.w(TAG, "could not save the weight", e);
-        }
-    }
 
     /** Saves the settings he changed, leaving every other key in the file alone. */
     public void saveSettings() {
         try {
             JSONObject root = readJsonObjectOrEmpty(SETTINGS_FILE, null);
-            root.put("weight_kg", settings.weightKg);
-            root.put("height_cm", settings.heightCm);
-            root.put("goal", settings.goal);
-            root.put("reminder", settings.reminderEnabled);
             root.put("figure", settings.figureMode);
-            JSONArray days = new JSONArray();
-            for (String code : settings.trainingDayCodes) days.put(code);
-            root.put("workout_days", days);
             writeText(SETTINGS_FILE, root.toString(JSON_INDENT));
         } catch (JSONException e) {
             Log.w(TAG, "could not save the settings", e);
         }
-    }
-
-    private JSONObject toJson(Models.Session session) throws JSONException {
-        JSONObject json = new JSONObject();
-        json.put("date", session.isoDate);
-        json.put("focus", session.focus);
-        json.put("minutes", session.minutes);
-        JSONArray entries = new JSONArray();
-        for (Models.SessionEntry entry : session.entries) {
-            JSONObject entryJson = new JSONObject();
-            entryJson.put("id", entry.exerciseId);
-            entryJson.put("sets", entry.sets);
-            if (entry.weightKg != null) entryJson.put("kg", entry.weightKg);
-            entries.put(entryJson);
-        }
-        json.put("exercises", entries);
-        return json;
     }
 
     /** The file's JSON object, or a fresh one when the file is missing or broken. */
