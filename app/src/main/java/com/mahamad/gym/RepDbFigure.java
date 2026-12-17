@@ -24,7 +24,7 @@ public final class RepDbFigure {
     private static final String EXTENSION = ".webp";
 
     /** Tamrin's exercise id to the dataset's, only where it is the same movement. */
-    private static final Map<String, String> IDS = new HashMap<>();
+    static final Map<String, String> IDS = new HashMap<>();
     /** Loaded pictures, kept for the life of the app: they are small and read once. */
     private static final Map<String, Bitmap> CACHE = new HashMap<>();
 
@@ -49,7 +49,7 @@ public final class RepDbFigure {
         IDS.put("seated-dumbbell-press-alt-shoulderpressm", "seated-db-press");
         IDS.put("cable-lateral-raise", "cable-lateral-raise");
         IDS.put("lateral-raise-machine-alt-cablelateral", "plate-loaded-lateral-raise");
-        IDS.put("upright-row", "ez-bar-upright-row");
+        IDS.put("upright-row", "upright-row");
         IDS.put("face-pull", "face-pull");
         IDS.put("reverse-pec-deck", "machine-reverse-fly");
         IDS.put("full-can-raise", "lateral-raise");
@@ -57,7 +57,6 @@ public final class RepDbFigure {
         IDS.put("cable-curl", "cable-curl");
         IDS.put("machine-preacher-curl-alt-cablecurl", "machine-preacher-curl");
         IDS.put("barbell-curl", "barbell-curl");
-        IDS.put("machine-preacher-curl", "machine-preacher-curl");
         IDS.put("rope-pushdown", "tricep-pushdown");
         IDS.put("bar-pushdown-alt-ropepushdown", "v-bar-tricep-pushdown");
         IDS.put("overhead-cable-extension", "cable-overhead-tricep-extension");
@@ -74,13 +73,12 @@ public final class RepDbFigure {
         IDS.put("seated-leg-curl", "seated-leg-curl");
         IDS.put("lying-leg-curl-alt-seatedlegcurl", "leg-curl");
         IDS.put("stiff-leg-deadlift", "stiff-leg-deadlift");
-        IDS.put("hip-thrust-machine", "hip-thrust");
+        IDS.put("hip-thrust-machine", "smith-machine-hip-thrust");
         IDS.put("abductor-machine", "hip-abduction");
         IDS.put("band-lateral-walk-alt-abductor", "banded-lateral-walk");
-        IDS.put("sumo-squat-alt-adductor", "sumo-squat");
+        IDS.put("sumo-squat-alt-adductor", "db-sumo-squat");
         IDS.put("hanging-leg-raise", "hanging-leg-raise");
         IDS.put("standing-calf-raise", "standing-calf-raise");
-        IDS.put("leg-press-calf-raise-alt-calfraise", "machine-calf-raise");
         IDS.put("seated-calf-raise", "seated-calf-raise");
         IDS.put("reverse-calf-raise", "kettlebell-tibialis-raise");
         IDS.put("cable-crunch", "cable-crunch");
@@ -90,17 +88,10 @@ public final class RepDbFigure {
         IDS.put("side-plank", "side-plank");
         IDS.put("cable-seated-twist", "seated-spinal-twist");
         IDS.put("dumbbell-side-bend", "dumbbell-side-bend");
-        IDS.put("machine-neck-flexion", "isometric-neck-side");
         // The second pass over the whole dataset. These eight have no exercise with the
         // same name; each is the closest movement the dataset has for the same muscle.
-        IDS.put("prone-y-raise", "band-pull-apart");
-        IDS.put("cable-internal-rotation", "cable-external-rotation");
-        IDS.put("dumbbell-pronation", "wrist-roller");
-        IDS.put("dumbbell-supination", "db-reverse-wrist-curl");
-        IDS.put("adductor-machine", "banded-standing-hip-adduction");
+        IDS.put("adductor-machine", "hip-adduction");
         IDS.put("cable-hip-external-rotation", "banded-clamshell");
-        IDS.put("abdominal-vacuum", "bear-plank-hold");
-        IDS.put("machine-neck-extension", "isometric-neck-side");
     }
 
     private RepDbFigure() {}

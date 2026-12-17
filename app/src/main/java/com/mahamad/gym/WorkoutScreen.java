@@ -216,7 +216,7 @@ public final class WorkoutScreen {
     /** The rep range or hold under the description line: «١٠-١٢ تكرار» or «٣٠-٤٠ ثانية». */
     private static TextView repsLine(Activity activity, WorkoutSession session) {
         TextView view = UiKit.text(activity, ArabicText.format(activity, R.string.workout_reps_line,
-                        ArabicText.leftToRight(session.reps())),
+                        session.reps()),
                 Dimens.WORKOUT_REPS_SIZE, Design.TEXT_MUTED, Design.REGULAR);
         view.setGravity(Gravity.CENTER);
         return view;

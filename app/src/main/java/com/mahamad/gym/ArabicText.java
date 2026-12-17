@@ -51,8 +51,32 @@ public final class ArabicText {
                 out.append(ch);
             }
         }
+        return rangeOrder(out.toString());
+    }
+
+    /**
+     * A range must read small to large: «١٠-١٢», never «١٢-١٠». The hyphen is neutral,
+     * so on a right-to-left page it takes the direction of the line and splits the two
+     * numbers around it. One left-to-right mark on each side of the hyphen is what holds
+     * the two halves in the order they were written; stronger overrides do not.
+     */
+    private static String rangeOrder(String value) {
+        StringBuilder out = new StringBuilder(value.length() + 8);
+        for (int i = 0; i < value.length(); i++) {
+            char ch = value.charAt(i);
+            boolean before = i > 0 && value.charAt(i - 1) == LEFT_TO_RIGHT_MARK.charAt(0);
+            boolean after = i + 1 < value.length()
+                    && value.charAt(i + 1) == LEFT_TO_RIGHT_MARK.charAt(0);
+            if (ch == '-' && !before && !after) {
+                out.append(LEFT_TO_RIGHT_MARK).append(ch).append(LEFT_TO_RIGHT_MARK);
+            } else {
+                out.append(ch);
+            }
+        }
         return out.toString();
     }
+
+    private static final String LEFT_TO_RIGHT_MARK = "\u200E";
 
     public static String digits(int value) {
         return digits(String.valueOf(value));
@@ -65,7 +89,7 @@ public final class ArabicText {
      * around it are not enough once the numbers are Arabic-Indic digits.
      */
     public static String leftToRight(String value) {
-        return "\u202D" + value + "\u202C";
+        return LEFT_TO_RIGHT_MARK + rangeOrder(value) + LEFT_TO_RIGHT_MARK;
     }
 
     private static final String ALTERNATIVE_PREFIX = "بديل:";

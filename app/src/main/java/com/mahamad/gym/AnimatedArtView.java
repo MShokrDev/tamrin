@@ -2,6 +2,7 @@ package com.mahamad.gym;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.Rect;
 import android.util.AttributeSet;
 import android.widget.ImageView;
@@ -18,7 +19,11 @@ public final class AnimatedArtView extends ImageView {
     /** How much slower than the figure's own timing this view plays. */
     private static final int SPEED_DIVISOR = 2;
 
+    /** How big the quiet word in an empty tile is. */
+    private static final float MISSING_MARKER_SIZE_SP = 12f;
+
     private ExerciseFigure figure;
+    private CharSequence markerText;
     private int frameIndex;
     private boolean ticking;
     private boolean finished;
@@ -118,9 +123,29 @@ public final class AnimatedArtView extends ImageView {
         postDelayed(advance, Math.max(1, delay));
     }
 
+    /** The quiet word in an empty tile: this exercise has no picture in this style. */
+    private void drawMissingMarker(Canvas canvas) {
+        CharSequence marker = markerText;
+        if (marker == null || marker.length() == 0) return;
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(Design.TEXT_MUTED);
+        paint.setTextSize(Design.dp(getContext(), MISSING_MARKER_SIZE_SP));
+        paint.setTextAlign(Paint.Align.CENTER);
+        paint.setTypeface(Design.REGULAR);
+        float centreY = getHeight() / 2f - (paint.descent() + paint.ascent()) / 2f;
+        canvas.drawText(marker.toString(), getWidth() / 2f, centreY, paint);
+    }
+
+    /** What an empty tile says, or null for nothing. */
+    void setMarker(CharSequence text) {
+        markerText = text;
+        invalidate();
+    }
+
     @Override protected void onDraw(Canvas canvas) {
         if (figure == null) {
             super.onDraw(canvas);
+            drawMissingMarker(canvas);
             return;
         }
         Rect bounds = new Rect(getPaddingLeft(), getPaddingTop(),

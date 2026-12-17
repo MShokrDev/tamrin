@@ -834,7 +834,7 @@
       "name": "Machine shrug",
       "ar": "شراغ على الجهاز",
       "img": "dumbbell-shrug-alt-machineshrug.gif",
-      "equip": "dumbbell",
+      "equip": "machine",
       "sets": 4,
       "reps": "10-12"
     },

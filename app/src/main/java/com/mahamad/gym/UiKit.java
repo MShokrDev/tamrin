@@ -224,6 +224,7 @@ public final class UiKit {
             // The type he chose has nothing for this exercise: the tile stays empty and
             // says so quietly, instead of borrowing another type's picture.
             view.setContentDescription(context.getString(R.string.figure_missing));
+            view.setMarker(context.getString(R.string.figure_missing));
         }
         return view;
     }
