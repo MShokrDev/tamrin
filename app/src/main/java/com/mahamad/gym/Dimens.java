@@ -181,6 +181,9 @@ public final class Dimens {
     public static final float PLAN_ERROR_TOP_GAP = 8f;
     public static final int PLAN_EXERCISE_ROW_HEIGHT = 60;
     public static final float PLAN_EXERCISE_NAME_SIZE = 15f;
+    /** The app's own switch: the track and the knob that slides in it. */
+    public static final int TOGGLE_WIDTH = 48;
+    public static final int TOGGLE_HEIGHT = 28;
     /** The short message at the bottom of a page. */
     public static final float FLASH_TEXT_SIZE = 14f;
     public static final float FLASH_RADIUS = 14f;

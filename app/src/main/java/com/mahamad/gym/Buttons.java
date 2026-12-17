@@ -29,7 +29,7 @@ public final class Buttons {
     private static final int PRESS_OUT_MS = 140;
 
     public static TextView primary(Activity activity, CharSequence label) {
-        return filled(activity, label, Design.ACTION, Design.TEXT_ON_LIGHT,
+        return filled(activity, label, Design.ACTION, Design.TEXT_PRIMARY,
                 Dimens.BUTTON_HEIGHT, Dimens.BUTTON_TEXT_SIZE);
     }
 
@@ -39,7 +39,7 @@ public final class Buttons {
     }
 
     public static TextView destructive(Activity activity, CharSequence label) {
-        return filled(activity, label, Design.DANGER, Design.TEXT_ON_LIGHT,
+        return filled(activity, label, Design.DANGER, Design.TEXT_PRIMARY,
                 Dimens.BUTTON_HEIGHT, Dimens.BUTTON_TEXT_SIZE);
     }
 

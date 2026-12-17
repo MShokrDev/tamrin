@@ -200,16 +200,12 @@ public final class UiKit {
 
     // -------------------------------------------------------------- controls
 
-    public static TextView primaryButton(Context context, CharSequence label) {
-        TextView button = text(context, label, Dimens.BUTTON_TEXT_SIZE, Design.TEXT_ON_LIGHT, Design.BOLD);
-        button.setGravity(Gravity.CENTER);
-        button.setBackground(roundedBackground(context, Dimens.BUTTON_HEIGHT / 2f, Design.TEXT_PRIMARY));
-        button.setLayoutParams(layoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                Design.dp(context, Dimens.BUTTON_HEIGHT)));
-        button.setClickable(true);
-        button.setFocusable(true);
-        Buttons.press(button);
-        return button;
+    /**
+     * The page's one action. It is the shared primary button, so it is the same blue
+     * with the same press feedback as every other primary in the app.
+     */
+    public static TextView primaryButton(android.app.Activity activity, CharSequence label) {
+        return Buttons.primary(activity, label);
     }
 
     /** Art tile: the exercise drawing on a rounded card. */

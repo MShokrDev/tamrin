@@ -335,47 +335,29 @@ public final class PlanEditorScreen {
                         Dimens.SETTINGS_LABEL_SIZE, Design.TEXT_PRIMARY, Design.BOLD),
                 UiKit.layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        final android.widget.Switch toggle = new android.widget.Switch(activity);
-        toggle.setChecked(draft.reminder);
-        toggle.setText("");
+        final ToggleView toggle = new ToggleView(activity, draft.reminder);
         toggle.setContentDescription(ArabicText.format(activity, R.string.plan_reminder_row));
-        toggle.setPadding(0, 0, Design.dp(activity, Dimens.PAGE_PADDING), 0);
-        styleSwitch(activity, toggle);
-        toggle.setClickable(true);
-        toggle.setFocusable(true);
         toggle.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
-                // The switch has already flipped itself by the time this runs, so its
-                // own state is the new value.
-                draft.reminder = toggle.isChecked();
+                toggle.flip();
+                draft.reminder = toggle.isOn();
             }
         });
-        row.addView(toggle);
+        LinearLayout.LayoutParams toggleParams = UiKit.layoutParams(
+                Design.dp(activity, Dimens.TOGGLE_WIDTH),
+                Design.dp(activity, Dimens.TOGGLE_HEIGHT));
+        toggleParams.setMarginEnd(Design.dp(activity, Dimens.PAGE_PADDING));
+        row.addView(toggle, toggleParams);
         // The whole row is the target: tapping the word flips the same switch.
         row.setClickable(true);
         row.setFocusable(true);
         row.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
-                toggle.setChecked(!toggle.isChecked());
-                draft.reminder = toggle.isChecked();
+                toggle.flip();
+                draft.reminder = toggle.isOn();
             }
         });
         return row;
-    }
-
-    /** The switch wears the app's colours and reads right-to-left like the page. */
-    private static void styleSwitch(Activity activity,
-                                    android.widget.Switch toggle) {
-        int[][] states = {{android.R.attr.state_checked}, {}};
-        int[] trackColours = {Design.ACTION, Design.SURFACE_CHIP};
-        int[] thumbColours = {Design.TEXT_ON_LIGHT, Design.TEXT_MUTED};
-        android.content.res.ColorStateList track =
-                new android.content.res.ColorStateList(states, trackColours);
-        android.content.res.ColorStateList thumb =
-                new android.content.res.ColorStateList(states, thumbColours);
-        toggle.setTrackTintList(track);
-        toggle.setThumbTintList(thumb);
-        toggle.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
     }
 
     /** Timed or not: the choice covers the day and the time together. */
