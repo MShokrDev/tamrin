@@ -348,7 +348,8 @@
           "anatomy": "wiki-deltoid",
           "exercises": [
             "cable-lateral-raise",
-            "lateral-raise-machine-alt-cablelateral"
+            "lateral-raise-machine-alt-cablelateral",
+            "upright-row"
           ]
         },
         {
@@ -414,7 +415,8 @@
           "anatomy": "wiki-biceps",
           "exercises": [
             "cable-curl",
-            "machine-preacher-curl-alt-cablecurl"
+            "machine-preacher-curl-alt-cablecurl",
+            "barbell-curl"
           ]
         },
         {
@@ -900,6 +902,15 @@
       "reps": "10-12"
     },
     {
+      "id": "upright-row",
+      "name": "Upright row",
+      "ar": "تجديف عالي بالبار",
+      "img": "",
+      "equip": "barbell",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
       "id": "face-pull",
       "name": "Face pull",
       "ar": "فيس بول",
@@ -965,6 +976,15 @@
       "ar": "بريتشر كيرل بالكابل",
       "img": "machine-preacher-curl-alt-cablecurl.gif",
       "equip": "machine",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "barbell-curl",
+      "name": "Barbell curl",
+      "ar": "بايسبس بالبار",
+      "img": "",
+      "equip": "barbell",
       "sets": 4,
       "reps": "10-12"
     },
