@@ -27,6 +27,10 @@ public final class PlanDetailsScreen {
 
         screen.body.addView(reminderRow(activity, plan));
         screen.body.addView(UiKit.divider(activity));
+        screen.body.addView(UiKit.valueRow(activity,
+                ArabicText.format(activity, R.string.plan_next_row),
+                PlanTime.nextText(activity, plan, System.currentTimeMillis()), false));
+        screen.body.addView(UiKit.divider(activity));
         screen.body.addView(UiKit.space(activity, Dimens.PLANS_LIST_TOP_GAP));
 
         for (int i = 0; i < plan.exerciseIds.size(); i++) {
@@ -47,7 +51,7 @@ public final class PlanDetailsScreen {
         edit.setFocusable(true);
         edit.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
-                navigation.editPlan(PlanDraft.from(plan), 0);
+                navigation.editPlan(PlanDraft.from(plan));
             }
         });
 

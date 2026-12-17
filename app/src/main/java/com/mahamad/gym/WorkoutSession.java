@@ -17,7 +17,6 @@ public final class WorkoutSession {
     private int index;
     private int completedSets;
     private boolean finished;
-    private boolean resumed;
 
     private WorkoutSession(List<Models.PlanItem> items, int startIndex, String title) {
         this.items = new ArrayList<>(items);
@@ -69,11 +68,6 @@ public final class WorkoutSession {
 
     public boolean isFinished() {
         return finished;
-    }
-
-    /** True when this session came back from disk after the app was closed mid-workout. */
-    public boolean isResumed() {
-        return resumed;
     }
 
     /** One-based position of the exercise on screen. */
@@ -174,39 +168,6 @@ public final class WorkoutSession {
             return json;
         } catch (org.json.JSONException e) {
             throw new IllegalStateException("could not write the session", e);
-        }
-    }
-
-    /** Rebuilds a saved session, or null when the pack no longer has its exercises. */
-    public static WorkoutSession restore(String json, DataStore data) {
-        if (json == null || json.isEmpty()) return null;
-        try {
-            org.json.JSONObject object = new org.json.JSONObject(json);
-            org.json.JSONArray itemArray = object.optJSONArray("items");
-            if (itemArray == null || itemArray.length() == 0) return null;
-            List<Models.PlanItem> restoredItems = new ArrayList<>();
-            for (int i = 0; i < itemArray.length(); i++) {
-                org.json.JSONObject entry = itemArray.optJSONObject(i);
-                if (entry == null) return null;
-                Models.Exercise exercise = data.exerciseById(entry.optString("exercise", ""));
-                if (exercise == null) return null;
-                Models.PlanItem item = new Models.PlanItem();
-                item.exercise = exercise;
-                item.originalExercise = data.exerciseById(entry.optString("original", ""));
-                if (item.originalExercise == null) item.originalExercise = exercise;
-                item.sets = entry.optInt("sets", 0);
-                item.reps = entry.optString("reps", "");
-                restoredItems.add(item);
-            }
-            WorkoutSession session = new WorkoutSession(restoredItems, object.optInt("index", 0),
-                    object.optString("title", ""));
-            session.startedAtMs = object.optLong("startedAtMs", System.currentTimeMillis());
-            session.completedSets = object.optInt("completedSets", 0);
-            session.finished = object.optBoolean("finished", false);
-            session.resumed = true;
-            return session;
-        } catch (org.json.JSONException e) {
-            return null;
         }
     }
 

@@ -34,12 +34,6 @@ public final class CatalogScreen {
                         Design.dp(activity, Dimens.LIBRARY_NOTE_HEIGHT),
                         Dimens.LIBRARY_NOTE_TOP_GAP));
 
-        if (data.hasSavedWorkout()) {
-            screen.body.addView(continueRow(activity, navigation),
-                    UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
-                            Design.dp(activity, Dimens.RESUME_ROW_HEIGHT),
-                            Dimens.RESUME_ROW_TOP_GAP));
-        }
         screen.body.addView(UiKit.space(activity, Dimens.LIBRARY_HEADER_LIST_GAP));
 
         for (final Models.Muscle muscle : data.muscles()) {
@@ -137,28 +131,6 @@ public final class CatalogScreen {
                 clickEverywhere(group.getChildAt(i), listener);
             }
         }
-    }
-
-    /** The way back into a workout the app was closed in the middle of. */
-    private static View continueRow(Activity activity, final Navigation navigation) {
-        LinearLayout row = UiKit.horizontalRow(activity);
-        row.setBackground(UiKit.roundedBackground(activity, Dimens.RESUME_ROW_RADIUS,
-                Design.SURFACE_CARD));
-        int padding = Design.dp(activity, Dimens.RESUME_ROW_PADDING);
-        row.setPadding(padding, 0, padding, 0);
-        row.setClickable(true);
-        row.setFocusable(true);
-        row.addView(UiKit.text(activity, ArabicText.format(activity, R.string.resume_row),
-                        Dimens.RESUME_ROW_TEXT_SIZE, Design.TEXT_PRIMARY, Design.MEDIUM),
-                UiKit.layoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
-        row.addView(UiKit.text(activity, ArabicText.format(activity, R.string.resume_row_action),
-                Dimens.RESUME_ROW_TEXT_SIZE, Design.TEXT_MUTED, Design.REGULAR));
-        row.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                navigation.openSavedWorkout();
-            }
-        });
-        return row;
     }
 
     /** "٤ مجموعات × ١٠-١٢", or a dash when the data gives no numbers for the exercise. */

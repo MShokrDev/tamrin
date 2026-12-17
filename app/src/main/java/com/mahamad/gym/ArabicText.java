@@ -124,6 +124,12 @@ public final class ArabicText {
         return code;
     }
 
+    /** "الأحد" for the weekday code "sun"; the code itself when it means nothing. */
+    public static String weekdayName(Context context, String code) {
+        int index = indexOfDay(code);
+        return index < 0 ? safe(code) : context.getString(DAY_NAME_RES[index]);
+    }
+
     public static int indexOfDay(String code) {
         if (code == null) return -1;
         for (int i = 0; i < DAY_CODES.length; i++) {

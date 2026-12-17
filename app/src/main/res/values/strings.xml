@@ -10,15 +10,12 @@
 
     <!-- Home -->
     <string name="home_label">كل التمارين</string>
-    <string name="resume_row">عندك تمرين ناقص</string>
-    <string name="resume_row_action">كمّله ›</string>
 
     <!-- Shared row text -->
     <string name="row_sets_reps">%1$s مجموعات × %2$s</string>
     <string name="value_unknown">—</string>
 
     <!-- Workout -->
-    <string name="workout_resumed_note">كمّل تمرين ناقص — المجموعات اللي خلصتها محفوظة</string>
     <string name="workout_counter">التمرين %1$s من %2$s</string>
     <string name="workout_meta">%1$s · %2$s · %3$s مجموعات</string>
     <string name="workout_meta_without_sets">%1$s · %2$s</string>
@@ -62,7 +59,7 @@
     <!-- Plan editor -->
     <string name="plan_new_label">خطة جديدة</string>
     <string name="plan_edit_label">تعديل خطة</string>
-    <string name="plan_step_name">الاسم</string>
+    <string name="plan_name_title">اسم الخطة</string>
     <string name="plan_name_hint">اسم الخطة</string>
     <string name="plan_name_empty">اكتب اسم للخطة الأول</string>
     <string name="plan_step_exercises">التمارين</string>
@@ -72,7 +69,11 @@
     <string name="plan_move_down">تحت</string>
     <string name="plan_remove">شيل</string>
     <string name="plan_step_when">الموعد</string>
-    <string name="plan_date_row">اليوم</string>
+    <string name="plan_day_row">اليوم</string>
+    <string name="plan_pick_day">اختار اليوم</string>
+    <string name="plan_every_day">كل يوم %1$s</string>
+    <string name="plan_next">الجاي: %1$s</string>
+    <string name="plan_next_row">الجاي</string>
     <string name="plan_time_row">الوقت</string>
     <string name="plan_continue">متابعة</string>
     <string name="plan_save">حفظ الخطة</string>

@@ -9,8 +9,11 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * When a plan is due, and how that moment is written. The plan keeps a plain
- * date and a 24-hour time; everything that turns those into a moment lives here.
+ * When a plan comes round.
+ *
+ * <p>A plan repeats every week on one weekday at one time. Everything that turns
+ * that into a moment lives here: the next time it is due, when its reminder is
+ * due, and how both are written.</p>
  */
 public final class PlanTime {
 
@@ -18,59 +21,110 @@ public final class PlanTime {
 
     private PlanTime() {}
 
-    /** The moment the plan is due, or null when its date cannot be read. */
-    public static Calendar dueAt(Models.Plan plan) {
-        Date date = parseDay(plan == null ? null : plan.date);
-        if (date == null) return null;
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTime(date);
-        calendar.set(Calendar.HOUR_OF_DAY, plan.hour);
-        calendar.set(Calendar.MINUTE, plan.minute);
-        calendar.set(Calendar.SECOND, 0);
-        calendar.set(Calendar.MILLISECOND, 0);
-        return calendar;
+    /**
+     * The next moment the plan is due, counting from {@code nowMs}: today when its
+     * weekday and time are still ahead, otherwise the same weekday next week.
+     */
+    public static Calendar nextDue(Models.Plan plan, long nowMs) {
+        int weekday = ArabicText.indexOfDay(plan == null ? "" : plan.weekday);
+        if (weekday < 0) return null;
+        Calendar candidate = Calendar.getInstance();
+        candidate.setTimeInMillis(nowMs);
+        candidate.set(Calendar.HOUR_OF_DAY, plan.hour);
+        candidate.set(Calendar.MINUTE, plan.minute);
+        candidate.set(Calendar.SECOND, 0);
+        candidate.set(Calendar.MILLISECOND, 0);
+        for (int step = 0; step < 8; step++) {
+            if (ArabicText.dayIndexForCalendar(candidate.get(Calendar.DAY_OF_WEEK)) == weekday
+                    && candidate.getTimeInMillis() >= nowMs) {
+                return candidate;
+            }
+            candidate.add(Calendar.DAY_OF_MONTH, 1);
+            candidate.set(Calendar.HOUR_OF_DAY, plan.hour);
+            candidate.set(Calendar.MINUTE, plan.minute);
+        }
+        return null;
     }
 
-    /** The moment its reminder is due: the lead time before it. */
-    public static Calendar notifyAt(Models.Plan plan) {
-        Calendar due = dueAt(plan);
+    /** The next moment it is due, from now. */
+    public static Calendar dueAt(Models.Plan plan) {
+        return nextDue(plan, System.currentTimeMillis());
+    }
+
+    /** When its reminder is due: the lead time before the next time it is due. */
+    public static Calendar notifyAt(Models.Plan plan, long nowMs) {
+        Calendar due = nextDue(plan, nowMs);
         if (due == null) return null;
         Calendar notify = (Calendar) due.clone();
         notify.add(Calendar.MINUTE, -PlanAlarms.LEAD_MINUTES);
         return notify;
     }
 
-    /** "الخميس ١٧ ديسمبر · ٦:٣٠ م" */
+    /** "كل يوم الأحد · ٧:٣٠ م" */
     public static String dueText(Context context, Models.Plan plan) {
-        return context.getString(R.string.plan_due, ArabicText.longDate(context, plan.date),
+        return context.getString(R.string.plan_due,
+                context.getString(R.string.plan_every_day,
+                        ArabicText.weekdayName(context, plan.weekday)),
                 ArabicText.clock(context, plan.hour, plan.minute));
     }
 
-    /** True while opening the app still counts as arriving at the plan. */
+    /** "الجاي: الأحد ٢٠ ديسمبر", or a dash when the weekday makes no sense. */
+    public static String nextText(Context context, Models.Plan plan, long nowMs) {
+        Calendar next = nextDue(plan, nowMs);
+        if (next == null) return ArabicText.format(context, R.string.value_unknown);
+        return context.getString(R.string.plan_next,
+                ArabicText.longDate(context, isoDay(next)));
+    }
+
+    /**
+     * Today's moment for this plan, whether or not it has already passed. Null when
+     * today is not its weekday.
+     */
+    public static Calendar todayOccurrence(Models.Plan plan, long nowMs) {
+        int weekday = ArabicText.indexOfDay(plan == null ? "" : plan.weekday);
+        if (weekday < 0) return null;
+        Calendar today = Calendar.getInstance();
+        today.setTimeInMillis(nowMs);
+        if (ArabicText.dayIndexForCalendar(today.get(Calendar.DAY_OF_WEEK)) != weekday) return null;
+        today.set(Calendar.HOUR_OF_DAY, plan.hour);
+        today.set(Calendar.MINUTE, plan.minute);
+        today.set(Calendar.SECOND, 0);
+        today.set(Calendar.MILLISECOND, 0);
+        return today;
+    }
+
+    /** The moment the app is dealing with now: this week's while it is on, else the next. */
+    public static Calendar currentOrNextDue(Models.Plan plan, long nowMs) {
+        Calendar today = todayOccurrence(plan, nowMs);
+        if (today != null) {
+            long dueMs = today.getTimeInMillis();
+            if (nowMs >= dueMs - PlanAlarms.LEAD_MINUTES * 60_000L
+                    && nowMs <= dueMs + PlanAlarms.DUE_WINDOW_MINUTES * 60_000L) {
+                return today;
+            }
+        }
+        return nextDue(plan, nowMs);
+    }
+
+    /** True while opening the app still counts as arriving at this week's plan. */
     public static boolean isDueNow(Models.Plan plan, long nowMs) {
-        Calendar due = dueAt(plan);
+        Calendar due = todayOccurrence(plan, nowMs);
         if (due == null) return false;
         long dueMs = due.getTimeInMillis();
         long windowMs = PlanAlarms.DUE_WINDOW_MINUTES * 60_000L;
         return nowMs >= dueMs - 60_000L && nowMs <= dueMs + windowMs;
     }
 
-    /** True once the plan's own time is behind us. */
-    public static boolean hasPassed(Models.Plan plan, long nowMs) {
-        Calendar due = dueAt(plan);
-        return due != null && nowMs > due.getTimeInMillis();
+    /** The reminder for this week was already shown. */
+    public static boolean alreadyNotified(Models.Plan plan, long nowMs) {
+        if (plan == null || plan.notifiedOn.isEmpty()) return false;
+        Calendar due = currentOrNextDue(plan, nowMs);
+        return due != null && plan.notifiedOn.equals(isoDay(due));
     }
 
-    /** The reminder for this due time was already shown. */
-    public static boolean alreadyNotified(Models.Plan plan) {
-        if (plan == null || plan.notifiedAt.isEmpty()) return false;
-        Calendar notify = notifyAt(plan);
-        return notify != null && plan.notifiedAt.equals(isoOf(notify));
-    }
-
-    /** A moment as the stamp plans.json keeps, to the minute. */
-    public static String isoOf(Calendar calendar) {
-        return new SimpleDateFormat(ISO_DAY + "'T'HH:mm", Locale.US).format(calendar.getTime());
+    /** A day as plans.json keeps it. */
+    public static String isoDay(Calendar calendar) {
+        return new SimpleDateFormat(ISO_DAY, Locale.US).format(calendar.getTime());
     }
 
     /** A day as plans.json keeps it. */
@@ -78,7 +132,8 @@ public final class PlanTime {
         return String.format(Locale.US, "%04d-%02d-%02d", year, monthZeroBased + 1, day);
     }
 
-    private static Date parseDay(String isoDay) {
+    /** Kept for the plan file's older shape; not used for anything new. */
+    static Date parseDay(String isoDay) {
         if (isoDay == null || isoDay.trim().isEmpty()) return null;
         SimpleDateFormat format = new SimpleDateFormat(ISO_DAY, Locale.US);
         format.setLenient(false);

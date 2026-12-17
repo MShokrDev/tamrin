@@ -12,8 +12,11 @@ public interface Navigation {
     /** خططي, the first tab. */
     void openPlans();
 
-    /** One step of a plan being written or edited; the draft carries what is typed so far. */
-    void editPlan(PlanDraft draft, int step);
+    /** The plan form, with the draft carrying what is typed and picked so far. */
+    void editPlan(PlanDraft draft);
+
+    /** Opens التمارين as a panel over the form, and hands back the exercise he taps. */
+    void pickExercises(ExercisePicker.Listener listener);
 
     /** One plan's own page: its exercises, its reminder and its delete button. */
     void openPlan(Models.Plan plan);
@@ -22,9 +25,6 @@ public interface Navigation {
     void openPlanStart(Models.Plan plan);
 
     void openWorkout(WorkoutSession session);
-
-    /** Opens the workout the app was closed in the middle of, if there is one. */
-    void openSavedWorkout();
 
     /** Opens one muscle group: its parts. */
     void openGroup(Models.Muscle muscle);

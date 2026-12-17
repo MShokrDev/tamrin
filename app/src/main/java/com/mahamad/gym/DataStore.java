@@ -43,8 +43,6 @@ public final class DataStore {
     /** The plans he made in the app, one entry each. */
     private static final String PLANS_FILE = "plans.json";
     private static final String PLANS_KEY = "plans";
-    /** The workout in progress, so a killed app does not lose the sets already done. */
-    private static final String WORKOUT_FILE = "workout.json";
     private static final Charset UTF_8 = Charset.forName("UTF-8");
     private static final int JSON_INDENT = 2;
 
@@ -167,26 +165,6 @@ public final class DataStore {
     /** Exercises logged per muscle code, in the design's muscle order. */
     /** Heaviest weight recorded per exercise id, most recent value winning ties. */
     // ------------------------------------------------- workout in progress
-
-    /** The saved workout, or null when there is none. */
-    public String savedWorkout() {
-        return readText(WORKOUT_FILE);
-    }
-
-    /** True when a workout was left unfinished, so home can offer to continue it. */
-    public boolean hasSavedWorkout() {
-        String saved = savedWorkout();
-        return saved != null && !saved.trim().isEmpty();
-    }
-
-    public void saveWorkout(String json) {
-        writeText(WORKOUT_FILE, json);
-    }
-
-    public void clearSavedWorkout() {
-        File file = new File(dataFolder, WORKOUT_FILE);
-        if (file.isFile() && !file.delete()) Log.w(TAG, "could not clear " + WORKOUT_FILE);
-    }
 
     // ----------------------------------------------------------------- load
 
@@ -338,10 +316,10 @@ public final class DataStore {
             Models.Plan plan = new Models.Plan();
             plan.id = json.optString("id", "");
             plan.name = json.optString("name", "");
-            plan.date = json.optString("date", "");
+            plan.weekday = planWeekday(json);
             plan.hour = json.optInt("hour", 0);
             plan.minute = json.optInt("minute", 0);
-            plan.notifiedAt = json.optString("notifiedAt", "");
+            plan.notifiedOn = json.optString("notifiedOn", "");
             JSONArray ids = json.optJSONArray("exercises");
             if (ids != null) {
                 for (int j = 0; j < ids.length(); j++) {
@@ -366,10 +344,10 @@ public final class DataStore {
                 JSONObject json = new JSONObject();
                 json.put("id", plan.id);
                 json.put("name", plan.name);
-                json.put("date", plan.date);
+                json.put("weekday", plan.weekday);
                 json.put("hour", plan.hour);
                 json.put("minute", plan.minute);
-                if (!plan.notifiedAt.isEmpty()) json.put("notifiedAt", plan.notifiedAt);
+                if (!plan.notifiedOn.isEmpty()) json.put("notifiedOn", plan.notifiedOn);
                 JSONArray ids = new JSONArray();
                 for (String id : plan.exerciseIds) ids.put(id);
                 json.put("exercises", ids);
@@ -456,12 +434,12 @@ public final class DataStore {
                 added++;
             } else {
                 existing.name = plan.name;
-                existing.date = plan.date;
+                existing.weekday = plan.weekday;
                 existing.hour = plan.hour;
                 existing.minute = plan.minute;
                 existing.exerciseIds.clear();
                 existing.exerciseIds.addAll(plan.exerciseIds);
-                existing.notifiedAt = "";
+                existing.notifiedOn = "";
                 updated++;
             }
         }
@@ -475,10 +453,10 @@ public final class DataStore {
             JSONObject json = new JSONObject();
             json.put("id", plan.id);
             json.put("name", plan.name);
-            json.put("date", plan.date);
+            json.put("weekday", plan.weekday);
             json.put("hour", plan.hour);
             json.put("minute", plan.minute);
-            if (!plan.notifiedAt.isEmpty()) json.put("notifiedAt", plan.notifiedAt);
+            if (!plan.notifiedOn.isEmpty()) json.put("notifiedOn", plan.notifiedOn);
             JSONArray ids = new JSONArray();
             for (String id : plan.exerciseIds) ids.put(id);
             json.put("exercises", ids);
@@ -513,12 +491,34 @@ public final class DataStore {
         }
     }
 
+    /**
+     * A plan's weekday. Plans saved before the appointment became weekly carried a
+     * date instead; that date's weekday is what they meant, so they keep their day
+     * and their time and start repeating from then on.
+     */
+    private static String planWeekday(JSONObject json) {
+        String weekday = json.optString("weekday", "");
+        if (!weekday.isEmpty()) return ArabicText.normaliseDayCode(weekday);
+        String date = json.optString("date", "");
+        if (date.isEmpty()) return "";
+        try {
+            String[] fields = date.split("-");
+            java.util.Calendar calendar = java.util.Calendar.getInstance();
+            calendar.set(Integer.parseInt(fields[0]), Integer.parseInt(fields[1]) - 1,
+                    Integer.parseInt(fields[2]));
+            return ArabicText.DAY_CODES[ArabicText.dayIndexForCalendar(
+                    calendar.get(java.util.Calendar.DAY_OF_WEEK))];
+        } catch (RuntimeException e) {
+            return "";
+        }
+    }
+
     private Models.Plan readPlan(JSONObject json) {
         if (json == null) return null;
         Models.Plan plan = new Models.Plan();
         plan.id = json.optString("id", "");
         plan.name = json.optString("name", "");
-        plan.date = json.optString("date", "");
+        plan.weekday = planWeekday(json);
         plan.hour = json.optInt("hour", 0);
         plan.minute = json.optInt("minute", 0);
         JSONArray ids = json.optJSONArray("exercises");

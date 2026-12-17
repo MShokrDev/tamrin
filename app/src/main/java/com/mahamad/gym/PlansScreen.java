@@ -61,7 +61,7 @@ public final class PlansScreen {
         button.setFocusable(true);
         button.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
-                navigation.editPlan(PlanDraft.forNew(), 0);
+                navigation.editPlan(PlanDraft.forNew());
             }
         });
         return button;
@@ -104,9 +104,6 @@ public final class PlansScreen {
         long now = System.currentTimeMillis();
         if (!PlanAlarms.notificationsAllowed(activity)) {
             return ArabicText.format(activity, R.string.plan_notifications_off);
-        }
-        if (PlanTime.hasPassed(plan, now)) {
-            return ArabicText.format(activity, R.string.plan_passed);
         }
         if (!PlanAlarms.exactAllowed(activity)) {
             return ArabicText.format(activity, R.string.plan_notify_late);

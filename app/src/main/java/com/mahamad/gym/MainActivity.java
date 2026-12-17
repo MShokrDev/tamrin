@@ -32,10 +32,11 @@ public class MainActivity extends Activity implements Navigation {
     private boolean showingLibrary;
     private boolean showingPlanStart;
     private boolean showingPlanDetails;
+    /** Which plan's page is on screen, so coming back from the phone's settings can redraw it. */
+    private String planDetailsId;
     private boolean showingEditor;
-    /** The plan being written or edited, and which of its three steps is on screen. */
+    /** The plan being written or edited. */
     private PlanDraft planDraft;
-    private int planStep;
     /** 0 home (groups), 1 a group's parts, 2 a part's exercises. */
     private int level;
     private Models.Muscle levelGroup;
@@ -75,10 +76,27 @@ public class MainActivity extends Activity implements Navigation {
         if (data == null) return;
         data.reload();
         PlanAlarms.syncAll(this, data.plans());
-        if (!showingWorkout && !showingLibrary && !showingEditor && !showingPlanStart) {
+        if (showingPlanDetails) {
+            redrawPlanDetails();
+        } else if (!showingWorkout && !showingLibrary && !showingEditor && !showingPlanStart) {
             showTab(activeTab);
         }
         maybeShowPlanStart();
+    }
+
+    /**
+     * Draws the plan's page again from the data and the phone's current state. It is
+     * called on every resume, because he may have changed the notification permission
+     * in the phone's settings while the app was behind it, and the page must not keep
+     * saying the old thing.
+     */
+    private void redrawPlanDetails() {
+        Models.Plan plan = planDetailsId == null ? null : data.planById(planDetailsId);
+        if (plan == null) {
+            openPlans();
+            return;
+        }
+        openPlan(plan);
     }
 
     /**
@@ -197,20 +215,31 @@ public class MainActivity extends Activity implements Navigation {
         showTab(TAB_PLANS);
     }
 
-    @Override public void editPlan(PlanDraft draft, int step) {
+    @Override public void editPlan(PlanDraft draft) {
         planDraft = draft;
-        planStep = step;
         showingEditor = true;
         showingPlanDetails = false;
         showingWorkout = false;
         showingLibrary = false;
         showingPlanStart = false;
-        setContent(PlanEditorScreen.create(this, data, this, draft, step));
+        setContent(PlanEditorScreen.create(this, data, this, draft));
         highlightTab(TAB_PLANS);
+    }
+
+    @Override public void pickExercises(final ExercisePicker.Listener listener) {
+        final View overlay = ExercisePicker.overlay(this, data, listener,
+                new Runnable() {
+                    @Override public void run() {
+                        content.removeViewAt(content.getChildCount() - 1);
+                    }
+                });
+        content.addView(overlay, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
 
     @Override public void openPlan(Models.Plan plan) {
         showingPlanDetails = true;
+        planDetailsId = plan.id;
         showingPlanStart = false;
         showingEditor = false;
         showingWorkout = false;
@@ -251,28 +280,6 @@ public class MainActivity extends Activity implements Navigation {
         highlightTab(TAB_HOME);
     }
 
-    /**
-     * Shows the workout, or its closing screen once it is finished. A finished
-     * session is written to history.json exactly once, here.
-     */
-    @Override public void openSavedWorkout() {
-        if (!restoreWorkout()) goHome();
-    }
-
-    /**
-     * Picks up a workout the app was closed in the middle of, with the sets already
-     * done. Only ever called from home's continue row, never on launch.
-     */
-    private boolean restoreWorkout() {
-        WorkoutSession restored = WorkoutSession.restore(data.savedWorkout(), data);
-        if (restored == null || restored.isFinished()) {
-            if (restored != null) data.clearSavedWorkout();
-            return false;
-        }
-        openWorkout(restored);
-        return true;
-    }
-
     @Override public void openWorkout(WorkoutSession session) {
         showingWorkout = true;
         showingLibrary = false;
@@ -280,11 +287,9 @@ public class MainActivity extends Activity implements Navigation {
         showingPlanStart = false;
         workoutSession = session;
         if (session.isFinished()) {
-            data.clearSavedWorkout();
             showTab(TAB_HOME);
             return;
         }
-        data.saveWorkout(session.toJson().toString());
         setContent(WorkoutScreen.create(this, data, this, session));
         highlightTab(TAB_HOME);
     }
@@ -295,6 +300,7 @@ public class MainActivity extends Activity implements Navigation {
         showingEditor = false;
         showingPlanStart = false;
         showingPlanDetails = false;
+        planDetailsId = null;
         switch (tab) {
             case TAB_PLANS:
                 setContent(PlansScreen.create(this, data, this));
@@ -409,11 +415,7 @@ public class MainActivity extends Activity implements Navigation {
             return;
         }
         if (showingEditor) {
-            if (planStep > 0) {
-                editPlan(planDraft, planStep - 1);
-            } else {
-                openPlans();
-            }
+            openPlans();
             return;
         }
         if (showingWorkout) {

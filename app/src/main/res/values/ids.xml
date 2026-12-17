@@ -3,4 +3,5 @@
     <item name="screen_container" type="id"/>
     <item name="tab_bar" type="id"/>
     <item name="gym_code" type="id"/>
+    <item name="exercise_panel" type="id"/>
 </resources>

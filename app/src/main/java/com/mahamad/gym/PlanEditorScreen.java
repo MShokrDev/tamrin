@@ -1,76 +1,99 @@
 package com.mahamad.gym;
 
 import android.app.Activity;
-import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.DatePicker;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.TimePicker;
 
-import java.util.Calendar;
 import java.util.List;
 
 /**
- * Making a plan, in three steps: its name, the exercises and their order, then
- * the day and the time. The same screen edits a plan that already exists, and
- * deletes it from the last step.
+ * A plan on one page: its name, the exercises in his order, and the weekday and
+ * time it repeats on. Nothing here moves him to another step.
  */
 public final class PlanEditorScreen {
-
-    private static final int STEP_NAME = 0;
-    private static final int STEP_EXERCISES = 1;
-    private static final int STEP_WHEN = 2;
 
     private PlanEditorScreen() {}
 
     public static View create(final Activity activity, final DataStore data,
-                              final Navigation navigation, final PlanDraft draft, int step) {
-        switch (step) {
-            case STEP_EXERCISES: return exercisesStep(activity, data, navigation, draft);
-            case STEP_WHEN: return whenStep(activity, data, navigation, draft);
-            default: return nameStep(activity, navigation, draft);
-        }
-    }
-
-    // ------------------------------------------------------------------ step 1
-
-    private static View nameStep(final Activity activity, final Navigation navigation,
-                                 final PlanDraft draft) {
+                              final Navigation navigation, final PlanDraft draft) {
         UiKit.Screen screen = UiKit.scrollingScreen(activity, Dimens.PLANS_TOP_PADDING);
         screen.body.addView(UiKit.header(activity, label(activity, draft),
-                ArabicText.format(activity, R.string.plan_step_name), ""));
-        screen.body.addView(UiKit.space(activity, Dimens.PLANS_HEADER_ACTION_GAP));
+                ArabicText.format(activity, R.string.plan_name_title), ""));
 
         final EditText input = nameInput(activity, draft);
-        screen.body.addView(input, UiKit.layoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                Design.dp(activity, Dimens.PLAN_INPUT_HEIGHT)));
+        screen.body.addView(input, UiKit.layoutParamsWithTopMargin(activity,
+                ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.PLAN_INPUT_HEIGHT),
+                Dimens.PLANS_HEADER_ACTION_GAP));
 
         final TextView error = errorLine(activity);
         screen.body.addView(error);
 
-        TextView next = UiKit.primaryButton(activity,
-                ArabicText.format(activity, R.string.plan_continue));
-        next.setOnClickListener(new View.OnClickListener() {
+        addSection(activity, screen.body, R.string.plan_step_exercises);
+        for (int i = 0; i < draft.exerciseIds.size(); i++) {
+            screen.body.addView(exerciseRow(activity, data, navigation, draft, i));
+            screen.body.addView(UiKit.divider(activity));
+        }
+        TextView add = secondaryButton(activity, R.string.plan_add_exercise);
+        add.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                navigation.pickExercises(new ExercisePicker.Listener() {
+                    @Override public void onPicked(Models.Exercise exercise) {
+                        draft.exerciseIds.add(exercise.id);
+                        navigation.editPlan(draft);
+                    }
+                });
+            }
+        });
+        screen.body.addView(add, UiKit.layoutParamsWithTopMargin(activity,
+                ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.PLAN_SECONDARY_HEIGHT),
+                Dimens.PLANS_LIST_TOP_GAP));
+
+        addSection(activity, screen.body, R.string.plan_step_when);
+        screen.body.addView(stepRow(activity, R.string.plan_day_row,
+                ArabicText.weekdayName(activity, draft.weekday), new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        pickWeekday(activity, navigation, draft);
+                    }
+                }));
+        screen.body.addView(UiKit.divider(activity));
+        screen.body.addView(stepRow(activity, R.string.plan_time_row,
+                ArabicText.clock(activity, draft.hour, draft.minute), new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        pickTime(activity, navigation, draft);
+                    }
+                }));
+        screen.body.addView(UiKit.divider(activity));
+
+        TextView save = UiKit.primaryButton(activity,
+                ArabicText.format(activity, R.string.plan_save));
+        save.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
                 draft.name = input.getText().toString().trim();
                 if (draft.name.isEmpty()) {
                     error.setText(ArabicText.format(activity, R.string.plan_name_empty));
                     return;
                 }
-                navigation.editPlan(draft, STEP_EXERCISES);
+                if (draft.exerciseIds.isEmpty()) {
+                    error.setText(ArabicText.format(activity, R.string.plan_no_exercises));
+                    return;
+                }
+                savePlan(activity, data, navigation, draft);
             }
         });
         screen.footer.addView(UiKit.space(activity, Dimens.PLAN_FOOTER_GAP));
-        screen.footer.addView(next);
+        screen.footer.addView(save);
         return screen.root;
     }
+
+    // -------------------------------------------------------------- the page
 
     private static EditText nameInput(Activity activity, final PlanDraft draft) {
         EditText input = new EditText(activity);
@@ -97,48 +120,14 @@ public final class PlanEditorScreen {
         return input;
     }
 
-    // ------------------------------------------------------------------ step 2
-
-    private static View exercisesStep(final Activity activity, final DataStore data,
-                                      final Navigation navigation, final PlanDraft draft) {
-        UiKit.Screen screen = UiKit.scrollingScreen(activity, Dimens.PLANS_TOP_PADDING);
-        screen.body.addView(UiKit.header(activity, label(activity, draft),
-                ArabicText.format(activity, R.string.plan_step_exercises),
-                ArabicText.exerciseCount(activity, draft.exerciseIds.size())));
-        screen.body.addView(UiKit.space(activity, Dimens.PLANS_HEADER_ACTION_GAP));
-
-        for (int i = 0; i < draft.exerciseIds.size(); i++) {
-            screen.body.addView(exerciseRow(activity, data, navigation, draft, i));
-            screen.body.addView(UiKit.divider(activity));
-        }
-
-        TextView add = secondaryButton(activity, R.string.plan_add_exercise);
-        add.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                pickGroup(activity, data, navigation, draft);
-            }
-        });
-        screen.body.addView(add, UiKit.layoutParamsWithTopMargin(activity,
-                ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.PLAN_SECONDARY_HEIGHT),
-                Dimens.PLANS_LIST_TOP_GAP));
-
-        final TextView error = errorLine(activity);
-        screen.body.addView(error);
-
-        TextView next = UiKit.primaryButton(activity,
-                ArabicText.format(activity, R.string.plan_continue));
-        next.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                if (draft.exerciseIds.isEmpty()) {
-                    error.setText(ArabicText.format(activity, R.string.plan_no_exercises));
-                    return;
-                }
-                navigation.editPlan(draft, STEP_WHEN);
-            }
-        });
-        screen.footer.addView(UiKit.space(activity, Dimens.PLAN_FOOTER_GAP));
-        screen.footer.addView(next);
-        return screen.root;
+    private static void addSection(Activity activity, LinearLayout body, int labelRes) {
+        TextView label = UiKit.text(activity, ArabicText.format(activity, labelRes),
+                Dimens.SETTINGS_SECTION_SIZE, Design.TEXT_MUTED, Design.REGULAR);
+        LinearLayout.LayoutParams params = UiKit.layoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = Design.dp(activity, Dimens.PLANS_LIST_TOP_GAP);
+        params.bottomMargin = Design.dp(activity, Dimens.PLAN_ERROR_TOP_GAP);
+        body.addView(label, params);
     }
 
     /** One exercise of the plan, with the controls that move it or take it out. */
@@ -158,19 +147,19 @@ public final class PlanEditorScreen {
         row.addView(smallButton(activity, R.string.plan_remove, new View.OnClickListener() {
             @Override public void onClick(View view) {
                 draft.exerciseIds.remove(index);
-                navigation.editPlan(draft, STEP_EXERCISES);
+                navigation.editPlan(draft);
             }
         }));
         row.addView(smallButton(activity, R.string.plan_move_up, new View.OnClickListener() {
             @Override public void onClick(View view) {
                 swap(draft.exerciseIds, index, index - 1);
-                navigation.editPlan(draft, STEP_EXERCISES);
+                navigation.editPlan(draft);
             }
         }));
         row.addView(smallButton(activity, R.string.plan_move_down, new View.OnClickListener() {
             @Override public void onClick(View view) {
                 swap(draft.exerciseIds, index, index + 1);
-                navigation.editPlan(draft, STEP_EXERCISES);
+                navigation.editPlan(draft);
             }
         }));
         return row;
@@ -184,116 +173,20 @@ public final class PlanEditorScreen {
         ids.set(to, moved);
     }
 
-    /** Muscle, then part, then exercise: the catalog walked the way the catalog does. */
-    private static void pickGroup(final Activity activity, final DataStore data,
-                                  final Navigation navigation, final PlanDraft draft) {
-        final List<Models.Muscle> muscles = data.muscles();
-        String[] names = new String[muscles.size()];
-        for (int i = 0; i < muscles.size(); i++) names[i] = muscles.get(i).arabicName;
-        ChoiceDialog.show(activity, ArabicText.format(activity, R.string.plan_pick_group), names,
+    /** The seven weekdays, by the names the app already uses. */
+    private static void pickWeekday(final Activity activity, final Navigation navigation,
+                                    final PlanDraft draft) {
+        String[] names = new String[ArabicText.DAY_CODES.length];
+        for (int i = 0; i < names.length; i++) {
+            names[i] = ArabicText.weekdayName(activity, ArabicText.DAY_CODES[i]);
+        }
+        ChoiceDialog.show(activity, ArabicText.format(activity, R.string.plan_pick_day), names,
                 new ChoiceDialog.Listener() {
                     @Override public void onChoice(int index) {
-                        pickPart(activity, data, navigation, draft, muscles.get(index));
+                        draft.weekday = ArabicText.DAY_CODES[index];
+                        navigation.editPlan(draft);
                     }
                 });
-    }
-
-    private static void pickPart(final Activity activity, final DataStore data,
-                                 final Navigation navigation, final PlanDraft draft,
-                                 final Models.Muscle muscle) {
-        String[] names = new String[muscle.parts.size()];
-        for (int i = 0; i < muscle.parts.size(); i++) names[i] = muscle.parts.get(i).arabicName;
-        ChoiceDialog.show(activity, ArabicText.format(activity, R.string.plan_pick_part), names,
-                new ChoiceDialog.Listener() {
-                    @Override public void onChoice(int index) {
-                        pickExercise(activity, data, navigation, draft, muscle.parts.get(index));
-                    }
-                });
-    }
-
-    private static void pickExercise(final Activity activity, final DataStore data,
-                                     final Navigation navigation, final PlanDraft draft,
-                                     final Models.MusclePart part) {
-        String[] names = new String[part.exercises.size()];
-        for (int i = 0; i < part.exercises.size(); i++) {
-            names[i] = part.exercises.get(i).arabicName;
-        }
-        ChoiceDialog.show(activity, ArabicText.format(activity, R.string.plan_pick_exercise), names,
-                new ChoiceDialog.Listener() {
-                    @Override public void onChoice(int index) {
-                        draft.exerciseIds.add(part.exercises.get(index).id);
-                        navigation.editPlan(draft, STEP_EXERCISES);
-                    }
-                });
-    }
-
-    // ------------------------------------------------------------------ step 3
-
-    private static View whenStep(final Activity activity, final DataStore data,
-                                 final Navigation navigation, final PlanDraft draft) {
-        final UiKit.Screen screen = UiKit.scrollingScreen(activity, Dimens.PLANS_TOP_PADDING);
-        screen.body.addView(UiKit.header(activity, label(activity, draft),
-                ArabicText.format(activity, R.string.plan_step_when), ""));
-        screen.body.addView(UiKit.space(activity, Dimens.PLANS_HEADER_ACTION_GAP));
-
-        screen.body.addView(stepRow(activity, R.string.plan_date_row,
-                ArabicText.longDate(activity, draft.date), new View.OnClickListener() {
-                    @Override public void onClick(View view) {
-                        pickDate(activity, navigation, draft);
-                    }
-                }));
-        screen.body.addView(UiKit.divider(activity));
-        screen.body.addView(stepRow(activity, R.string.plan_time_row,
-                ArabicText.clock(activity, draft.hour, draft.minute), new View.OnClickListener() {
-                    @Override public void onClick(View view) {
-                        pickTime(activity, navigation, draft);
-                    }
-                }));
-        screen.body.addView(UiKit.divider(activity));
-
-        if (!draft.isNew()) {
-            TextView delete = secondaryButton(activity, R.string.plan_delete);
-            delete.setTextColor(Design.TEXT_MUTED);
-            delete.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View view) {
-                    confirmDelete(activity, data, navigation, draft);
-                }
-            });
-            screen.body.addView(delete, UiKit.layoutParamsWithTopMargin(activity,
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    Design.dp(activity, Dimens.PLAN_SECONDARY_HEIGHT), Dimens.PLANS_LIST_TOP_GAP));
-        }
-
-        TextView save = UiKit.primaryButton(activity,
-                ArabicText.format(activity, R.string.plan_save));
-        save.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                savePlan(activity, data, navigation, draft);
-            }
-        });
-        screen.footer.addView(UiKit.space(activity, Dimens.PLAN_FOOTER_GAP));
-        screen.footer.addView(save);
-        return screen.root;
-    }
-
-    private static void pickDate(Activity activity, final Navigation navigation,
-                                 final PlanDraft draft) {
-        Calendar day = Calendar.getInstance();
-        String[] parts = draft.date.split("-");
-        if (parts.length == 3) {
-            try {
-                day.set(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]) - 1,
-                        Integer.parseInt(parts[2]));
-            } catch (NumberFormatException ignored) {
-                // An unreadable date starts the picker on today.
-            }
-        }
-        new DatePickerDialog(activity, new DatePickerDialog.OnDateSetListener() {
-            @Override public void onDateSet(DatePicker view, int year, int month, int dayOfMonth) {
-                draft.date = PlanTime.isoDay(year, month, dayOfMonth);
-                navigation.editPlan(draft, STEP_WHEN);
-            }
-        }, day.get(Calendar.YEAR), day.get(Calendar.MONTH), day.get(Calendar.DAY_OF_MONTH)).show();
     }
 
     private static void pickTime(Activity activity, final Navigation navigation,
@@ -302,36 +195,19 @@ public final class PlanEditorScreen {
             @Override public void onTimeSet(TimePicker view, int hourOfDay, int minute) {
                 draft.hour = hourOfDay;
                 draft.minute = minute;
-                navigation.editPlan(draft, STEP_WHEN);
+                navigation.editPlan(draft);
             }
         }, draft.hour, draft.minute, false).show();
     }
 
-    private static void confirmDelete(final Activity activity, final DataStore data,
-                                      final Navigation navigation, final PlanDraft draft) {
-        ChoiceDialog.show(activity,
-                ArabicText.format(activity, R.string.plan_delete_confirm, draft.name),
-                new String[]{ArabicText.format(activity, R.string.plan_delete_yes),
-                        ArabicText.format(activity, R.string.plan_cancel)},
-                new ChoiceDialog.Listener() {
-                    @Override public void onChoice(int index) {
-                        if (index != 0) return;
-                        data.deletePlan(draft.editingId);
-                        PlanAlarms.cancel(activity, draft.editingId);
-                        PlanAlarms.syncAll(activity, data.plans());
-                        navigation.openPlans();
-                    }
-                });
-    }
-
-    /** Stores the plan, sets its reminder, and asks for the permission it needs. */
+    /** Stores the plan, sets its weekly reminder, and asks for the permission it needs. */
     private static void savePlan(Activity activity, DataStore data, Navigation navigation,
                                  PlanDraft draft) {
         Models.Plan plan = draft.toPlan();
         if (draft.isNew()) {
             data.addPlan(plan);
         } else {
-            plan.notifiedAt = "";
+            plan.notifiedOn = "";
             data.updatePlan(plan);
         }
         PlanAlarms.ensureChannel(activity);

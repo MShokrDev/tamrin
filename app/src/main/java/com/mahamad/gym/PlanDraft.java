@@ -11,7 +11,8 @@ public final class PlanDraft {
     public String name = "";
     /** Exercise ids, in the order he put them. */
     public final List<String> exerciseIds = new ArrayList<>();
-    public String date = ArabicText.todayIso();
+    /** The weekday it repeats on, today's until he picks another. */
+    public String weekday = ArabicText.DAY_CODES[ArabicText.todayDayIndex()];
     /** Evening by default; he sets the real time in the last step. */
     public int hour = 18;
     public int minute = 0;
@@ -25,7 +26,7 @@ public final class PlanDraft {
         draft.editingId = plan.id;
         draft.name = plan.name;
         draft.exerciseIds.addAll(plan.exerciseIds);
-        if (!plan.date.isEmpty()) draft.date = plan.date;
+        if (!plan.weekday.isEmpty()) draft.weekday = plan.weekday;
         draft.hour = plan.hour;
         draft.minute = plan.minute;
         return draft;
@@ -40,7 +41,7 @@ public final class PlanDraft {
         Models.Plan plan = new Models.Plan();
         plan.id = editingId == null ? "" : editingId;
         plan.name = name.trim();
-        plan.date = date;
+        plan.weekday = weekday;
         plan.hour = hour;
         plan.minute = minute;
         plan.exerciseIds.addAll(exerciseIds);

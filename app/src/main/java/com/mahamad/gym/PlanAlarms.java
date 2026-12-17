@@ -68,21 +68,22 @@ public final class PlanAlarms {
         long now = System.currentTimeMillis();
         for (Models.Plan plan : plans) {
             cancel(context, plan.id);
-            Calendar notifyAt = PlanTime.notifyAt(plan);
+            Calendar notifyAt = PlanTime.notifyAt(plan, now);
             if (notifyAt == null) continue;
             if (notifyAt.getTimeInMillis() > now) {
                 set(context, plan, notifyAt.getTimeInMillis());
-            } else if (!PlanTime.alreadyNotified(plan)) {
+            } else if (!PlanTime.alreadyNotified(plan, now)) {
                 notifyNow(context, plan);
             }
         }
     }
 
     public static void schedule(Context context, Models.Plan plan) {
-        Calendar notifyAt = PlanTime.notifyAt(plan);
+        long now = System.currentTimeMillis();
+        Calendar notifyAt = PlanTime.notifyAt(plan, now);
         if (notifyAt == null) return;
         cancel(context, plan.id);
-        if (notifyAt.getTimeInMillis() > System.currentTimeMillis()) {
+        if (notifyAt.getTimeInMillis() > now) {
             set(context, plan, notifyAt.getTimeInMillis());
         }
     }
@@ -128,11 +129,10 @@ public final class PlanAlarms {
 
     /** Shows the plan's reminder now and remembers that this due time was told. */
     public static void notifyNow(Context context, Models.Plan plan) {
-        Calendar notifyAt = PlanTime.notifyAt(plan);
-        Calendar due = PlanTime.dueAt(plan);
-        if (notifyAt == null || due == null) return;
-
         long now = System.currentTimeMillis();
+        Calendar due = PlanTime.currentOrNextDue(plan, now);
+        if (due == null) return;
+
         boolean late = now >= due.getTimeInMillis();
         long minutesLeft = Math.max(0, (due.getTimeInMillis() - now) / 60_000L);
 
@@ -162,9 +162,11 @@ public final class PlanAlarms {
                 .build();
         manager.notify(NOTIFICATION_ID_BASE + plan.id.hashCode(), notification);
 
-        plan.notifiedAt = PlanTime.isoOf(notifyAt);
+        plan.notifiedOn = PlanTime.isoDay(due);
         DataStore data = new DataStore(context);
         data.updatePlan(plan);
+        // A plan repeats: the week after this one gets its own alarm now.
+        schedule(context, plan);
     }
 
     public static void ensureChannel(Context context) {

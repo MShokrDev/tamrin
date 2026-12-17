@@ -77,15 +77,15 @@ public final class Models {
     public static final class Plan {
         public String id = "";
         public String name = "";
-        /** The day it is due, yyyy-MM-dd. */
-        public String date = "";
+        /** The weekday it repeats on: "sat" ... "fri", the codes the app already uses. */
+        public String weekday = "";
         /** The hour and minute it is due, 24-hour local time. */
         public int hour;
         public int minute;
         /** The exercises he picked, by id, in the order he set. */
         public final List<String> exerciseIds = new ArrayList<>();
-        /** When the reminder for this due time was shown, so it is never shown twice. */
-        public String notifiedAt = "";
+        /** The day whose reminder was already shown, so the same week is never told twice. */
+        public String notifiedOn = "";
     }
 
     /** settings.json. */

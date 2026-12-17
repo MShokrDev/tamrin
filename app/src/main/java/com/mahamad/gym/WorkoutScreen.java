@@ -31,18 +31,6 @@ public final class WorkoutScreen {
 
         final Models.Exercise exercise = session.chosenExercise();
 
-        if (session.isResumed()) {
-            TextView note = UiKit.text(activity,
-                    ArabicText.format(activity, R.string.workout_resumed_note),
-                    Dimens.DIALOG_META_SIZE, Design.TEXT_PRIMARY, Design.MEDIUM);
-            note.setGravity(Gravity.CENTER);
-            note.setBackground(UiKit.roundedBackground(activity, Dimens.WORKOUT_ALTERNATIVE_RADIUS,
-                    Design.SURFACE_CHIP));
-            screen.body.addView(note, UiKit.layoutParamsWithTopMargin(activity,
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    Design.dp(activity, Dimens.WORKOUT_ALTERNATIVE_HEIGHT),
-                    Dimens.WORKOUT_ALTERNATIVE_TOP_GAP));
-        }
 
         screen.body.addView(UiKit.fixedText(activity,
                 ArabicText.format(activity, R.string.workout_counter,
