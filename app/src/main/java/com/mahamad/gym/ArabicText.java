@@ -77,7 +77,6 @@ public final class ArabicText {
     }
 
     private static final String ALTERNATIVE_PREFIX = "بديل:";
-    private static final String PARENTHESIS_PATTERN = "\\s*\\([^)]*\\)";
 
     /** Drops the pack's "بديل:" prefix so a choice reads as a plain exercise name. */
     public static String withoutAlternativePrefix(String arabicName) {
@@ -87,42 +86,19 @@ public final class ArabicText {
         return trimmed.substring(ALTERNATIVE_PREFIX.length()).trim();
     }
 
-    /** Compares exercise names, ignoring the "(لات)" style notes the pack adds. */
-    public static boolean sameExerciseName(String first, String second) {
-        return normaliseExerciseName(first).equals(normaliseExerciseName(second));
-    }
-
-    private static String normaliseExerciseName(String name) {
-        if (name == null) return "";
-        return withoutAlternativePrefix(name).replaceAll(PARENTHESIS_PATTERN, "").trim();
-    }
-
-    /** Label for one option in the exercise chooser. */
-    public static String choiceLabel(String arabicName) {
-        return withoutAlternativePrefix(arabicName);
-    }
-
-    public static String muscle(Context context, String code) {
-        int res = muscleRes(code);
-        return res == 0 ? safe(code) : context.getString(res);
+    /** "سحب أرضي، سحب بنش": names in one line, separated by an Arabic comma. */
+    public static String join(Context context, String[] names) {
+        StringBuilder text = new StringBuilder();
+        for (String name : names) {
+            if (text.length() > 0) text.append("، ");
+            text.append(name);
+        }
+        return text.toString();
     }
 
     public static String equipment(Context context, String code) {
         int res = equipmentRes(code);
         return res == 0 ? safe(code) : context.getString(res);
-    }
-
-    private static int muscleRes(String code) {
-        if (code == null) return 0;
-        switch (code) {
-            case "chest": return R.string.muscle_chest;
-            case "back": return R.string.muscle_back;
-            case "shoulders": return R.string.muscle_shoulders;
-            case "arms": return R.string.muscle_arms;
-            case "legs": return R.string.muscle_legs;
-            case "abs": return R.string.muscle_abs;
-            default: return 0;
-        }
     }
 
     private static int equipmentRes(String code) {

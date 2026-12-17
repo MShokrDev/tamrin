@@ -30,7 +30,7 @@ public final class AboutDialog {
         content.addView(info(activity, ArabicText.format(activity, R.string.about_version,
                 ArabicText.digits(data.settings().appVersion))));
         content.addView(info(activity, ArabicText.format(activity, R.string.about_counts,
-                ArabicText.digits(data.libraryExercises().size()),
+                ArabicText.digits(data.exerciseCount()),
                 ArabicText.digits(data.trainingDaysCount()))));
         content.addView(info(activity, ArabicText.format(activity, R.string.about_data_folder,
                 data.dataFolder().getAbsolutePath())));

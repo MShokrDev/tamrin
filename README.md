@@ -7,7 +7,9 @@ exercise library, in Arabic, with every exercise figure drawn in code or shown f
 - Every exercise drawing is either a GIF from the bundled pack or a stick figure drawn on a
   `Canvas`; the account screen switches between the two and remembers the choice.
 - All content is data, not code: `app/src/main/assets/data/` holds `exercises.json`,
-  `plan.json` and `settings.json`. On first launch those files are copied into the app's own
+  `plan.json` and `settings.json`. `exercises.json` is organised by muscle: every muscle, its parts,
+  and under each part the exercises that train it, each one pointing at the source its list came
+  from ([SOURCES.md](SOURCES.md) lists those sources with their links). On first launch those files are copied into the app's own
   folder on the phone, `Android/data/com.mahamad.gym/files/data/`, and that copy is what the app
   reads: edit it there with a file manager and the app picks the changes up on the next launch.
   A workout in progress is saved to `workout.json` in the same folder so a closed app does not

@@ -18,12 +18,14 @@
 
     <!-- Shared row text -->
     <string name="row_sets_reps">%1$s مجموعات × %2$s</string>
+    <string name="value_unknown">—</string>
 
     <!-- Workout -->
     <string name="workout_title_of_day">تمرين %1$s</string>
     <string name="workout_resumed_note">كمّل تمرين ناقص — المجموعات اللي خلصتها محفوظة</string>
     <string name="workout_counter">التمرين %1$s من %2$s</string>
     <string name="workout_meta">%1$s · %2$s · %3$s مجموعات</string>
+    <string name="workout_meta_without_sets">%1$s · %2$s</string>
     <string name="workout_next">التالي</string>
     <string name="workout_last">آخر تمرين</string>
     <string name="workout_no_next">ده آخر تمرين في اليوم</string>
@@ -40,6 +42,9 @@
     <string name="library_label">المكتبة</string>
     <string name="library_title">التمارين</string>
     <string name="library_subtitle">%1$s تمرين</string>
+    <string name="library_note">تحت كل عضلة اختيارات: تختار واحد منها في الجلسة</string>
+    <string name="library_header_count">%1$s · %2$s</string>
+    <string name="library_also">بيشتغل عليها كمان: %1$s</string>
 
     <!-- Settings -->
     <string name="settings_label">حسابك</string>
@@ -72,14 +77,6 @@
 
     <!-- Session dialog -->
     <string name="dialog_close">تمام</string>
-
-    <!-- Muscle groups (data codes) -->
-    <string name="muscle_chest">صدر</string>
-    <string name="muscle_back">ظهر</string>
-    <string name="muscle_shoulders">كتف</string>
-    <string name="muscle_arms">دراع</string>
-    <string name="muscle_legs">أرجل</string>
-    <string name="muscle_abs">بطن</string>
 
     <!-- Equipment (data codes) -->
     <string name="equipment_machine">جهاز</string>

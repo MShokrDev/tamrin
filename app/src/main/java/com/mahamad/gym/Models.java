@@ -16,22 +16,49 @@ public final class Models {
         public String name = "";
         public String arabicName = "";
         public String imageFile = "";
-        public String muscle = "";
+        /** The muscle group this exercise is filed under, in Arabic, from exercises.json. */
+        public String muscleName = "";
         public String equipment = "";
         public int defaultSets;
         public String defaultReps = "";
+        /** Other ids the pack gives the same exercise; each one resolves to this entry. */
+        public final List<String> alsoIds = new ArrayList<>();
+    }
 
-        /** True for the pack's "بديل" entries, which stand in for another exercise. */
-        /** Id of the exercise this one substitutes, from the pack's {@code alt_of}; may be empty. */
-        public String alternativeOf = "";
+    /** One part of a muscle, e.g. the upper chest, and what trains it. */
+    public static final class MusclePart {
+        public String id = "";
+        public String arabicName = "";
+        /** The exercises whose row is under this part. */
+        public final List<Exercise> exercises = new ArrayList<>();
+        /** Exercises that train this part too, listed under another part of the same muscle. */
+        public final List<Exercise> alsoTrains = new ArrayList<>();
 
-        public boolean isAlternative() {
-            return id.contains(ALTERNATIVE_MARKER);
+        /** How many exercises this part names, each one once. */
+        public int exerciseCount() {
+            List<String> seen = new ArrayList<>();
+            for (Exercise exercise : exercises) seen.add(exercise.id);
+            for (Exercise exercise : alsoTrains) if (!seen.contains(exercise.id)) seen.add(exercise.id);
+            return seen.size();
         }
     }
 
-    /** Marks the alternative entries in the pack's ids, e.g. "cable-curl-alt-preachercurl". */
-    public static final String ALTERNATIVE_MARKER = "-alt-";
+    /** One muscle of exercises.json: its name and its parts, in file order. */
+    public static final class Muscle {
+        public String id = "";
+        public String arabicName = "";
+        public final List<MusclePart> parts = new ArrayList<>();
+
+        /** How many exercises train this muscle, each one once. */
+        public int exerciseCount() {
+            List<String> seen = new ArrayList<>();
+            for (MusclePart part : parts) {
+                for (Exercise exercise : part.exercises) if (!seen.contains(exercise.id)) seen.add(exercise.id);
+                for (Exercise exercise : part.alsoTrains) if (!seen.contains(exercise.id)) seen.add(exercise.id);
+            }
+            return seen.size();
+        }
+    }
 
     /** One exercise inside a training day, with that day's prescription. */
     public static final class PlanItem {

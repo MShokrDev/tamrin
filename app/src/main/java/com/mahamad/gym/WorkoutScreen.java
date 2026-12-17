@@ -68,7 +68,7 @@ public final class WorkoutScreen {
         artParams.gravity = Gravity.CENTER_HORIZONTAL;
         screen.body.addView(art, artParams);
 
-        TextView name = UiKit.text(activity, ArabicText.choiceLabel(exercise.arabicName),
+        TextView name = UiKit.text(activity, ArabicText.withoutAlternativePrefix(exercise.arabicName),
                 Dimens.WORKOUT_NAME_SIZE, Design.TEXT_PRIMARY, Design.BOLD);
         name.setGravity(Gravity.CENTER);
         screen.body.addView(name, UiKit.layoutParamsWithTopMargin(activity,
@@ -100,7 +100,7 @@ public final class WorkoutScreen {
         LinearLayout row = UiKit.horizontalRow(activity);
         TextView titleView = UiKit.text(activity, title, Dimens.WORKOUT_TITLE_SIZE,
                 Design.TEXT_PRIMARY, Design.BOLD);
-        TextView muscleView = UiKit.text(activity, ArabicText.muscle(activity, exercise.muscle),
+        TextView muscleView = UiKit.text(activity, exercise.muscleName,
                 Dimens.HEADER_LABEL_SIZE, Design.TEXT_MUTED, Design.REGULAR);
         muscleView.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
         row.addView(titleView, UiKit.layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -125,9 +125,13 @@ public final class WorkoutScreen {
     /** "جهاز · صدر · ٤ مجموعات" for the exercise on screen. */
     private static String metaLine(Activity activity, WorkoutSession session) {
         Models.Exercise exercise = session.chosenExercise();
+        if (session.targetSets() <= 0) {
+            return ArabicText.format(activity, R.string.workout_meta_without_sets,
+                    ArabicText.equipment(activity, exercise.equipment), exercise.muscleName);
+        }
         return ArabicText.format(activity, R.string.workout_meta,
                 ArabicText.equipment(activity, exercise.equipment),
-                ArabicText.muscle(activity, exercise.muscle),
+                exercise.muscleName,
                 ArabicText.digits(session.targetSets()));
     }
 
@@ -138,20 +142,34 @@ public final class WorkoutScreen {
         card.setLayoutParams(UiKit.layoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 Design.dp(activity, Dimens.STAT_CARD_HEIGHT_WORKOUT)));
 
-        card.addView(statCell(activity,
-                        ArabicText.digits(session.completedSets()) + "/"
-                                + ArabicText.digits(session.targetSets()),
+        card.addView(statCell(activity, setsValue(activity, session),
                         ArabicText.format(activity, R.string.stat_set)),
                 UiKit.layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         card.addView(separator(activity), separatorParams(activity));
         boolean timed = isTimed(session.reps());
-        card.addView(statCell(activity,
-                        ArabicText.leftToRight(ArabicText.digits(
-                                timed ? withoutSecondsWord(session.reps()) : session.reps())),
+        card.addView(statCell(activity, repsValue(activity, session, timed),
                         ArabicText.format(activity,
                                 timed ? R.string.stat_seconds : R.string.stat_reps)),
                 UiKit.layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         return card;
+    }
+
+    /** "١/٣" while the exercise has a set count, a dash when the data gives none. */
+    private static CharSequence setsValue(Activity activity, WorkoutSession session) {
+        if (session.targetSets() <= 0) {
+            return ArabicText.format(activity, R.string.value_unknown);
+        }
+        return ArabicText.digits(session.completedSets()) + "/"
+                + ArabicText.digits(session.targetSets());
+    }
+
+    /** "١٠-١٢" or "٣٠-٤٠" for a hold, a dash when the data gives no reps. */
+    private static CharSequence repsValue(Activity activity, WorkoutSession session, boolean timed) {
+        if (session.reps().isEmpty()) {
+            return ArabicText.format(activity, R.string.value_unknown);
+        }
+        return ArabicText.leftToRight(ArabicText.digits(
+                timed ? withoutSecondsWord(session.reps()) : session.reps()));
     }
 
     /** A hold counted in seconds, such as the plank, is not a rep range. */
@@ -204,7 +222,7 @@ public final class WorkoutScreen {
                 Dimens.WORKOUT_NEXT_LABEL_SIZE, Design.TEXT_MUTED, Design.REGULAR,
                 Dimens.WORKOUT_NEXT_LABEL_BOX));
         column.addView(UiKit.fixedText(activity,
-                hasNext ? ArabicText.choiceLabel(session.next().exercise.arabicName)
+                hasNext ? ArabicText.withoutAlternativePrefix(session.next().exercise.arabicName)
                         : ArabicText.format(activity, R.string.workout_no_next),
                 Dimens.WORKOUT_NEXT_NAME_SIZE, Design.TEXT_PRIMARY, Design.BOLD,
                 Dimens.WORKOUT_NEXT_NAME_BOX),

@@ -1,611 +1,1232 @@
-[
-  {
-    "id": "assisted-pull-up",
-    "name": "Assisted pull-up",
-    "ar": "سحب مساعد",
-    "img": "assisted-pull-up.gif",
-    "muscle": "back",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
+{
+  "version": 2,
+  "sources": {
+    "exrx-chest": {
+      "url": "https://exrx.net/Lists/ExList/ChestWt",
+      "used_for": "Chest exercise lists by muscle: Pectoralis Major (sternal and clavicular), Pectoralis Minor, Serratus Anterior"
+    },
+    "exrx-back": {
+      "url": "https://exrx.net/Lists/ExList/BackWt",
+      "used_for": "Back exercise lists by muscle: General Back, Latissimus Dorsi & Teres Major, Trapezius (upper, middle, lower), Rhomboids, Infraspinatus & Teres Minor, Subscapularis"
+    },
+    "exrx-shoulders": {
+      "url": "https://exrx.net/Lists/ExList/ShouldWt",
+      "used_for": "Shoulder exercise lists by muscle: Anterior, Lateral and Posterior Deltoid, Supraspinatus"
+    },
+    "exrx-arms": {
+      "url": "https://exrx.net/Lists/ExList/ArmWt",
+      "used_for": "Upper arm exercise lists by muscle: Triceps Brachii, Biceps Brachii, Brachialis"
+    },
+    "exrx-forearm": {
+      "url": "https://exrx.net/Lists/ExList/ForearmWt",
+      "used_for": "Forearm exercise lists by muscle: Brachioradialis, Wrist Flexors, Wrist Extensors, Pronators, Supinators"
+    },
+    "exrx-thighs": {
+      "url": "https://exrx.net/Lists/ExList/ThighWt",
+      "used_for": "Thigh exercise lists by muscle: Quadriceps, Hamstrings, Hip Adductors"
+    },
+    "exrx-hips": {
+      "url": "https://exrx.net/Lists/ExList/HipsWt",
+      "used_for": "Hip exercise lists by muscle: Gluteus Maximus, Hip Abductors, Hip Flexors, Deep Hip External Rotators"
+    },
+    "exrx-calves": {
+      "url": "https://exrx.net/Lists/ExList/CalfWt",
+      "used_for": "Calf exercise lists by muscle: Gastrocnemius, Soleus, Tibialis Anterior"
+    },
+    "exrx-waist": {
+      "url": "https://exrx.net/Lists/ExList/WaistWt",
+      "used_for": "Waist exercise lists by muscle: Rectus Abdominis, Transverse Abdominis, Obliques, Erector Spinae"
+    },
+    "exrx-neck": {
+      "url": "https://exrx.net/Lists/ExList/NeckWt",
+      "used_for": "Neck exercise lists by muscle: Sternocleidomastoid, Splenius"
+    },
+    "wiki-pecmajor": {
+      "url": "https://en.wikipedia.org/wiki/Pectoralis_major",
+      "used_for": "Pectoralis major has a clavicular head and a sternocostal head"
+    },
+    "wiki-pecminor": {
+      "url": "https://en.wikipedia.org/wiki/Pectoralis_minor",
+      "used_for": "Pectoralis minor is a separate muscle of the chest"
+    },
+    "wiki-serratus": {
+      "url": "https://en.wikipedia.org/wiki/Serratus_anterior_muscle",
+      "used_for": "Serratus anterior is a separate muscle of the chest wall, in three parts"
+    },
+    "wiki-lats": {
+      "url": "https://en.wikipedia.org/wiki/Latissimus_dorsi_muscle",
+      "used_for": "Latissimus dorsi as the main muscle of the back"
+    },
+    "wiki-traps": {
+      "url": "https://en.wikipedia.org/wiki/Trapezius",
+      "used_for": "Trapezius has three functional parts: upper (descending), middle and lower (ascending)"
+    },
+    "wiki-rhomboids": {
+      "url": "https://en.wikipedia.org/wiki/Rhomboid_muscles",
+      "used_for": "Rhomboid major and minor, under the trapezius, move the scapula"
+    },
+    "wiki-erectors": {
+      "url": "https://en.wikipedia.org/wiki/Erector_spinae_muscles",
+      "used_for": "Erector spinae: iliocostalis, longissimus and spinalis columns of the lower back"
+    },
+    "wiki-deltoid": {
+      "url": "https://en.wikipedia.org/wiki/Deltoid_muscle",
+      "used_for": "Deltoid is made of three parts: anterior (clavicular), intermediate (acromial, the side) and posterior (scapular)"
+    },
+    "wiki-rotatorcuff": {
+      "url": "https://en.wikipedia.org/wiki/Rotator_cuff",
+      "used_for": "Rotator cuff is four muscles: supraspinatus, infraspinatus, teres minor, subscapularis"
+    },
+    "wiki-biceps": {
+      "url": "https://en.wikipedia.org/wiki/Biceps",
+      "used_for": "Biceps brachii has a long head and a short head"
+    },
+    "wiki-brachialis": {
+      "url": "https://en.wikipedia.org/wiki/Brachialis_muscle",
+      "used_for": "Brachialis is a separate muscle under the biceps, the main elbow flexor"
+    },
+    "wiki-triceps": {
+      "url": "https://en.wikipedia.org/wiki/Triceps",
+      "used_for": "Triceps brachii has three heads: long, lateral and medial"
+    },
+    "wiki-brachioradialis": {
+      "url": "https://en.wikipedia.org/wiki/Brachioradialis",
+      "used_for": "Brachioradialis is a separate forearm muscle that flexes the elbow"
+    },
+    "wiki-quads": {
+      "url": "https://en.wikipedia.org/wiki/Quadriceps",
+      "used_for": "Quadriceps femoris is four muscles: rectus femoris, vastus lateralis, vastus medialis, vastus intermedius"
+    },
+    "wiki-hamstring": {
+      "url": "https://en.wikipedia.org/wiki/Hamstring",
+      "used_for": "Hamstrings are three posterior thigh muscles: semimembranosus, semitendinosus, biceps femoris"
+    },
+    "wiki-gluteal": {
+      "url": "https://en.wikipedia.org/wiki/Gluteal_muscles",
+      "used_for": "Gluteal muscles are gluteus maximus, medius and minimus"
+    },
+    "wiki-glutemax": {
+      "url": "https://en.wikipedia.org/wiki/Gluteus_maximus",
+      "used_for": "Gluteus maximus extends the hip"
+    },
+    "wiki-adductors": {
+      "url": "https://en.wikipedia.org/wiki/Adductor_muscles_of_the_hip",
+      "used_for": "Adductors are the muscles of the medial compartment of the thigh"
+    },
+    "wiki-iliopsoas": {
+      "url": "https://en.wikipedia.org/wiki/Iliopsoas",
+      "used_for": "Iliopsoas is the main hip flexor"
+    },
+    "wiki-tricepssurae": {
+      "url": "https://en.wikipedia.org/wiki/Triceps_surae_muscle",
+      "used_for": "The calf is the triceps surae: gastrocnemius (two heads) and soleus"
+    },
+    "wiki-tibialis": {
+      "url": "https://en.wikipedia.org/wiki/Tibialis_anterior_muscle",
+      "used_for": "Tibialis anterior dorsiflexes the foot"
+    },
+    "wiki-rectus": {
+      "url": "https://en.wikipedia.org/wiki/Rectus_abdominis_muscle",
+      "used_for": "Rectus abdominis is the paired abdominal muscle divided by tendinous intersections"
+    },
+    "wiki-oblique": {
+      "url": "https://en.wikipedia.org/wiki/Abdominal_external_oblique_muscle",
+      "used_for": "External oblique is the largest and outermost of the three flat abdominal muscles"
+    },
+    "wiki-transverse": {
+      "url": "https://en.wikipedia.org/wiki/Transverse_abdominal_muscle",
+      "used_for": "Transverse abdominal is the deepest of the flat abdominal muscles"
+    },
+    "wiki-scm": {
+      "url": "https://en.wikipedia.org/wiki/Sternocleidomastoid_muscle",
+      "used_for": "Sternocleidomastoid flexes the neck and rotates the head"
+    },
+    "wiki-splenius": {
+      "url": "https://en.wikipedia.org/wiki/Splenius_capitis_muscle",
+      "used_for": "Splenius capitis extends the head"
+    }
   },
-  {
-    "id": "machine-preacher-curl",
-    "name": "Machine preacher curl",
-    "ar": "بريتشر كيرل على الجهاز",
-    "img": "machine-preacher-curl.gif",
-    "muscle": "arms",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "rope-hammer-curl",
-    "name": "Rope hammer curl",
-    "ar": "هايل هامر بالحبل",
-    "img": "rope-hammer-curl.gif",
-    "muscle": "arms",
-    "equip": "cable",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "one-arm-cable-row",
-    "name": "One-arm cable row",
-    "ar": "سحب كابل بدراع واحدة",
-    "img": "one-arm-cable-row.gif",
-    "muscle": "back",
-    "equip": "cable",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "reverse-pec-deck",
-    "name": "Reverse pec deck",
-    "ar": "ريورس بيك ديك",
-    "img": "reverse-pec-deck.gif",
-    "muscle": "shoulders",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "cable-lateral-raise",
-    "name": "Cable lateral raise",
-    "ar": "رف جانبي بالكابل",
-    "img": "cable-lateral-raise.gif",
-    "muscle": "shoulders",
-    "equip": "cable",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "pec-deck",
-    "name": "Pec deck",
-    "ar": "بيك ديك",
-    "img": "pec-deck.gif",
-    "muscle": "chest",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "rope-pushdown",
-    "name": "Rope pushdown",
-    "ar": "دفع الحبل للترايسبس",
-    "img": "rope-pushdown.gif",
-    "muscle": "arms",
-    "equip": "cable",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "lat-pulldown",
-    "name": "Lat pulldown",
-    "ar": "سحب أمامي عالي (لات)",
-    "img": "lat-pulldown.gif",
-    "muscle": "back",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "seated-cable-row",
-    "name": "Seated cable row",
-    "ar": "سحب أرضي جالس",
-    "img": "seated-cable-row.gif",
-    "muscle": "back",
-    "equip": "cable",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "chest-supported-machine-row",
-    "name": "Chest-supported machine row",
-    "ar": "سحب على بنش بمسند صدر",
-    "img": "chest-supported-machine-row.gif",
-    "muscle": "back",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "face-pull",
-    "name": "Face pull",
-    "ar": "فيس بول",
-    "img": "face-pull.gif",
-    "muscle": "shoulders",
-    "equip": "cable",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "machine-shrug",
-    "name": "Machine shrug",
-    "ar": "شراغ على الجهاز",
-    "img": "machine-shrug.gif",
-    "muscle": "back",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "cable-curl",
-    "name": "Cable curl",
-    "ar": "كيرل بالكابل",
-    "img": "cable-curl.gif",
-    "muscle": "arms",
-    "equip": "cable",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "rope-hammer-curl-day-2",
-    "name": "Rope hammer curl",
-    "ar": "هايل هامر بالحبل (يوم تاني)",
-    "img": "rope-hammer-curl-day-2.gif",
-    "muscle": "arms",
-    "equip": "cable",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "leg-press",
-    "name": "Leg press",
-    "ar": "دفع الأرجل (ليج برس)",
-    "img": "leg-press.gif",
-    "muscle": "legs",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "cable-pull-through",
-    "name": "Cable pull-through",
-    "ar": "سحب الكابل من بين الرجلين",
-    "img": "cable-pull-through.gif",
-    "muscle": "legs",
-    "equip": "cable",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "leg-extension",
-    "name": "Leg extension",
-    "ar": "تمديد الأرجل",
-    "img": "leg-extension.gif",
-    "muscle": "legs",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "seated-leg-curl",
-    "name": "Seated leg curl",
-    "ar": "ثني الأرجل جالس",
-    "img": "seated-leg-curl.gif",
-    "muscle": "legs",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "hip-thrust-machine",
-    "name": "Hip thrust machine",
-    "ar": "هب ثرست على الجهاز",
-    "img": "hip-thrust-machine.gif",
-    "muscle": "legs",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "standing-calf-raise",
-    "name": "Standing calf raise",
-    "ar": "رف السمانة واقف",
-    "img": "standing-calf-raise.gif",
-    "muscle": "legs",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "cable-crunch",
-    "name": "Cable crunch",
-    "ar": "كرانش بالكابل",
-    "img": "cable-crunch.gif",
-    "muscle": "abs",
-    "equip": "cable",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "plank",
-    "name": "Plank",
-    "ar": "بلانك",
-    "img": "plank.gif",
-    "muscle": "abs",
-    "equip": "bodyweight",
-    "sets": 2,
-    "reps": "30-40 ثانية"
-  },
-  {
-    "id": "adductor-machine",
-    "name": "Adductor machine",
-    "ar": "جهاز ضم الفخذ",
-    "img": "adductor-machine.gif",
-    "muscle": "legs",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "abductor-machine",
-    "name": "Abductor machine",
-    "ar": "جهاز فتح الفخذ",
-    "img": "abductor-machine.gif",
-    "muscle": "legs",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "machine-chest-press",
-    "name": "Machine chest press",
-    "ar": "دفع الصدر على الجهاز",
-    "img": "machine-chest-press.gif",
-    "muscle": "chest",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "incline-machine-press",
-    "name": "Incline machine press",
-    "ar": "دفع مائل على الجهاز",
-    "img": "incline-machine-press.gif",
-    "muscle": "chest",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "machine-shoulder-press",
-    "name": "Machine shoulder press",
-    "ar": "دفع الكتف على الجهاز",
-    "img": "machine-shoulder-press.gif",
-    "muscle": "shoulders",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "rope-pushdown-day-4",
-    "name": "Rope pushdown day 4",
-    "ar": "دفع الحبل للترايسبس (يوم ٤)",
-    "img": "rope-pushdown-day-4.gif",
-    "muscle": "arms",
-    "equip": "cable",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "overhead-cable-extension",
-    "name": "Overhead cable extension",
-    "ar": "تمديد الترايسبس من فوق",
-    "img": "overhead-cable-extension.gif",
-    "muscle": "arms",
-    "equip": "cable",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "lat-pulldown-alt-asst",
-    "name": "Assisted pull-up",
-    "ar": "سحب مساعد",
-    "img": "assisted-pull-up.gif",
-    "muscle": "back",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12",
-    "alt_of": "lat-pulldown"
-  },
-  {
-    "id": "cable-curl-alt-preachercurl",
-    "name": "Preacher curl",
-    "ar": "بريتشر كيرل على الجهاز",
-    "img": "cable-curl-alt-preachercurl.gif",
-    "muscle": "arms",
-    "equip": "cable",
-    "sets": 4,
-    "reps": "10-12",
-    "alt_of": "cable-curl"
-  },
-  {
-    "id": "dumbbell-hammer-curl-alt-ropehammer",
-    "name": "Rope hammer curl",
-    "ar": "هامر كيرل بالدمبل",
-    "img": "dumbbell-hammer-curl-alt-ropehammer.gif",
-    "muscle": "arms",
-    "equip": "dumbbell",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "seated-cable-row-alt-onearmrow",
-    "name": "One-arm cable row",
-    "ar": "سحب كابل بدراع واحدة",
-    "img": "seated-cable-row-alt-onearmrow.gif",
-    "muscle": "back",
-    "equip": "cable",
-    "sets": 4,
-    "reps": "10-12",
-    "alt_of": "seated-cable-row"
-  },
-  {
-    "id": "face-pull-alt-reversefly",
-    "name": "Reverse fly",
-    "ar": "ريورس بيك ديك",
-    "img": "reverse-pec-deck.gif",
-    "muscle": "shoulders",
-    "equip": "cable",
-    "sets": 4,
-    "reps": "10-12",
-    "alt_of": "face-pull"
-  },
-  {
-    "id": "lateral-raise-machine-alt-cablelateral",
-    "name": "Cable lateral raise",
-    "ar": "رف جانبي على الجهاز",
-    "img": "lateral-raise-machine-alt-cablelateral.gif",
-    "muscle": "shoulders",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "machine-chest-press-alt-pecdeck",
-    "name": "Pec deck",
-    "ar": "بيك ديك",
-    "img": "pec-deck.gif",
-    "muscle": "chest",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12",
-    "alt_of": "machine-chest-press"
-  },
-  {
-    "id": "bar-pushdown-alt-ropepushdown",
-    "name": "Rope pushdown",
-    "ar": "دفع بالحبل",
-    "img": "bar-pushdown-alt-ropepushdown.gif",
-    "muscle": "arms",
-    "equip": "cable",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "assisted-pull-up-alt-latpulldown",
-    "name": "Lat pulldown",
-    "ar": "سحب أمامي عالي (لات)",
-    "img": "lat-pulldown.gif",
-    "muscle": "back",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12",
-    "alt_of": "assisted-pull-up"
-  },
-  {
-    "id": "chest-supported-row-alt-cablerow",
-    "name": "Cable row",
-    "ar": "سحب أرضي جالس",
-    "img": "chest-supported-row-alt-cablerow.gif",
-    "muscle": "back",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12",
-    "alt_of": "chest-supported-machine-row"
-  },
-  {
-    "id": "one-arm-dumbbell-row-alt-chestsupportedrow",
-    "name": "Chest-supported row",
-    "ar": "سحب على بنش بمسند صدر",
-    "img": "one-arm-dumbbell-row-alt-chestsupportedrow.gif",
-    "muscle": "back",
-    "equip": "dumbbell",
-    "sets": 4,
-    "reps": "10-12",
-    "alt_of": "one-arm-cable-row"
-  },
-  {
-    "id": "reverse-pec-deck-alt-facepull",
-    "name": "Reverse pec deck",
-    "ar": "فيس بول",
-    "img": "face-pull.gif",
-    "muscle": "shoulders",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12",
-    "alt_of": "reverse-pec-deck"
-  },
-  {
-    "id": "dumbbell-shrug-alt-machineshrug",
-    "name": "Machine shrug",
-    "ar": "شراغ على الجهاز",
-    "img": "dumbbell-shrug-alt-machineshrug.gif",
-    "muscle": "back",
-    "equip": "dumbbell",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "machine-preacher-curl-alt-cablecurl",
-    "name": "Cable curl",
-    "ar": "بريتشر كيرل على الجهاز",
-    "img": "machine-preacher-curl-alt-cablecurl.gif",
-    "muscle": "arms",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "dumbbell-hammer-curl-alt-ropehammercurl",
-    "name": "Rope hammer curl",
-    "ar": "هامر كيرل بالدمبل",
-    "img": "dumbbell-hammer-curl-alt-ropehammercurl.gif",
-    "muscle": "arms",
-    "equip": "dumbbell",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "hack-squat-alt-legpress",
-    "name": "Leg press",
-    "ar": "دفع أرجل",
-    "img": "hack-squat-alt-legpress.gif",
-    "muscle": "legs",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "back-extension-alt-pullthrough",
-    "name": "Cable pull-through",
-    "ar": "كابل بول ثرو",
-    "img": "back-extension-alt-pullthrough.gif",
-    "muscle": "back",
-    "equip": "bodyweight",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "light-full-range-squat-alt-legextension",
-    "name": "Leg extension",
-    "ar": "تمديد أرجل",
-    "img": "light-full-range-squat-alt-legextension.gif",
-    "muscle": "legs",
-    "equip": "bodyweight",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "lying-leg-curl-alt-seatedlegcurl",
-    "name": "Seated leg curl",
-    "ar": "ثني أرجل جالس",
-    "img": "lying-leg-curl-alt-seatedlegcurl.gif",
-    "muscle": "legs",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "barbell-hip-thrust-alt-hipthrustm",
-    "name": "Hip thrust machine",
-    "ar": "هب ثرست على الجهاز",
-    "img": "barbell-hip-thrust-alt-hipthrustm.gif",
-    "muscle": "legs",
-    "equip": "barbell",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "leg-press-calf-raise-alt-calfraise",
-    "name": "Calf raise",
-    "ar": "رفع سمانة",
-    "img": "leg-press-calf-raise-alt-calfraise.gif",
-    "muscle": "legs",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "machine-crunch-alt-cablecrunch",
-    "name": "Cable crunch",
-    "ar": "كرانش بالكابل",
-    "img": "machine-crunch-alt-cablecrunch.gif",
-    "muscle": "abs",
-    "equip": "machine",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "dead-bug-alt-plank",
-    "name": "Plank",
-    "ar": "بلانك",
-    "img": "dead-bug-alt-plank.gif",
-    "muscle": "abs",
-    "equip": "bodyweight",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "sumo-squat-alt-adductor",
-    "name": "Adductor machine",
-    "ar": "جهاز الضامة",
-    "img": "sumo-squat-alt-adductor.gif",
-    "muscle": "legs",
-    "equip": "dumbbell",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "band-lateral-walk-alt-abductor",
-    "name": "Abductor machine",
-    "ar": "جهاز المبعدة",
-    "img": "band-lateral-walk-alt-abductor.gif",
-    "muscle": "legs",
-    "equip": "bodyweight",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "dumbbell-bench-press-alt-chestpressm",
-    "name": "Machine chest press",
-    "ar": "دفع صدر على الجهاز",
-    "img": "dumbbell-bench-press-alt-chestpressm.gif",
-    "muscle": "chest",
-    "equip": "dumbbell",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "incline-dumbbell-press-alt-inclinepressm",
-    "name": "Incline machine press",
-    "ar": "دفع مائل على الجهاز",
-    "img": "incline-dumbbell-press-alt-inclinepressm.gif",
-    "muscle": "chest",
-    "equip": "dumbbell",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "seated-dumbbell-press-alt-shoulderpressm",
-    "name": "Machine shoulder press",
-    "ar": "دفع كتف على الجهاز",
-    "img": "seated-dumbbell-press-alt-shoulderpressm.gif",
-    "muscle": "shoulders",
-    "equip": "dumbbell",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "bar-pushdown-alt-ropepushdownd4",
-    "name": "Rope pushdown",
-    "ar": "دفع بالحبل",
-    "img": "bar-pushdown-alt-ropepushdownd4.gif",
-    "muscle": "arms",
-    "equip": "cable",
-    "sets": 4,
-    "reps": "10-12"
-  },
-  {
-    "id": "dumbbell-overhead-extension-alt-overheadtri",
-    "name": "Overhead cable extension",
-    "ar": "تمديد ترايسبس فوق الراس",
-    "img": "dumbbell-overhead-extension-alt-overheadtri.gif",
-    "muscle": "arms",
-    "equip": "dumbbell",
-    "sets": 4,
-    "reps": "10-12"
-  }
-]
+  "muscles": [
+    {
+      "id": "chest",
+      "ar": "الصدر",
+      "en": "Chest",
+      "sources": [
+        "wiki-pecmajor",
+        "exrx-chest"
+      ],
+      "parts": [
+        {
+          "id": "upper",
+          "ar": "الصدر العلوي",
+          "en": "Pectoralis major, clavicular head",
+          "source": "exrx-chest",
+          "anatomy": "wiki-pecmajor",
+          "exercises": [
+            "incline-machine-press"
+          ]
+        },
+        {
+          "id": "middle-lower",
+          "ar": "الصدر الأوسط والسفلي",
+          "en": "Pectoralis major, sternocostal head",
+          "source": "exrx-chest",
+          "anatomy": "wiki-pecmajor",
+          "exercises": [
+            "machine-chest-press",
+            "pec-deck",
+            "dumbbell-bench-press-alt-chestpressm"
+          ]
+        },
+        {
+          "id": "pec-minor",
+          "ar": "الصدر الصغير",
+          "en": "Pectoralis minor",
+          "source": "exrx-chest",
+          "anatomy": "wiki-pecminor",
+          "exercises": [
+            "standing-cable-fly"
+          ]
+        },
+        {
+          "id": "serratus",
+          "ar": "المنشارية",
+          "en": "Serratus anterior",
+          "source": "exrx-chest",
+          "anatomy": "wiki-serratus",
+          "exercises": [
+            "push-up-plus"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "ar": "الظهر",
+      "en": "Back",
+      "sources": [
+        "wiki-lats",
+        "wiki-traps",
+        "wiki-rhomboids",
+        "wiki-erectors",
+        "exrx-back"
+      ],
+      "parts": [
+        {
+          "id": "lats",
+          "ar": "اللاتس",
+          "en": "Latissimus dorsi and teres major",
+          "source": "exrx-back",
+          "anatomy": "wiki-lats",
+          "exercises": [
+            "lat-pulldown",
+            "assisted-pull-up",
+            "seated-cable-row",
+            "one-arm-cable-row",
+            "chest-supported-machine-row"
+          ]
+        },
+        {
+          "id": "traps",
+          "ar": "الترابيس",
+          "en": "Trapezius",
+          "source": "exrx-back",
+          "anatomy": "wiki-traps",
+          "exercises": [
+            "machine-shrug"
+          ],
+          "also": [
+            "seated-cable-row",
+            "one-arm-cable-row",
+            "chest-supported-machine-row"
+          ]
+        },
+        {
+          "id": "rhomboids",
+          "ar": "المعيّنة",
+          "en": "Rhomboids",
+          "source": "exrx-back",
+          "anatomy": "wiki-rhomboids",
+          "exercises": [],
+          "also": [
+            "seated-cable-row",
+            "one-arm-cable-row",
+            "chest-supported-machine-row"
+          ]
+        },
+        {
+          "id": "lower-back",
+          "ar": "أسفل الظهر",
+          "en": "Erector spinae",
+          "source": "exrx-waist",
+          "anatomy": "wiki-erectors",
+          "exercises": [
+            "back-extension-machine",
+            "cable-pull-through",
+            "back-extension-alt-pullthrough"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shoulders",
+      "ar": "الأكتاف",
+      "en": "Shoulders",
+      "sources": [
+        "wiki-deltoid",
+        "wiki-rotatorcuff",
+        "exrx-shoulders"
+      ],
+      "parts": [
+        {
+          "id": "front",
+          "ar": "الكتف الأمامي",
+          "en": "Anterior deltoid",
+          "source": "exrx-shoulders",
+          "anatomy": "wiki-deltoid",
+          "exercises": [
+            "machine-shoulder-press",
+            "seated-dumbbell-press-alt-shoulderpressm"
+          ]
+        },
+        {
+          "id": "side",
+          "ar": "الكتف الجانبي",
+          "en": "Lateral deltoid",
+          "source": "exrx-shoulders",
+          "anatomy": "wiki-deltoid",
+          "exercises": [
+            "cable-lateral-raise",
+            "lateral-raise-machine-alt-cablelateral"
+          ]
+        },
+        {
+          "id": "rear",
+          "ar": "الكتف الخلفي",
+          "en": "Posterior deltoid",
+          "source": "exrx-shoulders",
+          "anatomy": "wiki-deltoid",
+          "exercises": [
+            "face-pull",
+            "reverse-pec-deck"
+          ]
+        },
+        {
+          "id": "rotator-cuff",
+          "ar": "الكفة المدورة",
+          "en": "Rotator cuff",
+          "source": "exrx-back",
+          "anatomy": "wiki-rotatorcuff",
+          "exercises": [
+            "cable-external-rotation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arms",
+      "ar": "الدراعات",
+      "en": "Arms",
+      "sources": [
+        "wiki-biceps",
+        "wiki-brachialis",
+        "wiki-triceps",
+        "exrx-arms",
+        "exrx-forearm"
+      ],
+      "parts": [
+        {
+          "id": "biceps",
+          "ar": "البايسبس",
+          "en": "Biceps brachii",
+          "source": "exrx-arms",
+          "anatomy": "wiki-biceps",
+          "exercises": [
+            "cable-curl",
+            "machine-preacher-curl-alt-cablecurl"
+          ]
+        },
+        {
+          "id": "brachialis",
+          "ar": "العضدية",
+          "en": "Brachialis",
+          "source": "exrx-arms",
+          "anatomy": "wiki-brachialis",
+          "exercises": [
+            "machine-preacher-curl"
+          ]
+        },
+        {
+          "id": "triceps",
+          "ar": "الترايسبس",
+          "en": "Triceps brachii",
+          "source": "exrx-arms",
+          "anatomy": "wiki-triceps",
+          "exercises": [
+            "rope-pushdown",
+            "bar-pushdown-alt-ropepushdown",
+            "overhead-cable-extension"
+          ]
+        },
+        {
+          "id": "forearms",
+          "ar": "الساعد",
+          "en": "Brachioradialis, wrist flexors and extensors",
+          "source": "exrx-forearm",
+          "anatomy": "wiki-brachioradialis",
+          "exercises": [
+            "rope-hammer-curl",
+            "dumbbell-hammer-curl-alt-ropehammer",
+            "cable-wrist-curl",
+            "cable-reverse-wrist-curl"
+          ]
+        },
+        {
+          "id": "pronators",
+          "ar": "البرونيشن",
+          "en": "Pronators",
+          "source": "exrx-forearm",
+          "exercises": [
+            "dumbbell-pronation"
+          ]
+        },
+        {
+          "id": "supinators",
+          "ar": "السوبينيشن",
+          "en": "Supinators",
+          "source": "exrx-forearm",
+          "exercises": [
+            "dumbbell-supination"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legs",
+      "ar": "الأرجل",
+      "en": "Legs",
+      "sources": [
+        "wiki-quads",
+        "wiki-hamstring",
+        "wiki-gluteal",
+        "wiki-adductors",
+        "wiki-tricepssurae",
+        "wiki-tibialis",
+        "wiki-iliopsoas"
+      ],
+      "parts": [
+        {
+          "id": "quads",
+          "ar": "الفخذ الأمامي",
+          "en": "Quadriceps",
+          "source": "exrx-thighs",
+          "anatomy": "wiki-quads",
+          "exercises": [
+            "leg-press",
+            "hack-squat-alt-legpress",
+            "leg-extension",
+            "light-full-range-squat-alt-legextension"
+          ]
+        },
+        {
+          "id": "hamstrings",
+          "ar": "الفخذ الخلفي",
+          "en": "Hamstrings",
+          "source": "exrx-thighs",
+          "anatomy": "wiki-hamstring",
+          "exercises": [
+            "seated-leg-curl",
+            "lying-leg-curl-alt-seatedlegcurl"
+          ]
+        },
+        {
+          "id": "glutes",
+          "ar": "المؤخرة",
+          "en": "Gluteus maximus",
+          "source": "exrx-hips",
+          "anatomy": "wiki-glutemax",
+          "exercises": [
+            "hip-thrust-machine"
+          ]
+        },
+        {
+          "id": "abductors",
+          "ar": "مبعدات الفخذ",
+          "en": "Hip abductors",
+          "source": "exrx-hips",
+          "anatomy": "wiki-gluteal",
+          "exercises": [
+            "abductor-machine",
+            "band-lateral-walk-alt-abductor"
+          ]
+        },
+        {
+          "id": "adductors",
+          "ar": "ضامّات الفخذ",
+          "en": "Hip adductors",
+          "source": "exrx-thighs",
+          "anatomy": "wiki-adductors",
+          "exercises": [
+            "adductor-machine",
+            "sumo-squat-alt-adductor"
+          ]
+        },
+        {
+          "id": "hip-flexors",
+          "ar": "قابضات الورك",
+          "en": "Hip flexors",
+          "source": "exrx-hips",
+          "anatomy": "wiki-iliopsoas",
+          "exercises": [
+            "hanging-leg-raise"
+          ]
+        },
+        {
+          "id": "calves",
+          "ar": "السمانة",
+          "en": "Gastrocnemius",
+          "source": "exrx-calves",
+          "anatomy": "wiki-tricepssurae",
+          "exercises": [
+            "standing-calf-raise",
+            "leg-press-calf-raise-alt-calfraise"
+          ]
+        },
+        {
+          "id": "soleus",
+          "ar": "السليوس",
+          "en": "Soleus",
+          "source": "exrx-calves",
+          "anatomy": "wiki-tricepssurae",
+          "exercises": [
+            "seated-calf-raise"
+          ]
+        },
+        {
+          "id": "tibialis",
+          "ar": "الظنبوبي الأمامي",
+          "en": "Tibialis anterior",
+          "source": "exrx-calves",
+          "anatomy": "wiki-tibialis",
+          "exercises": [
+            "reverse-calf-raise"
+          ]
+        },
+        {
+          "id": "hip-rotators",
+          "ar": "الدوارات الخارجية",
+          "en": "Deep hip external rotators",
+          "source": "exrx-hips",
+          "exercises": [
+            "cable-hip-external-rotation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "abs",
+      "ar": "البطن",
+      "en": "Abs",
+      "sources": [
+        "wiki-rectus",
+        "wiki-oblique",
+        "wiki-transverse",
+        "exrx-waist"
+      ],
+      "parts": [
+        {
+          "id": "rectus",
+          "ar": "المستقيمة",
+          "en": "Rectus abdominis",
+          "source": "exrx-waist",
+          "anatomy": "wiki-rectus",
+          "exercises": [
+            "cable-crunch",
+            "machine-crunch-alt-cablecrunch",
+            "plank",
+            "dead-bug-alt-plank"
+          ]
+        },
+        {
+          "id": "obliques",
+          "ar": "الجانبية",
+          "en": "Obliques",
+          "source": "exrx-waist",
+          "anatomy": "wiki-oblique",
+          "exercises": [
+            "side-plank"
+          ]
+        },
+        {
+          "id": "transverse",
+          "ar": "العميقة",
+          "en": "Transverse abdominis",
+          "source": "exrx-waist",
+          "anatomy": "wiki-transverse",
+          "exercises": [
+            "abdominal-vacuum"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "neck",
+      "ar": "الرقبة",
+      "en": "Neck",
+      "sources": [
+        "wiki-scm",
+        "wiki-splenius",
+        "exrx-neck"
+      ],
+      "parts": [
+        {
+          "id": "scm",
+          "ar": "الرقبة الأمامية",
+          "en": "Sternocleidomastoid",
+          "source": "exrx-neck",
+          "anatomy": "wiki-scm",
+          "exercises": [
+            "machine-neck-flexion"
+          ]
+        },
+        {
+          "id": "splenius",
+          "ar": "الرقبة الخلفية",
+          "en": "Splenius",
+          "source": "exrx-neck",
+          "anatomy": "wiki-splenius",
+          "exercises": [
+            "machine-neck-extension"
+          ]
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "incline-machine-press",
+      "name": "Incline machine press",
+      "ar": "دفع مائل على الجهاز",
+      "img": "incline-machine-press.gif",
+      "muscle": "chest",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12",
+      "also_ids": [
+        "incline-dumbbell-press-alt-inclinepressm"
+      ]
+    },
+    {
+      "id": "machine-chest-press",
+      "name": "Machine chest press",
+      "ar": "دفع الصدر على الجهاز",
+      "img": "machine-chest-press.gif",
+      "muscle": "chest",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "pec-deck",
+      "name": "Pec deck",
+      "ar": "بيك ديك",
+      "img": "pec-deck.gif",
+      "muscle": "chest",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12",
+      "also_ids": [
+        "machine-chest-press-alt-pecdeck"
+      ]
+    },
+    {
+      "id": "dumbbell-bench-press-alt-chestpressm",
+      "name": "Machine chest press",
+      "ar": "دفع صدر على الجهاز",
+      "img": "dumbbell-bench-press-alt-chestpressm.gif",
+      "muscle": "chest",
+      "equip": "dumbbell",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "standing-cable-fly",
+      "name": "Standing cable fly",
+      "ar": "فلاي واقف بالكابل",
+      "img": "",
+      "equip": "cable",
+      "sets": 0,
+      "reps": ""
+    },
+    {
+      "id": "push-up-plus",
+      "name": "Push-up plus",
+      "ar": "بوش أب بلس",
+      "img": "",
+      "equip": "bodyweight",
+      "sets": 0,
+      "reps": ""
+    },
+    {
+      "id": "lat-pulldown",
+      "name": "Lat pulldown",
+      "ar": "سحب أمامي عالي (لات)",
+      "img": "lat-pulldown.gif",
+      "muscle": "back",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12",
+      "also_ids": [
+        "assisted-pull-up-alt-latpulldown"
+      ]
+    },
+    {
+      "id": "assisted-pull-up",
+      "name": "Assisted pull-up",
+      "ar": "سحب مساعد",
+      "img": "assisted-pull-up.gif",
+      "muscle": "back",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12",
+      "also_ids": [
+        "lat-pulldown-alt-asst"
+      ]
+    },
+    {
+      "id": "seated-cable-row",
+      "name": "Seated cable row",
+      "ar": "سحب أرضي جالس",
+      "img": "seated-cable-row.gif",
+      "muscle": "back",
+      "equip": "cable",
+      "sets": 4,
+      "reps": "10-12",
+      "also_ids": [
+        "chest-supported-row-alt-cablerow"
+      ]
+    },
+    {
+      "id": "one-arm-cable-row",
+      "name": "One-arm cable row",
+      "ar": "سحب كابل بدراع واحدة",
+      "img": "one-arm-cable-row.gif",
+      "muscle": "back",
+      "equip": "cable",
+      "sets": 4,
+      "reps": "10-12",
+      "also_ids": [
+        "seated-cable-row-alt-onearmrow"
+      ]
+    },
+    {
+      "id": "chest-supported-machine-row",
+      "name": "Chest-supported machine row",
+      "ar": "سحب على بنش بمسند صدر",
+      "img": "chest-supported-machine-row.gif",
+      "muscle": "back",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12",
+      "also_ids": [
+        "one-arm-dumbbell-row-alt-chestsupportedrow"
+      ]
+    },
+    {
+      "id": "machine-shrug",
+      "name": "Machine shrug",
+      "ar": "شراغ على الجهاز",
+      "img": "machine-shrug.gif",
+      "muscle": "back",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12",
+      "also_ids": [
+        "dumbbell-shrug-alt-machineshrug"
+      ]
+    },
+    {
+      "id": "back-extension-machine",
+      "name": "Back extension machine",
+      "ar": "تمديد الظهر على الجهاز",
+      "img": "",
+      "equip": "machine",
+      "sets": 0,
+      "reps": ""
+    },
+    {
+      "id": "cable-pull-through",
+      "name": "Cable pull-through",
+      "ar": "سحب الكابل من بين الرجلين",
+      "img": "cable-pull-through.gif",
+      "muscle": "legs",
+      "equip": "cable",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "back-extension-alt-pullthrough",
+      "name": "Cable pull-through",
+      "ar": "كابل بول ثرو",
+      "img": "back-extension-alt-pullthrough.gif",
+      "muscle": "back",
+      "equip": "bodyweight",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "machine-shoulder-press",
+      "name": "Machine shoulder press",
+      "ar": "دفع الكتف على الجهاز",
+      "img": "machine-shoulder-press.gif",
+      "muscle": "shoulders",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "seated-dumbbell-press-alt-shoulderpressm",
+      "name": "Machine shoulder press",
+      "ar": "دفع كتف على الجهاز",
+      "img": "seated-dumbbell-press-alt-shoulderpressm.gif",
+      "muscle": "shoulders",
+      "equip": "dumbbell",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "cable-lateral-raise",
+      "name": "Cable lateral raise",
+      "ar": "رف جانبي بالكابل",
+      "img": "cable-lateral-raise.gif",
+      "muscle": "shoulders",
+      "equip": "cable",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "lateral-raise-machine-alt-cablelateral",
+      "name": "Cable lateral raise",
+      "ar": "رف جانبي على الجهاز",
+      "img": "lateral-raise-machine-alt-cablelateral.gif",
+      "muscle": "shoulders",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "face-pull",
+      "name": "Face pull",
+      "ar": "فيس بول",
+      "img": "face-pull.gif",
+      "muscle": "shoulders",
+      "equip": "cable",
+      "sets": 4,
+      "reps": "10-12",
+      "also_ids": [
+        "reverse-pec-deck-alt-facepull"
+      ]
+    },
+    {
+      "id": "reverse-pec-deck",
+      "name": "Reverse pec deck",
+      "ar": "ريورس بيك ديك",
+      "img": "reverse-pec-deck.gif",
+      "muscle": "shoulders",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12",
+      "also_ids": [
+        "face-pull-alt-reversefly"
+      ]
+    },
+    {
+      "id": "cable-external-rotation",
+      "name": "Cable shoulder external rotation",
+      "ar": "دوران الكتف للخارج بالكابل",
+      "img": "",
+      "equip": "cable",
+      "sets": 0,
+      "reps": ""
+    },
+    {
+      "id": "cable-curl",
+      "name": "Cable curl",
+      "ar": "كيرل بالكابل",
+      "img": "cable-curl.gif",
+      "muscle": "arms",
+      "equip": "cable",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "machine-preacher-curl-alt-cablecurl",
+      "name": "Cable curl",
+      "ar": "بريتشر كيرل على الجهاز",
+      "img": "machine-preacher-curl-alt-cablecurl.gif",
+      "muscle": "arms",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "machine-preacher-curl",
+      "name": "Machine preacher curl",
+      "ar": "بريتشر كيرل على الجهاز",
+      "img": "machine-preacher-curl.gif",
+      "muscle": "arms",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12",
+      "also_ids": [
+        "cable-curl-alt-preachercurl"
+      ]
+    },
+    {
+      "id": "rope-pushdown",
+      "name": "Rope pushdown",
+      "ar": "دفع الحبل للترايسبس",
+      "img": "rope-pushdown.gif",
+      "muscle": "arms",
+      "equip": "cable",
+      "sets": 4,
+      "reps": "10-12",
+      "also_ids": [
+        "rope-pushdown-day-4"
+      ]
+    },
+    {
+      "id": "bar-pushdown-alt-ropepushdown",
+      "name": "Rope pushdown",
+      "ar": "دفع بالحبل",
+      "img": "bar-pushdown-alt-ropepushdown.gif",
+      "muscle": "arms",
+      "equip": "cable",
+      "sets": 4,
+      "reps": "10-12",
+      "also_ids": [
+        "bar-pushdown-alt-ropepushdownd4"
+      ]
+    },
+    {
+      "id": "overhead-cable-extension",
+      "name": "Overhead cable extension",
+      "ar": "تمديد الترايسبس من فوق",
+      "img": "overhead-cable-extension.gif",
+      "muscle": "arms",
+      "equip": "cable",
+      "sets": 4,
+      "reps": "10-12",
+      "also_ids": [
+        "dumbbell-overhead-extension-alt-overheadtri"
+      ]
+    },
+    {
+      "id": "rope-hammer-curl",
+      "name": "Rope hammer curl",
+      "ar": "هايل هامر بالحبل",
+      "img": "rope-hammer-curl.gif",
+      "muscle": "arms",
+      "equip": "cable",
+      "sets": 4,
+      "reps": "10-12",
+      "also_ids": [
+        "rope-hammer-curl-day-2"
+      ]
+    },
+    {
+      "id": "dumbbell-hammer-curl-alt-ropehammer",
+      "name": "Rope hammer curl",
+      "ar": "هامر كيرل بالدمبل",
+      "img": "dumbbell-hammer-curl-alt-ropehammer.gif",
+      "muscle": "arms",
+      "equip": "dumbbell",
+      "sets": 4,
+      "reps": "10-12",
+      "also_ids": [
+        "dumbbell-hammer-curl-alt-ropehammercurl"
+      ]
+    },
+    {
+      "id": "cable-wrist-curl",
+      "name": "Cable wrist curl",
+      "ar": "كيرل رسغ بالكابل",
+      "img": "",
+      "equip": "cable",
+      "sets": 0,
+      "reps": ""
+    },
+    {
+      "id": "cable-reverse-wrist-curl",
+      "name": "Cable reverse wrist curl",
+      "ar": "كيرل رسغ عكسي بالكابل",
+      "img": "",
+      "equip": "cable",
+      "sets": 0,
+      "reps": ""
+    },
+    {
+      "id": "dumbbell-pronation",
+      "name": "Dumbbell pronation",
+      "ar": "برونيشن بالدمبلة",
+      "img": "",
+      "equip": "dumbbell",
+      "sets": 0,
+      "reps": ""
+    },
+    {
+      "id": "dumbbell-supination",
+      "name": "Dumbbell supination",
+      "ar": "سوبينيشن بالدمبلة",
+      "img": "",
+      "equip": "dumbbell",
+      "sets": 0,
+      "reps": ""
+    },
+    {
+      "id": "leg-press",
+      "name": "Leg press",
+      "ar": "دفع الأرجل (ليج برس)",
+      "img": "leg-press.gif",
+      "muscle": "legs",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "hack-squat-alt-legpress",
+      "name": "Leg press",
+      "ar": "دفع أرجل",
+      "img": "hack-squat-alt-legpress.gif",
+      "muscle": "legs",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "leg-extension",
+      "name": "Leg extension",
+      "ar": "تمديد الأرجل",
+      "img": "leg-extension.gif",
+      "muscle": "legs",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "light-full-range-squat-alt-legextension",
+      "name": "Leg extension",
+      "ar": "تمديد أرجل",
+      "img": "light-full-range-squat-alt-legextension.gif",
+      "muscle": "legs",
+      "equip": "bodyweight",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "seated-leg-curl",
+      "name": "Seated leg curl",
+      "ar": "ثني الأرجل جالس",
+      "img": "seated-leg-curl.gif",
+      "muscle": "legs",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "lying-leg-curl-alt-seatedlegcurl",
+      "name": "Seated leg curl",
+      "ar": "ثني أرجل جالس",
+      "img": "lying-leg-curl-alt-seatedlegcurl.gif",
+      "muscle": "legs",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "hip-thrust-machine",
+      "name": "Hip thrust machine",
+      "ar": "هب ثرست على الجهاز",
+      "img": "hip-thrust-machine.gif",
+      "muscle": "legs",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12",
+      "also_ids": [
+        "barbell-hip-thrust-alt-hipthrustm"
+      ]
+    },
+    {
+      "id": "abductor-machine",
+      "name": "Abductor machine",
+      "ar": "جهاز فتح الفخذ",
+      "img": "abductor-machine.gif",
+      "muscle": "legs",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "band-lateral-walk-alt-abductor",
+      "name": "Abductor machine",
+      "ar": "جهاز المبعدة",
+      "img": "band-lateral-walk-alt-abductor.gif",
+      "muscle": "legs",
+      "equip": "bodyweight",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "adductor-machine",
+      "name": "Adductor machine",
+      "ar": "جهاز ضم الفخذ",
+      "img": "adductor-machine.gif",
+      "muscle": "legs",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "sumo-squat-alt-adductor",
+      "name": "Adductor machine",
+      "ar": "جهاز الضامة",
+      "img": "sumo-squat-alt-adductor.gif",
+      "muscle": "legs",
+      "equip": "dumbbell",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "hanging-leg-raise",
+      "name": "Hanging leg raise",
+      "ar": "رفع الأرجل معلّق",
+      "img": "",
+      "equip": "bodyweight",
+      "sets": 0,
+      "reps": ""
+    },
+    {
+      "id": "standing-calf-raise",
+      "name": "Standing calf raise",
+      "ar": "رف السمانة واقف",
+      "img": "standing-calf-raise.gif",
+      "muscle": "legs",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "leg-press-calf-raise-alt-calfraise",
+      "name": "Calf raise",
+      "ar": "رفع سمانة",
+      "img": "leg-press-calf-raise-alt-calfraise.gif",
+      "muscle": "legs",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "seated-calf-raise",
+      "name": "Seated calf raise",
+      "ar": "رفع السمانة قاعد",
+      "img": "",
+      "equip": "machine",
+      "sets": 0,
+      "reps": ""
+    },
+    {
+      "id": "reverse-calf-raise",
+      "name": "Reverse calf raise",
+      "ar": "رفع السمانة عكسي",
+      "img": "",
+      "equip": "machine",
+      "sets": 0,
+      "reps": ""
+    },
+    {
+      "id": "cable-hip-external-rotation",
+      "name": "Cable hip external rotation",
+      "ar": "دوران الورك للخارج بالكابل",
+      "img": "",
+      "equip": "cable",
+      "sets": 0,
+      "reps": ""
+    },
+    {
+      "id": "cable-crunch",
+      "name": "Cable crunch",
+      "ar": "كرانش بالكابل",
+      "img": "cable-crunch.gif",
+      "muscle": "abs",
+      "equip": "cable",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "machine-crunch-alt-cablecrunch",
+      "name": "Cable crunch",
+      "ar": "كرانش بالكابل",
+      "img": "machine-crunch-alt-cablecrunch.gif",
+      "muscle": "abs",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "plank",
+      "name": "Plank",
+      "ar": "بلانك",
+      "img": "plank.gif",
+      "muscle": "abs",
+      "equip": "bodyweight",
+      "sets": 2,
+      "reps": "30-40 ثانية"
+    },
+    {
+      "id": "dead-bug-alt-plank",
+      "name": "Plank",
+      "ar": "بلانك",
+      "img": "dead-bug-alt-plank.gif",
+      "muscle": "abs",
+      "equip": "bodyweight",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "side-plank",
+      "name": "Side plank",
+      "ar": "بلانك جانبي",
+      "img": "",
+      "equip": "bodyweight",
+      "sets": 0,
+      "reps": ""
+    },
+    {
+      "id": "abdominal-vacuum",
+      "name": "Abdominal vacuum",
+      "ar": "شفط البطن",
+      "img": "",
+      "equip": "bodyweight",
+      "sets": 0,
+      "reps": ""
+    },
+    {
+      "id": "machine-neck-flexion",
+      "name": "Machine neck flexion",
+      "ar": "ثني الرقبة على الجهاز",
+      "img": "",
+      "equip": "machine",
+      "sets": 0,
+      "reps": ""
+    },
+    {
+      "id": "machine-neck-extension",
+      "name": "Machine neck extension",
+      "ar": "تمديد الرقبة على الجهاز",
+      "img": "",
+      "equip": "machine",
+      "sets": 0,
+      "reps": ""
+    }
+  ]
+}

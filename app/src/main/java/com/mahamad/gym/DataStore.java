@@ -36,6 +36,8 @@ public final class DataStore {
     private static final String ASSET_ROOT = "data";
     private static final String IMAGE_FOLDER = "images";
     private static final String EXERCISES_FILE = "exercises.json";
+    /** The flat list the first version wrote; kept as a copy when the muscle tree replaces it. */
+    private static final String OLD_EXERCISES_FILE = "exercises-old.json";
     private static final String PLAN_FILE = "plan.json";
     private static final String SETTINGS_FILE = "settings.json";
     /** The workout in progress, so a killed app does not lose the sets already done. */
@@ -48,6 +50,7 @@ public final class DataStore {
     private final Map<String, Models.Exercise> exerciseById = new HashMap<>();
 
     private List<Models.Exercise> exercises = new ArrayList<>();
+    private List<Models.Muscle> muscles = new ArrayList<>();
     private List<Models.TrainingDay> trainingDays = new ArrayList<>();
     private Models.Settings settings = new Models.Settings();
 
@@ -85,17 +88,14 @@ public final class DataStore {
 
     /** Alternatives that stand in for {@code exerciseId}, in pack order. */
     /** The plan's exercise first, then every alternative the pack offers for it. */
-    /**
-     * What the library lists: the pack's own exercises. The alternates are not
-     * separate entries there, because they are reached by choosing an exercise
-     * that has them.
-     */
-    public List<Models.Exercise> libraryExercises() {
-        List<Models.Exercise> result = new ArrayList<>();
-        for (Models.Exercise exercise : exercises) {
-            if (!exercise.isAlternative()) result.add(exercise);
-        }
-        return result;
+    /** Every exercise the library lists, one row each. */
+    public int exerciseCount() {
+        return exercises.size();
+    }
+
+    /** The muscle tree, in file order: each muscle, its parts, and what trains each part. */
+    public List<Models.Muscle> muscles() {
+        return Collections.unmodifiableList(muscles);
     }
 
     public android.content.Context context() {
@@ -180,18 +180,26 @@ public final class DataStore {
 
     /** Re-reads every file, so hand edits show up when the app comes back. */
     public void reload() {
-        exercises = loadExercises();
+        JSONObject root = readJsonObject(EXERCISES_FILE);
+        exercises = readExercises(root);
         exerciseById.clear();
         for (Models.Exercise exercise : exercises) {
             exerciseById.put(exercise.id, exercise);
+            for (String otherId : exercise.alsoIds) exerciseById.put(otherId, exercise);
         }
+        muscles = readMuscles(root);
         trainingDays = loadTrainingDays();
         settings = loadSettings();
     }
 
-    private List<Models.Exercise> loadExercises() {
+    /**
+     * The catalog, one entry per exercise. An entry may carry the other ids the
+     * pack gives the same exercise in {@code also_ids}, so a plan written against
+     * any of them still finds it.
+     */
+    private List<Models.Exercise> readExercises(JSONObject root) {
         List<Models.Exercise> result = new ArrayList<>();
-        JSONArray array = readArray(EXERCISES_FILE, "exercises");
+        JSONArray array = root == null ? null : root.optJSONArray("exercises");
         if (array == null) return result;
         for (int i = 0; i < array.length(); i++) {
             JSONObject json = array.optJSONObject(i);
@@ -201,23 +209,79 @@ public final class DataStore {
             if (exercise.id.isEmpty()) continue;
             exercise.name = json.optString("name", "");
             exercise.arabicName = json.optString("ar", exercise.name);
-            exercise.imageFile = json.optString("img", exercise.id + ".gif");
-            exercise.muscle = json.optString("muscle", "");
+            exercise.imageFile = json.optString("img", "");
             exercise.equipment = json.optString("equip", "");
             exercise.defaultSets = json.optInt("sets", 0);
             exercise.defaultReps = json.optString("reps", "");
-            exercise.alternativeOf = json.optString("alt_of", "");
+            JSONArray also = json.optJSONArray("also_ids");
+            if (also != null) {
+                for (int other = 0; other < also.length(); other++) {
+                    String otherId = also.optString(other, "");
+                    if (!otherId.isEmpty()) exercise.alsoIds.add(otherId);
+                }
+            }
             result.add(exercise);
         }
         return result;
     }
 
     /**
-     * Pairs the pack's "بديل" entries with the exercise they stand in for, using the
-     * {@code alt_of} field the pack states. An entry with no {@code alt_of} is not
-     * offered anywhere: the pack carries copies of exercises that are already in the
-     * list, and showing one of those as an alternative to itself would be a fake row.
+     * The muscle tree: each muscle, its parts, and the exercises of each part by
+     * id. A part may also name exercises that train it but have their row under
+     * another part of the same muscle; those are listed, not repeated as rows.
      */
+    private List<Models.Muscle> readMuscles(JSONObject root) {
+        List<Models.Muscle> result = new ArrayList<>();
+        JSONArray array = root == null ? null : root.optJSONArray("muscles");
+        if (array == null) return result;
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject json = array.optJSONObject(i);
+            if (json == null) continue;
+            Models.Muscle muscle = new Models.Muscle();
+            muscle.id = json.optString("id", "");
+            muscle.arabicName = json.optString("ar", muscle.id);
+            readParts(json.optJSONArray("parts"), muscle);
+            if (!muscle.parts.isEmpty()) result.add(muscle);
+        }
+        return result;
+    }
+
+    private void readParts(JSONArray array, Models.Muscle muscle) {
+        if (array == null) return;
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject json = array.optJSONObject(i);
+            if (json == null) continue;
+            Models.MusclePart part = new Models.MusclePart();
+            part.id = json.optString("id", "");
+            part.arabicName = json.optString("ar", part.id);
+            for (Models.Exercise exercise : exercisesIn(json.optJSONArray("exercises"))) {
+                part.exercises.add(exercise);
+                nameMuscle(exercise, muscle.arabicName);
+            }
+            for (Models.Exercise exercise : exercisesIn(json.optJSONArray("also"))) {
+                part.alsoTrains.add(exercise);
+                nameMuscle(exercise, muscle.arabicName);
+            }
+            if (!part.exercises.isEmpty() || !part.alsoTrains.isEmpty()) muscle.parts.add(part);
+        }
+    }
+
+    /** The exercises behind a list of ids; an id the catalog does not have is skipped. */
+    private List<Models.Exercise> exercisesIn(JSONArray ids) {
+        List<Models.Exercise> result = new ArrayList<>();
+        if (ids == null) return result;
+        for (int i = 0; i < ids.length(); i++) {
+            Models.Exercise exercise = exerciseById.get(ids.optString(i, ""));
+            if (exercise != null && !result.contains(exercise)) result.add(exercise);
+        }
+        return result;
+    }
+
+    /** The muscle a row shows under the exercise's name; the first part it is filed in wins. */
+    private static void nameMuscle(Models.Exercise exercise, String muscleName) {
+        if (exercise.muscleName.isEmpty()) exercise.muscleName = muscleName;
+    }
+
     private List<Models.TrainingDay> loadTrainingDays() {
         List<Models.TrainingDay> result = new ArrayList<>();
         JSONArray array = readArray(PLAN_FILE, "days");
@@ -322,6 +386,18 @@ public final class DataStore {
 
     // ------------------------------------------------------------- read files
 
+    /** The file as a JSON object, or null when it is missing, unreadable or not an object. */
+    private JSONObject readJsonObject(String fileName) {
+        String json = readText(fileName);
+        if (json == null) return null;
+        try {
+            return new JSONObject(json.trim());
+        } catch (JSONException e) {
+            Log.w(TAG, "bad " + fileName, e);
+            return null;
+        }
+    }
+
     /** Reads a JSON array that may be the file root or live under one key. */
     private JSONArray readArray(String fileName, String key) {
         String json = readText(fileName);
@@ -358,11 +434,7 @@ public final class DataStore {
     private static byte[] readAll(InputStream in) throws IOException {
         try {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buffer = new byte[8 * 1024];
-            int read;
-            while ((read = in.read(buffer)) > 0) {
-                out.write(buffer, 0, read);
-            }
+            copyStream(in, out);
             return out.toByteArray();
         } finally {
             in.close();
@@ -378,6 +450,56 @@ public final class DataStore {
         } catch (IOException e) {
             Log.w(TAG, "could not seed the data folder", e);
         }
+        migrateFlatExercisesFile();
+    }
+
+    /**
+     * The first version of the app wrote exercises.json as one flat list. When that
+     * list is still on the device it is copied to exercises-old.json, edits and all,
+     * and the bundled muscle tree takes its place, because the tree is a different
+     * shape rather than an edit of the list.
+     */
+    private void migrateFlatExercisesFile() {
+        File file = new File(dataFolder, EXERCISES_FILE);
+        String text = readFileText(file);
+        if (text == null || !text.trim().startsWith("[")) return;
+        File copy = new File(dataFolder, OLD_EXERCISES_FILE);
+        if (!copy.isFile() && !copyFile(file, copy)) {
+            Log.w(TAG, "could not keep a copy of the old " + EXERCISES_FILE);
+        }
+        copyAsset(ASSET_ROOT + "/" + EXERCISES_FILE, file, true);
+    }
+
+    private String readFileText(File file) {
+        if (!file.isFile()) return null;
+        try {
+            return new String(readAll(new FileInputStream(file)), UTF_8);
+        } catch (IOException e) {
+            Log.w(TAG, "could not read " + file.getName(), e);
+            return null;
+        }
+    }
+
+    private static boolean copyFile(File from, File to) {
+        try {
+            InputStream in = new FileInputStream(from);
+            OutputStream out = new FileOutputStream(to);
+            try {
+                copyStream(in, out);
+            } finally {
+                in.close();
+                out.close();
+            }
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    private static void copyStream(InputStream in, OutputStream out) throws IOException {
+        byte[] buffer = new byte[8 * 1024];
+        int read;
+        while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
     }
 
     private void copyAssetTree(String assetPath, File destination) throws IOException {
@@ -393,7 +515,12 @@ public final class DataStore {
     }
 
     private void copyAssetEntry(String assetPath, File destination) {
-        if (destination.exists()) return;
+        copyAsset(assetPath, destination, false);
+    }
+
+    /** Copies one bundled asset over {@code destination}, keeping it when it exists unless told to. */
+    private void copyAsset(String assetPath, File destination, boolean overwrite) {
+        if (destination.exists() && !overwrite) return;
         String[] children = null;
         try {
             children = context.getAssets().list(assetPath);
@@ -413,10 +540,8 @@ public final class DataStore {
             if (parent != null && !parent.isDirectory()) parent.mkdirs();
             InputStream in = context.getAssets().open(assetPath);
             OutputStream out = new FileOutputStream(destination);
-            byte[] buffer = new byte[8 * 1024];
-            int read;
             try {
-                while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+                copyStream(in, out);
             } finally {
                 in.close();
                 out.close();
