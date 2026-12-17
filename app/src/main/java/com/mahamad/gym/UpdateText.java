@@ -12,13 +12,15 @@ public final class UpdateText {
 
     public static CharSequence failure(Context context) {
         switch (UpdateState.reason()) {
-            case UpdateState.REASON_OFFLINE:
-                return ArabicText.format(context, R.string.update_failed_offline);
             case UpdateState.REASON_HTTP:
                 return ArabicText.format(context, R.string.update_failed_http,
                         ArabicText.digits(UpdateState.detail()));
             case UpdateState.REASON_TIMEOUT:
                 return ArabicText.format(context, R.string.update_failed_timeout);
+            case UpdateState.REASON_DNS:
+                return ArabicText.format(context, R.string.update_failed_dns);
+            case UpdateState.REASON_UNREACHABLE:
+                return ArabicText.format(context, R.string.update_failed_unreachable);
             case UpdateState.REASON_PARSE:
                 return ArabicText.format(context, R.string.update_failed_parse);
             default:

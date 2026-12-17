@@ -153,10 +153,12 @@
     <string name="update_available">فيه نسخة %1$s</string>
     <string name="update_current">أنت على أحدث نسخة</string>
     <string name="update_failed">مقدرناش نتحقق</string>
-    <string name="update_failed_offline">مقدرناش نتحقق: مفيش نت على الموبايل</string>
+    <string name="update_failed_dns_only">مقدرناش نتحقق: مش قادر يوصل لجيتهاب</string>
     <string name="update_failed_http">مقدرناش نتحقق: السيرفر رد بـ%1$s</string>
     <string name="update_failed_timeout">مقدرناش نتحقق: السيرفر اتأخر في الرد</string>
     <string name="update_failed_parse">مقدرناش نتحقق: الرد اللي وصل مش مفهوم</string>
+    <string name="update_failed_dns">مقدرناش نتحقق: مش قادر يوصل لجيتهاب (الشبكة أو الـDNS)</string>
+    <string name="update_failed_unreachable">مقدرناش نتحقق: الاتصال بجيتهاب اترفض</string>
     <string name="update_failed_unknown">مقدرناش نتحقق: الاتصال قطع في النص</string>
     <string name="update_open_page">افتح صفحة الإصدار</string>
     <string name="update_never">لسه متحققناش</string>

@@ -2,8 +2,6 @@ package com.mahamad.gym;
 
 import android.content.Context;
 import android.content.pm.PackageManager;
-import android.net.ConnectivityManager;
-import android.net.NetworkInfo;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -87,9 +85,6 @@ public final class UpdateChecker {
      */
     public static int checkNow(Context context, DataStore data) {
         UpdateState.set(UpdateState.CHECKING, "", "", "", "");
-        if (!networkAvailable(context)) {
-            return failed(UpdateState.REASON_OFFLINE, "");
-        }
         CheckFailed last = askApi(context);
         if (last == null) return UpdateState.status();
         CheckFailed fromAtom = askAtom(context);
@@ -171,20 +166,15 @@ public final class UpdateChecker {
         return nowMs - settings.lastCheckMs >= AUTO_INTERVAL_MS;
     }
 
-    /** Whether the phone has a network at all, so an offline check can say so at once. */
-    static boolean networkAvailable(Context context) {
-        ConnectivityManager manager =
-                (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
-        if (manager == null) return true;
-        NetworkInfo info = manager.getActiveNetworkInfo();
-        return info != null && info.isConnected();
-    }
-
+    /**
+     * Why a request failed. Nothing here reads the system's idea of connectivity:
+     * those flags are advisory and wrong on some networks, so the only evidence is
+     * what the request itself did.
+     */
     private static int reasonFor(IOException e) {
         if (e instanceof SocketTimeoutException) return UpdateState.REASON_TIMEOUT;
-        if (e instanceof UnknownHostException || e instanceof ConnectException) {
-            return UpdateState.REASON_OFFLINE;
-        }
+        if (e instanceof UnknownHostException) return UpdateState.REASON_DNS;
+        if (e instanceof ConnectException) return UpdateState.REASON_UNREACHABLE;
         return UpdateState.REASON_UNKNOWN;
     }
 
