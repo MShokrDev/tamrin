@@ -104,7 +104,7 @@ public final class PlanDetailsScreen {
                         PlanAlarms.syncAll(activity, data.plans());
                         navigation.openPlans();
                     }
-                });
+                }, 0);
     }
 
     private static CharSequence prescription(Activity activity, Models.Exercise exercise) {

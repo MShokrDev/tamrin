@@ -69,6 +69,11 @@ public final class SettingsScreen {
                 ArabicText.format(activity, R.string.plan_file_value),
                 new View.OnClickListener() {
                     @Override public void onClick(View view) {
+                        if (data.plans().isEmpty()) {
+                            tell(activity, ArabicText.format(activity,
+                                    R.string.plan_export_empty));
+                            return;
+                        }
                         PlanTransfer.start(activity,
                                 PlanTransfer.exportIntent(PlanTransfer.DEFAULT_FILE_NAME),
                                 PlanTransfer.REQUEST_EXPORT);
@@ -99,6 +104,17 @@ public final class SettingsScreen {
         return ArabicText.format(activity, Models.Settings.FIGURE_CODE.equals(mode)
                 ? R.string.figure_code
                 : R.string.figure_images);
+    }
+
+    /** One line he can dismiss, for the things that need no decision. */
+    private static void tell(final Activity activity, CharSequence message) {
+        ChoiceDialog.show(activity, message,
+                new String[]{ArabicText.format(activity, R.string.dialog_ok)},
+                new ChoiceDialog.Listener() {
+                    @Override public void onChoice(int index) {
+                        // Nothing to do: the line was the whole answer.
+                    }
+                });
     }
 
     private static View editableRow(Activity activity, CharSequence label, CharSequence value,

@@ -105,9 +105,6 @@ public final class PlansScreen {
         if (!PlanAlarms.notificationsAllowed(activity)) {
             return ArabicText.format(activity, R.string.plan_notifications_off);
         }
-        if (!PlanAlarms.exactAllowed(activity)) {
-            return ArabicText.format(activity, R.string.plan_notify_late);
-        }
         return "";
     }
 }

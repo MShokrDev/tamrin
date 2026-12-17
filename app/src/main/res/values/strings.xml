@@ -51,7 +51,6 @@
     <string name="plans_count_many">%1$s خطة</string>
     <string name="plan_due">%1$s · %2$s</string>
     <string name="plan_notifications_off">الإشعارات مقفولة، فمش هنقدر ننبهك</string>
-    <string name="plan_notify_late">التنبيه ممكن يتأخر، النظام مش سامح بتنبيه دقيق</string>
     <string name="plan_passed">فات ميعاده</string>
     <string name="time_am">ص</string>
     <string name="time_pm">م</string>
@@ -107,6 +106,7 @@
     <string name="plan_import">استيراد الخطط</string>
     <string name="plan_file_value">ملف JSON</string>
     <string name="plan_export_done">الخطط اتصدرت في الملف اللي اخترته</string>
+    <string name="plan_export_empty">ما عندكش خطط</string>
     <string name="plan_import_done">اتضافت %1$s خطة، و%2$s كانت موجودة أصلاً</string>
     <string name="plan_transfer_failed">الملف مش مقروء، مفيش حاجة اتغيرت</string>
     <string name="dialog_ok">تمام</string>

@@ -118,7 +118,10 @@ public final class ExercisePicker {
 
         FrameLayout panel = new FrameLayout(activity);
         panel.setId(R.id.exercise_panel);
-        panel.setBackgroundColor(Design.BACKGROUND);
+        // The same card the day picker is drawn on: the same side inset, the same
+        // corners and the same hairline border. Only the height differs.
+        panel.setBackground(cardBackground(activity));
+        panel.setClipToOutline(true);
         panel.setClickable(true);
         overlay.addView(panel, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -134,12 +137,22 @@ public final class ExercisePicker {
 
         android.util.DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
         int panelHeight = Math.round(metrics.heightPixels * HEIGHT_RATIO);
+        // The width of the day picker's sheet, so the side gaps match it exactly.
+        int panelWidth = Math.min(Design.dp(activity, Dimens.DIALOG_WIDTH), metrics.widthPixels);
         FrameLayout.LayoutParams panelParams = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, panelHeight);
-        panelParams.gravity = Gravity.CENTER_VERTICAL;
+                panelWidth, panelHeight);
+        panelParams.gravity = Gravity.CENTER;
         panel.setLayoutParams(panelParams);
         overlay.setTag(open);
         return overlay;
+    }
+
+    /** The dialog's card: rounded, filled with the page colour, with a one-pixel edge. */
+    private static android.graphics.drawable.GradientDrawable cardBackground(Activity activity) {
+        android.graphics.drawable.GradientDrawable card =
+                UiKit.roundedBackground(activity, Dimens.DIALOG_RADIUS, Design.BACKGROUND);
+        card.setStroke(Design.dp(activity, Dimens.DIALOG_BORDER_WIDTH), Design.SURFACE_CARD);
+        return card;
     }
 
     private static void fill(FrameLayout page, View screen) {

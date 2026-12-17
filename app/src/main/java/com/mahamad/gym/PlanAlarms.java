@@ -51,13 +51,6 @@ public final class PlanAlarms {
                 == PackageManager.PERMISSION_GRANTED;
     }
 
-    /** True when the app may set an alarm to the minute; false means it may slip. */
-    public static boolean exactAllowed(Context context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true;
-        AlarmManager manager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-        return manager != null && manager.canScheduleExactAlarms();
-    }
-
     // ------------------------------------------------------------ scheduling
 
     /**
@@ -153,7 +146,7 @@ public final class PlanAlarms {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         Notification notification = new Notification.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(plan.name)
                 .setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))

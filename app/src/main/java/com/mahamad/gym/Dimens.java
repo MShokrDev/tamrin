@@ -128,6 +128,7 @@ public final class Dimens {
 
     // Session details dialog
     public static final int DIALOG_WIDTH = 340;
+    public static final float DIALOG_BORDER_WIDTH = 1f;
     public static final float DIALOG_RADIUS = 24f;
     public static final int DIALOG_PADDING = 22;
     public static final float DIALOG_TITLE_SIZE = 22f;

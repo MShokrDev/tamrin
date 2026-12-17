@@ -22,6 +22,15 @@ public final class ChoiceDialog {
 
     public static void show(final Activity activity, CharSequence title, String[] options,
                             final Listener listener) {
+        show(activity, title, options, listener, -1);
+    }
+
+    /**
+     * The same list, with one option drawn in the delete red: the answer that throws
+     * something away must not look like the answer that keeps it.
+     */
+    public static void show(final Activity activity, CharSequence title, String[] options,
+                            final Listener listener, final int dangerIndex) {
         final Dialog dialog = new Dialog(activity);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
 
@@ -34,11 +43,13 @@ public final class ChoiceDialog {
 
         for (int i = 0; i < options.length; i++) {
             final int index = i;
+            boolean danger = i == dangerIndex;
             TextView option = UiKit.text(activity, options[i], Dimens.SETTINGS_LABEL_SIZE,
-                    Design.TEXT_PRIMARY, Design.REGULAR);
+                    danger ? Design.TEXT_PRIMARY : Design.TEXT_PRIMARY,
+                    danger ? Design.BOLD : Design.REGULAR);
             option.setGravity(Gravity.CENTER);
             option.setBackground(UiKit.roundedBackground(activity, Dimens.WORKOUT_ALTERNATIVE_RADIUS,
-                    Design.SURFACE_CHIP));
+                    danger ? Design.DANGER : Design.SURFACE_CHIP));
             option.setClickable(true);
             option.setFocusable(true);
             option.setOnClickListener(new View.OnClickListener() {
