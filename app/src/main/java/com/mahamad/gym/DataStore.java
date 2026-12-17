@@ -43,6 +43,12 @@ public final class DataStore {
     /** The plans he made in the app, one entry each. */
     private static final String PLANS_FILE = "plans.json";
     private static final String PLANS_KEY = "plans";
+    /**
+     * Bumped whenever the bundled catalogue changes. A device whose data folder holds
+     * an older catalogue takes the new one on the next start, keeping its old file as
+     * a copy, so a shipped exercise actually reaches the phone.
+     */
+    private static final int CATALOG_VERSION = 2;
     private static final Charset UTF_8 = Charset.forName("UTF-8");
     private static final int JSON_INDENT = 2;
 
@@ -558,6 +564,7 @@ public final class DataStore {
             result.appVersion = object.optString("version", Models.Settings.DEFAULT_VERSION);
             result.figureMode = object.optString("figure", Models.Settings.FIGURE_IMAGES);
             result.leadMinutes = object.optInt("lead", Models.Settings.DEFAULT_LEAD_MINUTES);
+            result.dataVersion = object.optInt("dataVersion", 0);
         } catch (JSONException e) {
             Log.w(TAG, "bad " + SETTINGS_FILE, e);
         }
@@ -572,6 +579,7 @@ public final class DataStore {
             JSONObject root = readJsonObjectOrEmpty(SETTINGS_FILE, null);
             root.put("figure", settings.figureMode);
             root.put("lead", settings.leadMinutes);
+            root.put("dataVersion", Math.max(settings.dataVersion, CATALOG_VERSION));
             writeText(SETTINGS_FILE, root.toString(JSON_INDENT));
         } catch (JSONException e) {
             Log.w(TAG, "could not save the settings", e);
@@ -682,6 +690,42 @@ public final class DataStore {
             Log.w(TAG, "could not seed the data folder", e);
         }
         migrateFlatExercisesFile();
+        refreshCatalogIfNeeded();
+    }
+
+    /**
+     * Takes the bundled catalogue when this device is still on an older one, so a new
+     * exercise is not invisible just because the folder already had a file. His copy
+     * is kept next to it as exercises-old.json, the same way the flat list was kept.
+     */
+    private void refreshCatalogIfNeeded() {
+        File file = new File(dataFolder, EXERCISES_FILE);
+        if (!file.isFile()) return;
+        if (storedDataVersion() >= CATALOG_VERSION) return;
+        File copy = new File(dataFolder, OLD_EXERCISES_FILE);
+        if (!copyFile(file, copy)) Log.w(TAG, "could not keep a copy of the old catalogue");
+        copyAsset(ASSET_ROOT + "/" + EXERCISES_FILE, file, true);
+        writeDataVersion(CATALOG_VERSION);
+    }
+
+    private int storedDataVersion() {
+        String json = readText(SETTINGS_FILE);
+        if (json == null) return 0;
+        try {
+            return new JSONObject(json).optInt("dataVersion", 0);
+        } catch (JSONException e) {
+            return 0;
+        }
+    }
+
+    private void writeDataVersion(int version) {
+        try {
+            JSONObject root = readJsonObjectOrEmpty(SETTINGS_FILE, null);
+            root.put("dataVersion", version);
+            writeText(SETTINGS_FILE, root.toString(JSON_INDENT));
+        } catch (JSONException e) {
+            Log.w(TAG, "could not record the catalogue version", e);
+        }
     }
 
     /**

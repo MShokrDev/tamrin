@@ -43,12 +43,35 @@ public final class PlanTransfer {
         return intent;
     }
 
-    /** Lets him pick the picture of his gym's code from the phone. */
+    /**
+     * His gym code comes from his pictures, not from a folder browser: Android's own
+     * photo picker on 13 and later, the gallery on older phones.
+     */
     public static Intent gymCodeIntent() {
-        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType("image/*");
-        return intent;
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            Intent picker = new Intent(android.provider.MediaStore.ACTION_PICK_IMAGES);
+            picker.setType("image/*");
+            return picker;
+        }
+        Intent gallery = new Intent(Intent.ACTION_PICK,
+                android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+        gallery.setType("image/*");
+        return gallery;
+    }
+
+    /**
+     * Opens the photo picker, and only falls back to the file browser when the phone
+     * has no picker at all, so he never lands in a folder list by default.
+     */
+    public static void startGymCodePicker(android.app.Activity activity) {
+        try {
+            activity.startActivityForResult(gymCodeIntent(), REQUEST_GYM_CODE);
+        } catch (android.content.ActivityNotFoundException e) {
+            Intent fallback = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            fallback.addCategory(Intent.CATEGORY_OPENABLE);
+            fallback.setType("image/*");
+            activity.startActivityForResult(fallback, REQUEST_GYM_CODE);
+        }
     }
 
     /** Runs a picker, keeping the activity's result for {@link MainActivity}. */

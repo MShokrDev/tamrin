@@ -25,15 +25,14 @@ public final class AboutDialog {
         int padding = Design.dp(activity, Dimens.DIALOG_PADDING);
         content.setPadding(padding, padding, padding, padding);
 
-        content.addView(UiKit.text(activity, ArabicText.format(activity, R.string.about_title),
+        content.addView(UiKit.text(activity, ArabicText.format(activity, R.string.about_title,
+                        ArabicText.format(activity, R.string.app_name)),
                 Dimens.DIALOG_TITLE_SIZE, Design.TEXT_PRIMARY, Design.BOLD));
         content.addView(info(activity, ArabicText.format(activity, R.string.about_version,
                 ArabicText.digits(data.settings().appVersion))));
         content.addView(info(activity, ArabicText.format(activity, R.string.about_counts,
                 ArabicText.digits(data.exerciseCount()),
                 ArabicText.digits(data.trainingDaysCount()))));
-        content.addView(info(activity, ArabicText.format(activity, R.string.about_data_folder,
-                data.dataFolder().getAbsolutePath())));
 
         TextView close = UiKit.text(activity, ArabicText.format(activity, R.string.dialog_close),
                 Dimens.BUTTON_TEXT_SIZE, Design.TEXT_ON_LIGHT, Design.BOLD);

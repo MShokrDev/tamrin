@@ -104,6 +104,9 @@ public final class Models {
         /** How long before a plan the reminder comes, in minutes; 0 means at its time. */
         public static final int DEFAULT_LEAD_MINUTES = 15;
 
+        /** The version of the bundled catalogue this device has taken. */
+        public int dataVersion;
+
         public String appVersion = DEFAULT_VERSION;
         public String figureMode = FIGURE_IMAGES;
         public int leadMinutes = DEFAULT_LEAD_MINUTES;

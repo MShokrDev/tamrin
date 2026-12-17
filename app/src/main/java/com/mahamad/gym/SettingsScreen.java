@@ -140,7 +140,7 @@ public final class SettingsScreen {
     /** With a picture already set he can change it or take it away. */
     private static void pickGymCode(final Activity activity, final DataStore data) {
         if (!GymCode.hasPicture(data)) {
-            PlanTransfer.start(activity, PlanTransfer.gymCodeIntent(), PlanTransfer.REQUEST_GYM_CODE);
+            PlanTransfer.startGymCodePicker(activity);
             return;
         }
         ChoiceDialog.show(activity, ArabicText.format(activity, R.string.settings_gym_code),
@@ -150,8 +150,7 @@ public final class SettingsScreen {
                 new ChoiceDialog.Listener() {
                     @Override public void onChoice(int index) {
                         if (index == 0) {
-                            PlanTransfer.start(activity, PlanTransfer.gymCodeIntent(),
-                                    PlanTransfer.REQUEST_GYM_CODE);
+                            PlanTransfer.startGymCodePicker(activity);
                         } else if (index == 1) {
                             GymCode.clear(data);
                             ((Navigation) activity).openTab(Navigation.TAB_ACCOUNT);

@@ -152,8 +152,6 @@
     <string name="about_title">عن %1$s</string>
     <string name="about_version">الإصدار %1$s</string>
     <string name="about_counts">%1$s تمرين في المكتبة · %2$s أيام تمرين</string>
-    <string name="about_data_folder">مجلد البيانات:
-%1$s</string>
 
     <!-- Session details -->
 
