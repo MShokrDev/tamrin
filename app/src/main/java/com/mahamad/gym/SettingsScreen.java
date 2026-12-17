@@ -80,6 +80,8 @@ public final class SettingsScreen {
                     }
                 }));
         screen.body.addView(UiKit.divider(activity));
+        screen.body.addView(soundRow(activity, data, navigation));
+        screen.body.addView(UiKit.divider(activity));
         screen.body.addView(noteRow(activity,
                 R.string.settings_lead, R.string.settings_note_lead,
                 leadLabel(activity, data.settings().leadMinutes),
@@ -151,6 +153,40 @@ public final class SettingsScreen {
                 }));
         screen.body.addView(UiKit.divider(activity));
         return screen.root;
+    }
+
+    /**
+     * «الصوت»: the switch that lets the ring make its tone. The row keeps the shape of
+     * every other row — title, one muted line under it — and the switch sits where the
+     * value sits on the rows that show one.
+     */
+    private static View soundRow(Activity activity, final DataStore data,
+                                 final Navigation navigation) {
+        android.widget.LinearLayout row = UiKit.valueRow(activity,
+                ArabicText.format(activity, R.string.settings_sound),
+                ArabicText.format(activity, R.string.settings_note_sound), "", false);
+        final ToggleView toggle = new ToggleView(activity, data.settings().sound);
+        toggle.setContentDescription(ArabicText.format(activity, R.string.settings_sound));
+        android.widget.LinearLayout.LayoutParams params = UiKit.layoutParams(
+                Design.dp(activity, Dimens.TOGGLE_WIDTH), Design.dp(activity, Dimens.TOGGLE_HEIGHT));
+        params.setMarginStart(Design.dp(activity, Dimens.ROW_CHEVRON_GAP));
+        row.addView(toggle, params);
+        // Both the row and the switch itself flip it: a finger that lands on the switch
+        // must not be the one place on the page that does nothing.
+        View.OnClickListener flip = new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                toggle.flip();
+                data.settings().sound = toggle.isOn();
+                data.saveSettings();
+            }
+        };
+        row.setClickable(true);
+        row.setFocusable(true);
+        row.setOnClickListener(flip);
+        toggle.setClickable(true);
+        toggle.setFocusable(true);
+        toggle.setOnClickListener(flip);
+        return row;
     }
 
     /** The leads he can choose, in minutes; 0 is "at its time". */

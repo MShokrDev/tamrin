@@ -258,6 +258,12 @@ public final class WorkoutScreen {
                     // ring is about to move on by itself.
                     if (session.setsComplete()) ring.hapticLastSet();
                     else ring.hapticSetDone();
+                    // The tone layers on the haptic and the ripple, and only if he has
+                    // left «الصوت» on in الإعدادات.
+                    if (new DataStore(view.getContext()).settings().sound) {
+                        RingSound.play(view.getContext(), session.completedSets(),
+                                session.setsComplete());
+                    }
                 }
                 navigation.openWorkout(session);
             }

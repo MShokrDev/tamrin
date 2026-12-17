@@ -13,6 +13,8 @@
 
     <!-- Shared row text -->
     <string name="row_sets_reps">%1$s مجموعات × %2$s</string>
+    <string name="settings_sound">الصوت</string>
+    <string name="settings_note_sound">نغمة مع كل مجموعة</string>
     <string name="set_unit_one">مجموعة</string>
     <string name="set_unit_two">مجموعتين</string>
     <string name="set_unit_many">مجموعات</string>

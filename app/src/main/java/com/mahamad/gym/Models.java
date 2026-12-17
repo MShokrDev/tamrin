@@ -113,6 +113,9 @@ public final class Models {
         /** Draw the RepDB flat illustration where the dataset has one. */
         public static final String FIGURE_REPDB = "repdb";
 
+        /** Whether the set ring makes its tone. On unless he turns it off. */
+        public boolean sound = true;
+
         /** How long before a plan the reminder comes, in minutes; 0 means at its time. */
         public static final int DEFAULT_LEAD_MINUTES = 15;
 

@@ -562,6 +562,7 @@ public final class DataStore {
             JSONObject object = new JSONObject(json);
             result.figureMode = object.optString("figure", Models.Settings.FIGURE_IMAGES);
             result.leadMinutes = object.optInt("lead", Models.Settings.DEFAULT_LEAD_MINUTES);
+            result.sound = object.optBoolean("sound", true);
             result.dataVersion = object.optInt("dataVersion", 0);
             result.updateMode = object.optString("updateMode", Models.Settings.UPDATE_AUTO);
             result.lastCheckMs = object.optLong("lastCheck", 0);
@@ -580,6 +581,7 @@ public final class DataStore {
             JSONObject root = readJsonObjectOrEmpty(SETTINGS_FILE, null);
             root.put("figure", settings.figureMode);
             root.put("lead", settings.leadMinutes);
+            root.put("sound", settings.sound);
             root.put("dataVersion", Math.max(settings.dataVersion, CATALOG_VERSION));
             root.put("updateMode", settings.updateMode);
             root.put("lastCheck", settings.lastCheckMs);
@@ -705,11 +707,57 @@ public final class DataStore {
     private void refreshCatalogIfNeeded() {
         File file = new File(dataFolder, EXERCISES_FILE);
         if (!file.isFile()) return;
-        if (storedDataVersion() >= CATALOG_VERSION) return;
+        boolean behind = storedDataVersion() < CATALOG_VERSION;
+        // The version number alone is not enough: a phone can record the current version
+        // and still hold a catalogue written before an exercise had a picture, which is
+        // exactly what happened to the twenty-seven that were added later. So the copy is
+        // also compared with the bundled one, and a catalogue naming fewer pictures is
+        // replaced however new its recorded version claims to be.
+        if (!behind && !namesFewerPictures(file)) return;
         File copy = new File(dataFolder, OLD_EXERCISES_FILE);
         if (!copyFile(file, copy)) Log.w(TAG, "could not keep a copy of the old catalogue");
-        copyAsset(ASSET_ROOT + "/" + EXERCISES_FILE, file, true);
-        writeDataVersion(CATALOG_VERSION);
+        if (copyAsset(ASSET_ROOT + "/" + EXERCISES_FILE, file, true)) {
+            writeDataVersion(CATALOG_VERSION);
+        }
+    }
+
+    /** True when the catalogue on the phone names fewer pictures than the bundled one. */
+    private boolean namesFewerPictures(File file) {
+        int stored = picturesIn(readTextOf(file));
+        int bundled;
+        try {
+            bundled = picturesIn(new String(readAll(context.getAssets()
+                    .open(ASSET_ROOT + "/" + EXERCISES_FILE)), UTF_8));
+        } catch (IOException e) {
+            return false;
+        }
+        return stored < bundled;
+    }
+
+    /** How many exercises in a catalogue name a picture. */
+    private static int picturesIn(String json) {
+        if (json == null) return 0;
+        try {
+            JSONArray array = new JSONObject(json.trim()).optJSONArray("exercises");
+            if (array == null) return 0;
+            int named = 0;
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject entry = array.optJSONObject(i);
+                if (entry != null && !entry.optString("img", "").isEmpty()) named++;
+            }
+            return named;
+        } catch (JSONException e) {
+            return 0;
+        }
+    }
+
+    /** The text of a file in the data folder, or null when it cannot be read. */
+    private static String readTextOf(File file) {
+        try {
+            return new String(readAll(new FileInputStream(file)), UTF_8);
+        } catch (IOException e) {
+            return null;
+        }
     }
 
     private int storedDataVersion() {
@@ -797,9 +845,13 @@ public final class DataStore {
         copyAsset(assetPath, destination, false);
     }
 
-    /** Copies one bundled asset over {@code destination}, keeping it when it exists unless told to. */
-    private void copyAsset(String assetPath, File destination, boolean overwrite) {
-        if (destination.exists() && !overwrite) return;
+    /**
+     * Copies one bundled asset over {@code destination}, keeping it when it exists
+     * unless told to. Returns true only when the copy actually happened, so a caller
+     * that records a version records it for work that was done.
+     */
+    private boolean copyAsset(String assetPath, File destination, boolean overwrite) {
+        if (destination.exists() && !overwrite) return true;
         String[] children = null;
         try {
             children = context.getAssets().list(assetPath);
@@ -809,10 +861,11 @@ public final class DataStore {
         if (children != null && children.length > 0) {
             try {
                 copyAssetTree(assetPath, destination);
+                return true;
             } catch (IOException e) {
                 Log.w(TAG, "could not copy folder " + assetPath, e);
+                return false;
             }
-            return;
         }
         try {
             File parent = destination.getParentFile();
@@ -825,8 +878,10 @@ public final class DataStore {
                 in.close();
                 out.close();
             }
+            return true;
         } catch (IOException e) {
             Log.w(TAG, "could not copy " + assetPath, e);
+            return false;
         }
     }
 }

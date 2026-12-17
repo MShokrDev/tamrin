@@ -298,6 +298,12 @@ public class AppTest {
     }
 
     /** The data folder, before or after the activity exists. */
+    /** The catalogue version the app recorded in its own settings file. */
+    private int storedDataVersion() throws Exception {
+        String json = readDataFile("settings.json");
+        return new org.json.JSONObject(json).optInt("dataVersion", 0);
+    }
+
     private File dataFolder() {
         Context context = activity != null ? activity : RuntimeEnvironment.getApplication();
         File external = context.getExternalFilesDir(null);
@@ -1298,6 +1304,127 @@ public class AppTest {
 
     private static String todayCode() {
         return ArabicText.DAY_CODES[ArabicText.todayDayIndex()];
+    }
+
+    /**
+     * A phone that seeded its data folder on an older catalogue: the copy has exercises
+     * with no picture and the stored data version is behind. Opening the app must take
+     * the bundled catalogue, keep the old one beside it, and give every exercise its
+     * picture back — this is the path an upgrade takes.
+     */
+    @Test public void anOldCatalogueOnThePhoneIsRefreshedWithItsPictures() throws Exception {
+        writeDataFile("exercises.json", "{\"version\": 2, \"exercises\": ["
+                + "{\"id\": \"prone-y-raise\", \"name\": \"Prone Y raise\","
+                + " \"ar\": \"بروني واي رايز\", \"img\": \"\", \"sets\": 3,"
+                + " \"reps\": \"10-12\"}], \"muscles\": []}");
+        writeDataFile("settings.json", "{\"dataVersion\": 3}");
+        DataStore data = new DataStore(org.robolectric.RuntimeEnvironment.getApplication());
+        Models.Exercise refreshed = data.exerciseById("prone-y-raise");
+        assertNotNull("the exercise left the catalogue", refreshed);
+        assertEquals("the picture was not taken from the bundled catalogue",
+                "prone-y-raise.gif", refreshed.imageFile);
+        assertNotNull("the refreshed picture cannot be opened",
+                data.openImage(refreshed.imageFile));
+        assertTrue("the old catalogue was not kept beside the new one",
+                new File(dataFolder(), "exercises-old.json").isFile());
+        assertEquals("the stored catalogue version was not moved forward",
+                4, storedDataVersion());
+    }
+
+    /**
+     * The audit: every exercise, every visual type, and whether a picture actually
+     * resolves. Writes the whole table out, so what is empty is a list and not a guess.
+     */
+    @Test public void auditEveryExerciseInEveryVisualType() throws Exception {
+        launch();
+        DataStore data = new DataStore(activity);
+        String[] modes = {Models.Settings.FIGURE_IMAGES, Models.Settings.FIGURE_CODE,
+                Models.Settings.FIGURE_REPDB};
+        StringBuilder out = new StringBuilder();
+        int empty = 0;
+        int total = 0;
+        for (Models.Exercise exercise : data.exercises()) {
+            out.append(exercise.id).append(" img=").append(exercise.imageFile).append('\n');
+            for (String mode : modes) {
+                data.settings().figureMode = mode;
+                ExerciseFigure figure = Figures.forExercise(data, exercise,
+                        Design.dp(activity, 120));
+                boolean renders = figure != null;
+                total++;
+                if (!renders) empty++;
+                out.append("   ").append(mode).append(renders ? "  OK" : "  EMPTY").append('\n');
+            }
+        }
+        data.settings().figureMode = Models.Settings.FIGURE_IMAGES;
+        out.append("total=").append(total).append(" empty=").append(empty).append('\n');
+        java.io.FileOutputStream f = new java.io.FileOutputStream("/downloads/audit.txt");
+        f.write(out.toString().getBytes("UTF-8"));
+        f.close();
+        System.out.println("AUDIT total=" + total + " empty=" + empty);
+    }
+
+    /**
+     * The case that produced missing pictures on his phone: a catalogue written before an
+     * exercise had a picture, with the newest version already recorded, so a version check
+     * alone would never look at it again. The app must repair it anyway.
+     */
+    @Test public void aCatalogueWithoutPicturesIsRepairedEvenWhenItsVersionIsCurrent() throws Exception {
+        writeDataFile("exercises.json", "{\"version\": 2, \"exercises\": ["
+                + "{\"id\": \"prone-y-raise\", \"name\": \"Prone Y raise\","
+                + " \"ar\": \"بروني واي رايز\", \"img\": \"\", \"sets\": 3,"
+                + " \"reps\": \"10-12\"}], \"muscles\": []}");
+        writeDataFile("settings.json", "{\"dataVersion\": 4}");
+        DataStore data = new DataStore(org.robolectric.RuntimeEnvironment.getApplication());
+        Models.Exercise repaired = data.exerciseById("prone-y-raise");
+        assertNotNull("the exercise left the catalogue", repaired);
+        assertEquals("the picture was not restored from the bundled catalogue",
+                "prone-y-raise.gif", repaired.imageFile);
+        assertNotNull("the restored picture cannot be opened",
+                data.openImage(repaired.imageFile));
+    }
+
+    /**
+     * «الصوت»: a switch under الإشعارات that remembers what he chose, and the tone it
+     * controls — a step higher per set, longer on the last one, silent when it is off.
+     */
+    @Test public void theSetRingHasAToneHeCanTurnOff() throws Exception {
+        launch();
+        clickNav("الإعدادات");
+        assertNotNull("the sound row is missing", textView(screen(), "الصوت"));
+        assertNotNull("the sound row has no line under it",
+                textView(screen(), "نغمة مع كل مجموعة"));
+        assertTrue("the sound does not start on", new DataStore(activity).settings().sound);
+        click("الصوت");
+        assertFalse("turning the row off did not reach the settings",
+                new DataStore(activity).settings().sound);
+        assertTrue("the choice was not written", readDataFile("settings.json")
+                .contains("\"sound\": false"));
+        click("الصوت");
+        assertTrue("turning the row back on did not reach the settings",
+                new DataStore(activity).settings().sound);
+        shot("99b-settings-sound");
+
+        // With the sound on, each set plays its own note and the last one is different.
+        launchCatalog();
+        openTodaysSession();
+        int before = RingSound.playsForTest;
+        clickRing();
+        assertEquals("the first set made no tone", before + 1, RingSound.playsForTest);
+        float first = RingSound.lastHzForTest;
+        clickRing();
+        assertTrue("the second set's tone is not higher than the first",
+                RingSound.lastHzForTest > first);
+        while (!ring().isAtAStep()) clickRing();
+        assertTrue("the last set's tone is not the longer, higher one",
+                RingSound.lastWasFinalForTest);
+
+        // With the sound off, nothing is played.
+        DataStore data = new DataStore(activity);
+        data.settings().sound = false;
+        data.saveSettings();
+        int quiet = RingSound.playsForTest;
+        clickRing();
+        assertEquals("a tone played with the sound off", quiet, RingSound.playsForTest);
     }
 
     @Test public void theAppOpensOnPlansAndThePageStartsEmpty() throws Exception {
