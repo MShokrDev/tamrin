@@ -18,7 +18,7 @@ public final class ExercisePicker {
         void onPicked(Models.Exercise exercise);
     }
 
-    /** How much of the screen the panel covers. */
+    /** How much of the screen the panel covers: three quarters, an eighth clear above and below. */
     private static final float HEIGHT_RATIO = 0.75f;
     /** The form underneath shows through the scrim, but cannot be tapped. */
     private static final int SCRIM = 0xCC000000;
@@ -26,9 +26,83 @@ public final class ExercisePicker {
     private ExercisePicker() {}
 
     /**
-     * The overlay: a scrim over the whole screen with the catalog panel at the
-     * bottom. It is a view of the activity's own window, so it lays out exactly as
-     * the screen does.
+     * One open panel. It owns which level of the catalog is showing, so the corner
+     * link and the system back gesture both ask it the same question.
+     */
+    public static final class Panel {
+        private final FrameLayout page;
+        private final Activity activity;
+        private final DataStore data;
+        /** 0 the muscle rows, 1 a group's parts, 2 a part's exercises. */
+        private int level;
+        private Models.Muscle group;
+        private Runnable onClose;
+        private Listener listener;
+
+        Panel(Activity activity, DataStore data, FrameLayout page) {
+            this.activity = activity;
+            this.data = data;
+            this.page = page;
+        }
+
+        /** One level up, or closes the panel when it is already at the muscle rows. */
+        public void back() {
+            if (level == 2) {
+                showParts(group);
+            } else if (level == 1) {
+                showGroups();
+            } else {
+                close();
+            }
+        }
+
+        public void close() {
+            if (onClose != null) onClose.run();
+        }
+
+        void showGroups() {
+            level = 0;
+            group = null;
+            fill(page, CatalogScreen.home(activity, data, navigation));
+        }
+
+        void showParts(Models.Muscle muscle) {
+            level = 1;
+            group = muscle;
+            fill(page, CatalogScreen.parts(activity, data, navigation, muscle));
+        }
+
+        void showExercises(Models.Muscle muscle, Models.MusclePart part) {
+            level = 2;
+            group = muscle;
+            fill(page, CatalogScreen.exercises(activity, data, navigation, muscle, part));
+        }
+
+        private final Navigation navigation = new Navigation() {
+            @Override public void openTab(int tab) { showGroups(); }
+            @Override public void openPlans() { showGroups(); }
+            @Override public void editPlan(PlanDraft draft) { showGroups(); }
+            @Override public void pickExercises(Listener ignored) { showGroups(); }
+            @Override public void openPlan(Models.Plan plan) { showGroups(); }
+            @Override public void openPlanStart(Models.Plan plan) { showGroups(); }
+            @Override public void goHome() { back(); }
+            @Override public void openGroup(Models.Muscle muscle) { showParts(muscle); }
+            @Override public void openPart(Models.Muscle muscle, Models.MusclePart part) {
+                showExercises(muscle, part);
+            }
+            @Override public void openWorkout(WorkoutSession session) {
+                Models.Exercise exercise = session.current() == null
+                        ? null : session.current().exercise;
+                close();
+                if (exercise != null) listener.onPicked(exercise);
+            }
+        };
+    }
+
+    /**
+     * The overlay: a scrim over the whole screen with the catalog panel centred in
+     * it. It is a view of the activity's own window, so it lays out exactly as the
+     * screen does.
      */
     public static View overlay(final Activity activity, final DataStore data,
                                final Listener listener, final Runnable onDismiss) {
@@ -53,38 +127,18 @@ public final class ExercisePicker {
         panel.addView(page, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
 
-        final Navigation inside = new Navigation() {
-            @Override public void openTab(int tab) { groups(); }
-            @Override public void openPlans() { groups(); }
-            @Override public void editPlan(PlanDraft draft) { groups(); }
-            @Override public void openPlan(Models.Plan plan) { groups(); }
-            @Override public void openPlanStart(Models.Plan plan) { groups(); }
-            @Override public void goHome() { groups(); }
-            @Override public void pickExercises(Listener ignored) { groups(); }
-            @Override public void openGroup(Models.Muscle muscle) {
-                fill(page, CatalogScreen.parts(activity, data, this, muscle));
-            }
-            @Override public void openPart(Models.Muscle muscle, Models.MusclePart part) {
-                fill(page, CatalogScreen.exercises(activity, data, this, muscle, part));
-            }
-            @Override public void openWorkout(WorkoutSession session) {
-                Models.Exercise exercise = session.current() == null
-                        ? null : session.current().exercise;
-                onDismiss.run();
-                if (exercise != null) listener.onPicked(exercise);
-            }
-            private void groups() {
-                fill(page, CatalogScreen.home(activity, data, this));
-            }
-        };
-        fill(page, CatalogScreen.home(activity, data, inside));
+        final Panel open = new Panel(activity, data, page);
+        open.onClose = onDismiss;
+        open.listener = listener;
+        open.showGroups();
 
         android.util.DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
         int panelHeight = Math.round(metrics.heightPixels * HEIGHT_RATIO);
         FrameLayout.LayoutParams panelParams = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, panelHeight);
-        panelParams.gravity = Gravity.BOTTOM;
+        panelParams.gravity = Gravity.CENTER_VERTICAL;
         panel.setLayoutParams(panelParams);
+        overlay.setTag(open);
         return overlay;
     }
 

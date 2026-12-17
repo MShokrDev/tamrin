@@ -21,6 +21,10 @@
       "url": "https://exrx.net/Lists/ExList/ForearmWt",
       "used_for": "Forearm exercise lists by muscle: Brachioradialis, Wrist Flexors, Wrist Extensors, Pronators, Supinators"
     },
+    "nasm-opt": {
+      "url": "https://www.nasm.org/certified-personal-trainer/the-opt-model",
+      "used_for": "NASM's OPT model, Phase 3 (Muscular Development/Hypertrophy): 3-6 sets of 6-12 reps per resistance exercise at 75-85% of one-rep max. Used for the sets and reps of single-leg-press."
+    },
     "exrx-thighs": {
       "url": "https://exrx.net/Lists/ExList/ThighWt",
       "used_for": "Thigh exercise lists by muscle: Quadriceps, Hamstrings, Hip Adductors"
@@ -496,6 +500,7 @@
           "anatomy": "wiki-quads",
           "exercises": [
             "leg-press",
+            "single-leg-press",
             "hack-squat-alt-legpress",
             "leg-extension",
             "light-full-range-squat-alt-legextension"
@@ -1104,6 +1109,15 @@
       "equip": "machine",
       "sets": 4,
       "reps": "10-12"
+    },
+    {
+      "id": "single-leg-press",
+      "name": "Single-leg press",
+      "ar": "دفع الرجل الواحدة (ليج برس)",
+      "img": "",
+      "equip": "machine",
+      "sets": 3,
+      "reps": "6-12"
     },
     {
       "id": "hack-squat-alt-legpress",

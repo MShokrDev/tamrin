@@ -24,6 +24,8 @@ public class MainActivity extends Activity implements Navigation {
 
     private DataStore data;
     private FrameLayout content;
+    /** The whole window, which the exercises panel covers so it can be centred on it. */
+    private FrameLayout root;
     private LinearLayout tabBar;
     private View[] tabIcons = new View[TAB_LABELS.length];
     private TextView[] tabLabels = new TextView[TAB_LABELS.length];
@@ -37,6 +39,8 @@ public class MainActivity extends Activity implements Navigation {
     private boolean showingEditor;
     /** The plan being written or edited. */
     private PlanDraft planDraft;
+    /** The exercises panel, when one is open over the form. */
+    private ExercisePicker.Panel exercisePanel;
     /** 0 home (groups), 1 a group's parts, 2 a part's exercises. */
     private int level;
     private Models.Muscle levelGroup;
@@ -132,7 +136,7 @@ public class MainActivity extends Activity implements Navigation {
         column.addView(content, UiKit.layoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         column.addView(buildTabBar());
 
-        FrameLayout root = new FrameLayout(this);
+        root = new FrameLayout(this);
         root.setBackgroundColor(Design.BACKGROUND);
         root.addView(column, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
@@ -230,11 +234,23 @@ public class MainActivity extends Activity implements Navigation {
         final View overlay = ExercisePicker.overlay(this, data, listener,
                 new Runnable() {
                     @Override public void run() {
-                        content.removeViewAt(content.getChildCount() - 1);
+                        closeExercisePanel();
                     }
                 });
-        content.addView(overlay, new FrameLayout.LayoutParams(
+        exercisePanel = (ExercisePicker.Panel) overlay.getTag();
+        root.addView(overlay, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private void closeExercisePanel() {
+        exercisePanel = null;
+        for (int i = root.getChildCount() - 1; i >= 0; i--) {
+            View child = root.getChildAt(i);
+            if (child.getTag() instanceof ExercisePicker.Panel) {
+                root.removeViewAt(i);
+                return;
+            }
+        }
     }
 
     @Override public void openPlan(Models.Plan plan) {
@@ -406,6 +422,11 @@ public class MainActivity extends Activity implements Navigation {
     }
 
     @Override public void onBackPressed() {
+        if (exercisePanel != null) {
+            // The gesture does exactly what the corner link inside the panel does.
+            exercisePanel.back();
+            return;
+        }
         if (showingPlanDetails) {
             openPlans();
             return;

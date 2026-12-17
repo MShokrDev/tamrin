@@ -16,6 +16,7 @@ differ the note says which one the tree follows.
 | `exrx-shoulders` | https://exrx.net/Lists/ExList/ShouldWt | Shoulder exercise lists by muscle: Anterior, Lateral and Posterior Deltoid, Supraspinatus |
 | `exrx-arms` | https://exrx.net/Lists/ExList/ArmWt | Upper arm exercise lists by muscle: Triceps Brachii, Biceps Brachii, Brachialis |
 | `exrx-forearm` | https://exrx.net/Lists/ExList/ForearmWt | Forearm exercise lists by muscle: Brachioradialis, Wrist Flexors, Wrist Extensors, Pronators, Supinators |
+| `nasm-opt` | https://www.nasm.org/certified-personal-trainer/the-opt-model | NASM's OPT model, Phase 3 (Muscular Development/Hypertrophy): 3-6 sets of 6-12 reps per resistance exercise at 75-85% of one-rep max. Used for the sets and reps of single-leg-press. |
 | `exrx-thighs` | https://exrx.net/Lists/ExList/ThighWt | Thigh exercise lists by muscle: Quadriceps, Hamstrings, Hip Adductors |
 | `exrx-hips` | https://exrx.net/Lists/ExList/HipsWt | Hip exercise lists by muscle: Gluteus Maximus, Hip Abductors, Hip Flexors, Deep Hip External Rotators |
 | `exrx-calves` | https://exrx.net/Lists/ExList/CalfWt | Calf exercise lists by muscle: Gastrocnemius, Soleus, Tibialis Anterior |
