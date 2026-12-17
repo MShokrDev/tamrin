@@ -146,7 +146,7 @@ public final class PlanDetailsScreen {
         }
         return ArabicText.format(activity, R.string.row_sets_reps,
                 ArabicText.digits(exercise.defaultSets),
-                ArabicText.leftToRight(exercise.defaultReps))
+                ArabicText.prescription(exercise.defaultReps))
                 + ArabicText.format(activity, R.string.plans_meta_separator).toString()
                 + ExerciseTime.text(activity, ExerciseTime.seconds(exercise));
     }

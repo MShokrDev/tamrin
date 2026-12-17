@@ -116,7 +116,7 @@ public final class Dimens {
      */
     public static final int WORKOUT_RING_SIZE = 208;
     public static final int WORKOUT_RING_STROKE = 13;
-    public static final int WORKOUT_RING_LABEL = 54;
+    public static final int WORKOUT_RING_LABEL = 62;
     /** The confetti at the end of a workout: how long, how many pieces, and their sizes. */
     public static final int CELEBRATION_MS = 1400;
     public static final int CELEBRATION_PIECES = 44;

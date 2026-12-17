@@ -77,6 +77,27 @@ public final class ArabicText {
     }
 
     private static final String LEFT_TO_RIGHT_MARK = "\u200E";
+    /** Embedding: everything between these two marks is laid out left to right. */
+    private static final String EMBED_LEFT_TO_RIGHT = "\u202A";
+    private static final String POP_DIRECTIONAL = "\u202C";
+
+    /**
+     * A prescription as the page should show it: «١٠-١٢» for reps, «٣٠-٤٠ ثانية» for a
+     * hold. The range is digit-swapped and held in order on its own, and its unit is put
+     * after it with a space, so the Arabic word cannot drag the two numbers round with
+     * it the way it did when the whole line sat inside one left-to-right wrapper.
+     */
+    public static String prescription(String reps) {
+        if (reps == null) return "";
+        String trimmed = reps.trim();
+        int space = trimmed.indexOf(' ');
+        if (space < 0) return digits(trimmed);
+        String range = digits(trimmed.substring(0, space));
+        // The range is embedded in a left-to-right run of its own: without that, the
+        // Arabic word after it pulls the two numbers round and «٣٠-٤٠» reads «٤٠-٣٠».
+        return EMBED_LEFT_TO_RIGHT + range + POP_DIRECTIONAL
+                + " " + trimmed.substring(space + 1);
+    }
 
     public static String digits(int value) {
         return digits(String.valueOf(value));

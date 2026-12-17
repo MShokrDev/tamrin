@@ -16,6 +16,9 @@ import android.widget.FrameLayout;
 public final class SetRingView extends FrameLayout {
 
     private static final float START_ANGLE = -90f;
+    /** The unit is a label, not a second number: about a third of the count's size. */
+    private static final float UNIT_SIZE_RATIO = 0.34f;
+
     /** The ripple spreads to the far corner of the ring, fading as it goes. */
     private static final long RIPPLE_MS = 320L;
     private static final int RIPPLE_ALPHA = 40;
@@ -39,8 +42,11 @@ public final class SetRingView extends FrameLayout {
     private final Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF ringBounds = new RectF();
     private final android.widget.TextView centre;
+    /** The unit under the count: «مجموعة» or «مجموعات», so the number reads as a count. */
+    private final android.widget.TextView unit;
 
     private final float countSizePx;
+    private final float unitSizePx;
 
     private Runnable pendingStep;
 
@@ -66,15 +72,33 @@ public final class SetRingView extends FrameLayout {
         ringPaint.setStrokeCap(Paint.Cap.BUTT);
 
         countSizePx = labelSizePx;
+        unitSizePx = Math.round(labelSizePx * UNIT_SIZE_RATIO);
 
         centre = new android.widget.TextView(context);
         centre.setGravity(Gravity.CENTER);
         centre.setTextColor(Design.TEXT_PRIMARY);
-        centre.setTypeface(Design.BOLD);
+        centre.setTypeface(Design.MEDIUM);
         centre.setTextDirection(View.TEXT_DIRECTION_RTL);
         centre.setIncludeFontPadding(false);
         centre.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, countSizePx);
-        addView(centre, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT,
+
+        unit = new android.widget.TextView(context);
+        unit.setGravity(Gravity.CENTER);
+        unit.setTextColor(Design.TEXT_MUTED);
+        unit.setTypeface(Design.REGULAR);
+        unit.setTextDirection(View.TEXT_DIRECTION_RTL);
+        unit.setIncludeFontPadding(false);
+        unit.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, unitSizePx);
+
+        // The number and its unit as one block, centred in the ring both ways.
+        android.widget.LinearLayout middle = new android.widget.LinearLayout(context);
+        middle.setOrientation(android.widget.LinearLayout.VERTICAL);
+        middle.setGravity(Gravity.CENTER);
+        middle.addView(centre, new android.widget.LinearLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+        middle.addView(unit, new android.widget.LinearLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+        addView(middle, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT,
                 LayoutParams.MATCH_PARENT));
         setLayoutParams(new android.widget.LinearLayout.LayoutParams(sizePx, sizePx));
         ripplePaint.setStyle(Paint.Style.FILL);
@@ -96,6 +120,7 @@ public final class SetRingView extends FrameLayout {
         centreLabel = done == 0 ? "" : ArabicText.digits(done);
         centre.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, countSizePx);
         centre.setText(centreLabel);
+        unit.setText(done == 0 ? "" : setUnit(getContext(), done));
         fillFrom(fromSets);
         if (fromSets >= 0 && fromSets != done) popCount();
     }
@@ -158,6 +183,13 @@ public final class SetRingView extends FrameLayout {
                         animate().scaleX(1f).scaleY(1f).setDuration(PULSE_OUT_MS).start();
                     }
                 }).start();
+    }
+
+    /** «مجموعة» for one, «مجموعتين» for two, «مجموعات» for the rest. */
+    private static String setUnit(android.content.Context context, int sets) {
+        int string = sets == 1 ? R.string.set_unit_one
+                : sets == 2 ? R.string.set_unit_two : R.string.set_unit_many;
+        return context.getString(string);
     }
 
     /** True while the ripple the finger started is still spreading, for the tests. */

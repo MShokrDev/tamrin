@@ -140,6 +140,6 @@ public final class CatalogScreen {
         }
         return ArabicText.format(activity, R.string.row_sets_reps,
                 ArabicText.digits(exercise.defaultSets),
-                ArabicText.leftToRight(ArabicText.digits(exercise.defaultReps)));
+                ArabicText.prescription(exercise.defaultReps));
     }
 }

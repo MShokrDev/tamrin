@@ -92,7 +92,7 @@ public final class PlanStartScreen {
         }
         return ArabicText.format(activity, R.string.row_sets_reps,
                 ArabicText.digits(exercise.defaultSets),
-                ArabicText.leftToRight(exercise.defaultReps));
+                ArabicText.prescription(exercise.defaultReps));
     }
 
     private static TextView centered(Activity activity, CharSequence text, float size,

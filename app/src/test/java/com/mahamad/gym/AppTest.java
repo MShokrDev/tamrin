@@ -597,14 +597,14 @@ public class AppTest {
     @Test public void loggingSetsMovesThroughTheDayAndEndsIt() throws Exception {
         launchCatalog();
         openTodaysSession();
-        assertNotNull("counter", textContains(screen(), "التمرين ١ من ٦"));
+        assertNotNull("counter", textContains(screen(), counter(1)));
         assertEquals("the ring does not start empty", 0, ring().doneForTest());
         clickRing();
         assertEquals("the set was not counted", 1, ring().doneForTest());
         while (!ring().isAtAStep()) clickRing();
         assertTrue("the ring never filled", ring().isAtAStep());
         clickRing();
-        assertNotNull("the next exercise did not come up", textContains(screen(), "التمرين ٢ من ٦"));
+        assertNotNull("the next exercise did not come up", textContains(screen(), counter(2)));
         shot("3-workout-second");
 
         pressBack();
@@ -619,16 +619,16 @@ public class AppTest {
         launchCatalog();
         openTodaysSession();
         assertNotNull("the first exercise is not on screen",
-                textContains(screen(), "التمرين ١ من ٦"));
+                textContains(screen(), counter(1)));
         clickRing();
         assertEquals("one set was not counted", 1, ring().doneForTest());
         assertNotNull("the page left the exercise before its sets were done",
-                textContains(screen(), "التمرين ١ من ٦"));
+                textContains(screen(), counter(1)));
         while (!ring().isAtAStep()) clickRing();
         assertTrue("the ring never filled", ring().isAtAStep());
         clickRing();
         assertNotNull("the filled ring did not move to the next exercise",
-                textContains(screen(), "التمرين ٢ من ٦"));
+                textContains(screen(), counter(2)));
         assertEquals("the next exercise did not start at zero sets", 0, ring().doneForTest());
     }
 
@@ -740,11 +740,11 @@ public class AppTest {
     @Test public void theLastExerciseEndsTheWorkoutWithFinish() throws Exception {
         launchCatalog();
         openTodaysSession();
-        for (int step = 0; step < 60 && textView(screen(), "التمرين ٦ من ٦") == null; step++) {
+        for (int step = 0; step < 60 && textContains(screen(), counter(dayCount())) == null; step++) {
             clickRing();
         }
         assertNotNull("the walk never reached the last exercise",
-                textContains(screen(), "التمرين ٦ من ٦"));
+                textContains(screen(), counter(dayCount())));
         for (int step = 0; step < 20 && !ring().isAtAStep(); step++) {
             clickRing();
         }
@@ -1156,6 +1156,23 @@ public class AppTest {
         activity.openWorkout(WorkoutSession.of(day.items, 0,
                 ArabicText.format(activity, R.string.library_title)));
         layout();
+    }
+
+    /** How many exercises today's (or the next) day holds. */
+    private int dayCount() {
+        DataStore data = new DataStore(activity);
+        Models.TrainingDay day = data.todayOrNextDay(ArabicText.todayDayIndex());
+        assertNotNull("no training day", day);
+        return day.items.size();
+    }
+
+    /** «التمرين ١ من ٦» with the count the day actually has, so no test is day-bound. */
+    private String counter(int position) {
+        DataStore data = new DataStore(activity);
+        Models.TrainingDay day = data.todayOrNextDay(ArabicText.todayDayIndex());
+        assertNotNull("no training day to count", day);
+        return ArabicText.format(activity, R.string.workout_counter,
+                ArabicText.digits(position), ArabicText.digits(day.items.size()));
     }
 
     /** The session for today's day, or the next one when today is a rest day. */
@@ -2453,15 +2470,41 @@ public class AppTest {
         shot("96-editor-thumbs");
     }
 
-    /** The ring, with a set in it, big enough to read under a finger. */
+    /**
+     * The ring's middle is the count with its unit under it, at three sizes of count:
+     * none yet, one set, two sets.
+     */
     @Test public void theRingShowsTheCountBigEnoughToRead() throws Exception {
         launchCatalog();
         openTodaysSession();
+        assertTrue("the ring is not bigger than it was", Dimens.WORKOUT_RING_SIZE >= 200);
+        assertTrue("the count is not bigger than it was", Dimens.WORKOUT_RING_LABEL >= 60);
+        shot("97a-ring-zero");
         clickRing();
         assertEquals("the set was not counted", 1, ring().doneForTest());
-        assertTrue("the ring is not bigger than it was", Dimens.WORKOUT_RING_SIZE >= 200);
-        assertTrue("the count is not bigger than it was", Dimens.WORKOUT_RING_LABEL >= 50);
-        shot("97-ring-count");
+        assertNotNull("the count has no unit under it", textView(screen(), "مجموعة"));
+        shot("97b-ring-one");
+        clickRing();
+        assertEquals("the second set was not counted", 2, ring().doneForTest());
+        assertNotNull("the count's unit does not change with the number",
+                textView(screen(), "مجموعتين"));
+        shot("97c-ring-two");
+    }
+
+    /** The plank's hold reads small to large, and its line is spaced like the reps line. */
+    @Test public void aHoldRangeReadsSmallToLarge() throws Exception {
+        writePlansFile(planJson("plan-1", "خطة النهارده", todayCode(), 12, 30,
+                "machine-chest-press", "plank"));
+        launch();
+        clickNav("خططي");
+        click("خطة النهارده");
+        TextView plank = textContains(screen(), "ثانية");
+        assertNotNull("the hold's row is not on the page", plank);
+        String line = plank.getText().toString();
+        assertTrue("the hold's range is not small to large: " + line,
+                line.indexOf('٣') >= 0 && line.indexOf("٣٠") < line.indexOf("٤٠"));
+        assertNotNull("the hold's line lost its spacing", textContains(screen(), " · حوالي"));
+        shot("97d-plan-hold-row");
     }
 
     /** The confetti, caught mid-fall, in the app's own colours. */
