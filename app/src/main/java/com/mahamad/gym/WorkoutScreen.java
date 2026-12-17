@@ -276,7 +276,7 @@ public final class WorkoutScreen {
         back.setGravity(Gravity.CENTER);
         back.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
-                navigation.goHome();
+                navigation.backFromWorkout();
             }
         });
         LinearLayout.LayoutParams skipParams = UiKit.layoutParams(ViewGroup.LayoutParams.MATCH_PARENT,

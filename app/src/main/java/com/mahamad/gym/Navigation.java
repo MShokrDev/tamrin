@@ -36,4 +36,7 @@ public interface Navigation {
     void openPart(Models.Muscle muscle, Models.MusclePart part);
 
     void goHome();
+
+    /** The one way out of a workout: the رجوع link and the back gesture both use it. */
+    void backFromWorkout();
 }

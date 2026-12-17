@@ -47,6 +47,8 @@ public class MainActivity extends Activity implements Navigation {
     private int level;
     private Models.Muscle levelGroup;
     private Models.MusclePart levelPart;
+    /** True when the workout on screen was opened from a part's exercise list. */
+    private boolean workoutReturnsToPart;
     private WorkoutSession workoutSession;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -218,6 +220,21 @@ public class MainActivity extends Activity implements Navigation {
         showTab(TAB_HOME);
     }
 
+    /**
+     * One step out of a workout. Opened from a part, it lands back on that part's
+     * exercises; opened from a plan, it lands on التمارين as it always did. The
+     * رجوع link under the workout and the back gesture both come through here.
+     */
+    @Override public void backFromWorkout() {
+        if (!showingWorkout) return;
+        showingWorkout = false;
+        if (workoutReturnsToPart && levelGroup != null && levelPart != null) {
+            openPart(levelGroup, levelPart);
+        } else {
+            goHome();
+        }
+    }
+
     @Override public void openPlans() {
         leavePlanStart();
         showTab(TAB_PLANS);
@@ -330,6 +347,10 @@ public class MainActivity extends Activity implements Navigation {
     }
 
     @Override public void openWorkout(WorkoutSession session) {
+        if (!showingWorkout) {
+            // A workout opened from a part goes back to that part, not out to the groups.
+            workoutReturnsToPart = level == 2 && levelGroup != null && levelPart != null;
+        }
         showingPlanStart = false;
         planStartPlan = null;
         showingWorkout = true;
@@ -495,7 +516,7 @@ public class MainActivity extends Activity implements Navigation {
             return;
         }
         if (showingWorkout) {
-            goHome();
+            backFromWorkout();
             return;
         }
         if (level == 2 && levelGroup != null) {
