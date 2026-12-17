@@ -27,10 +27,12 @@ public final class PlanDetailsScreen {
 
         screen.body.addView(reminderRow(activity, data, plan));
         screen.body.addView(UiKit.divider(activity));
-        screen.body.addView(UiKit.valueRow(activity,
-                ArabicText.format(activity, R.string.plan_next_row),
-                PlanTime.nextText(activity, plan, System.currentTimeMillis()), false));
-        screen.body.addView(UiKit.divider(activity));
+        if (plan.appointment) {
+            screen.body.addView(UiKit.valueRow(activity,
+                    ArabicText.format(activity, R.string.plan_next_row),
+                    PlanTime.nextText(activity, plan, System.currentTimeMillis()), false));
+            screen.body.addView(UiKit.divider(activity));
+        }
         screen.body.addView(UiKit.space(activity, Dimens.PLANS_LIST_TOP_GAP));
 
         for (int i = 0; i < plan.exerciseIds.size(); i++) {
@@ -93,16 +95,23 @@ public final class PlanDetailsScreen {
         return screen.root;
     }
 
-    /** When the reminder comes, or why it will not. */
+    /**
+     * When the reminder comes, or why it will not. A plan without an appointment
+     * has none, and a plan whose reminder he switched off says so even though the
+     * phone would allow one: his choice per plan wins over الإعدادات.
+     */
     private static View reminderRow(Activity activity, DataStore data, Models.Plan plan) {
-        LinearLayout row = UiKit.valueRow(activity,
+        return UiKit.valueRow(activity,
                 ArabicText.format(activity, R.string.plan_reminder_row),
-                Notifications.allowed(activity)
-                        ? ArabicText.format(activity, R.string.plan_reminder_lead,
-                                ArabicText.digits(data.settings().leadMinutes))
-                        : ArabicText.format(activity, R.string.plan_reminder_off),
-                false);
-        return row;
+                reminderText(activity, data, plan), false);
+    }
+
+    private static CharSequence reminderText(Activity activity, DataStore data, Models.Plan plan) {
+        if (!plan.appointment) return ArabicText.format(activity, R.string.plan_reminder_none);
+        if (!plan.reminder) return ArabicText.format(activity, R.string.plan_reminder_plan_off);
+        if (!Notifications.allowed(activity)) return ArabicText.format(activity, R.string.plan_reminder_off);
+        return ArabicText.format(activity, R.string.plan_reminder_lead,
+                ArabicText.digits(data.settings().leadMinutes));
     }
 
     /** حذف / إلغاء: either one closes the question, and only حذف removes the plan. */

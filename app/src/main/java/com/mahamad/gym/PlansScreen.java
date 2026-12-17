@@ -101,7 +101,12 @@ public final class PlansScreen {
 
     /** What he needs to know about this plan's reminder, in one line, or nothing. */
     private static CharSequence statusLine(Activity activity, Models.Plan plan) {
-        long now = System.currentTimeMillis();
+        if (!plan.appointment) {
+            return ArabicText.format(activity, R.string.plan_row_no_appointment);
+        }
+        if (!plan.reminder) {
+            return ArabicText.format(activity, R.string.plan_reminder_plan_off);
+        }
         if (!PlanAlarms.notificationsAllowed(activity)) {
             return ArabicText.format(activity, R.string.plan_notifications_off);
         }

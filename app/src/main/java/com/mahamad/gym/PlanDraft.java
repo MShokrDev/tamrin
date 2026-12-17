@@ -16,6 +16,10 @@ public final class PlanDraft {
     /** Evening by default; he sets the real time in the last step. */
     public int hour = 18;
     public int minute = 0;
+    /** False for a plan he opens whenever he likes: no day, no time, no reminder. */
+    public boolean appointment = true;
+    /** False when this plan keeps its time but never sends a notification. */
+    public boolean reminder = true;
 
     public static PlanDraft forNew() {
         return new PlanDraft();
@@ -29,6 +33,8 @@ public final class PlanDraft {
         if (!plan.weekday.isEmpty()) draft.weekday = plan.weekday;
         draft.hour = plan.hour;
         draft.minute = plan.minute;
+        draft.appointment = plan.appointment;
+        draft.reminder = plan.reminder;
         return draft;
     }
 
@@ -44,6 +50,8 @@ public final class PlanDraft {
         plan.weekday = weekday;
         plan.hour = hour;
         plan.minute = minute;
+        plan.appointment = appointment;
+        plan.reminder = reminder;
         plan.exerciseIds.addAll(exerciseIds);
         return plan;
     }

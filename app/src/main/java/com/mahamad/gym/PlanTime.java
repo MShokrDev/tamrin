@@ -26,7 +26,8 @@ public final class PlanTime {
      * weekday and time are still ahead, otherwise the same weekday next week.
      */
     public static Calendar nextDue(Models.Plan plan, long nowMs) {
-        int weekday = ArabicText.indexOfDay(plan == null ? "" : plan.weekday);
+        if (plan == null || !plan.appointment) return null;
+        int weekday = ArabicText.indexOfDay(plan.weekday);
         if (weekday < 0) return null;
         Calendar candidate = Calendar.getInstance();
         candidate.setTimeInMillis(nowMs);
@@ -60,8 +61,16 @@ public final class PlanTime {
         return notify;
     }
 
-    /** "كل يوم الأحد · ٧:٣٠ م" */
+    /** True when this plan can ever remind him: it has a time and its reminder is on. */
+    public static boolean hasReminder(Models.Plan plan) {
+        return plan != null && plan.appointment && plan.reminder;
+    }
+
+    /** "كل يوم الأحد · ٧:٣٠ م", or «بدون موعد» for a plan he opens whenever he likes. */
     public static String dueText(Context context, Models.Plan plan) {
+        if (plan == null || !plan.appointment) {
+            return ArabicText.format(context, R.string.plan_no_appointment);
+        }
         return context.getString(R.string.plan_due,
                 context.getString(R.string.plan_every_day,
                         ArabicText.weekdayName(context, plan.weekday)),
@@ -81,7 +90,8 @@ public final class PlanTime {
      * today is not its weekday.
      */
     public static Calendar todayOccurrence(Models.Plan plan, long nowMs) {
-        int weekday = ArabicText.indexOfDay(plan == null ? "" : plan.weekday);
+        if (plan == null || !plan.appointment) return null;
+        int weekday = ArabicText.indexOfDay(plan.weekday);
         if (weekday < 0) return null;
         Calendar today = Calendar.getInstance();
         today.setTimeInMillis(nowMs);

@@ -67,7 +67,6 @@
     <string name="plan_move_up">فوق</string>
     <string name="plan_move_down">تحت</string>
     <string name="plan_remove">شيل</string>
-    <string name="plan_step_when">الموعد</string>
     <string name="plan_day_row">اليوم</string>
     <string name="plan_pick_day">اختار اليوم</string>
     <string name="plan_every_day">كل يوم %1$s</string>
@@ -125,6 +124,14 @@
     <string name="plan_details_label">خطة</string>
     <string name="plan_edit">تعديل الخطة</string>
     <string name="plan_reminder_row">التنبيه</string>
+    <string name="plan_appointment_row">الموعد</string>
+    <string name="plan_pick_appointment">الموعد</string>
+    <string name="plan_appointment_timed">يوم وساعة</string>
+    <string name="plan_no_appointment">بدون موعد</string>
+    <string name="plan_reminder_on">مفتوح</string>
+    <string name="plan_reminder_plan_off">مقفول للخطة دي</string>
+    <string name="plan_reminder_none">مفيش، الخطة دي من غير موعد</string>
+    <string name="plan_row_no_appointment">بتفتحه وقت ما تحب، ومفيش تنبيه</string>
     <string name="plan_reminder_lead">قبل الميعاد بـ%1$s دقيقة</string>
     <string name="plan_reminder_off">مش هينبهك، الإشعارات مقفولة</string>
 

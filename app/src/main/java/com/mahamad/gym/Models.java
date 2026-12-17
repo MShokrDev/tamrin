@@ -88,6 +88,13 @@ public final class Models {
         public String notifiedOn = "";
         /** The day he answered «بعدين» to, so that occurrence never asks again. */
         public String dismissedOn = "";
+        /**
+         * False for a plan with no day and no time: it never prompts and never
+         * reminds, and only «ابدأ» on its page starts it.
+         */
+        public boolean appointment = true;
+        /** False when this plan never sends a notification, though it keeps its time. */
+        public boolean reminder = true;
     }
 
     /** settings.json. */

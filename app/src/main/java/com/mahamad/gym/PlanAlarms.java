@@ -63,6 +63,7 @@ public final class PlanAlarms {
         long now = System.currentTimeMillis();
         for (Models.Plan plan : plans) {
             cancel(context, plan.id);
+            if (!PlanTime.hasReminder(plan)) continue;
             if (PlanTime.dismissedToday(plan, now)) continue;
             Calendar notifyAt = PlanTime.notifyAt(plan, now, lead);
             if (notifyAt == null) continue;
@@ -75,11 +76,12 @@ public final class PlanAlarms {
     }
 
     public static void schedule(Context context, Models.Plan plan) {
+        cancel(context, plan.id);
+        if (!PlanTime.hasReminder(plan)) return;
         int lead = leadMinutes(context);
         long now = System.currentTimeMillis();
         Calendar notifyAt = PlanTime.notifyAt(plan, now, lead);
         if (notifyAt == null) return;
-        cancel(context, plan.id);
         if (notifyAt.getTimeInMillis() > now) {
             set(context, plan, notifyAt.getTimeInMillis());
         }
@@ -131,6 +133,7 @@ public final class PlanAlarms {
 
     /** Shows the plan's reminder now and remembers that this due time was told. */
     public static void notifyNow(Context context, Models.Plan plan) {
+        if (!PlanTime.hasReminder(plan)) return;
         long now = System.currentTimeMillis();
         Calendar due = PlanTime.currentOrNextDue(plan, now, leadMinutes(context));
         if (due == null) return;

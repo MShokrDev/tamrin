@@ -1,13 +1,16 @@
 # تمرين — Tamrin
 
-A small, offline Android app for following a fixed weekly gym plan: today's workout and the
-exercise library, in Arabic, with every exercise figure drawn in code or shown from a GIF.
+A small, offline Android app for the gym: an exercise library by muscle, the plans he writes
+himself, and a workout he can start any time, in Arabic, with every exercise figure drawn in code
+or shown from a GIF.
 
 - No account, no network, no analytics. The app is one activity and plain Java.
 - Every exercise drawing is either a GIF from the bundled pack or a stick figure drawn on a
   `Canvas`; the account screen switches between the two and remembers the choice.
 - All content is data, not code: `app/src/main/assets/data/` holds `exercises.json`,
-  `plan.json` and `settings.json`. `exercises.json` is organised by muscle: every muscle, its parts,
+  `plan.json`, `settings.json`, and `plans.json` for the plans he makes in the app (a plan with
+  `"appointment": false` has no day or time, and `"reminder": false` keeps its time but never
+  notifies). `exercises.json` is organised by muscle: every muscle, its parts,
   and under each part the exercises that train it, each one pointing at the source its list came
   from ([SOURCES.md](SOURCES.md) lists those sources with their links). On first launch those files are copied into the app's own
   folder on the phone, `Android/data/com.mahamad.gym/files/data/`, and that copy is what the app

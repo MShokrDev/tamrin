@@ -56,21 +56,39 @@ public final class PlanEditorScreen {
                 ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.PLAN_SECONDARY_HEIGHT),
                 Dimens.PLANS_LIST_TOP_GAP));
 
-        addSection(activity, screen.body, R.string.plan_step_when);
-        screen.body.addView(stepRow(activity, R.string.plan_day_row,
-                ArabicText.weekdayName(activity, draft.weekday), new View.OnClickListener() {
+        screen.body.addView(UiKit.space(activity, Dimens.PLANS_LIST_TOP_GAP));
+        screen.body.addView(stepRow(activity, R.string.plan_appointment_row,
+                appointmentText(activity, draft), new View.OnClickListener() {
                     @Override public void onClick(View view) {
-                        pickWeekday(activity, navigation, draft);
+                        pickAppointment(activity, navigation, draft);
                     }
                 }));
         screen.body.addView(UiKit.divider(activity));
-        screen.body.addView(stepRow(activity, R.string.plan_time_row,
-                ArabicText.clock(activity, draft.hour, draft.minute), new View.OnClickListener() {
-                    @Override public void onClick(View view) {
-                        pickTime(activity, navigation, draft);
-                    }
-                }));
-        screen.body.addView(UiKit.divider(activity));
+        if (draft.appointment) {
+            screen.body.addView(stepRow(activity, R.string.plan_day_row,
+                    ArabicText.weekdayName(activity, draft.weekday), new View.OnClickListener() {
+                        @Override public void onClick(View view) {
+                            pickWeekday(activity, navigation, draft);
+                        }
+                    }));
+            screen.body.addView(UiKit.divider(activity));
+            screen.body.addView(stepRow(activity, R.string.plan_time_row,
+                    ArabicText.clock(activity, draft.hour, draft.minute),
+                    new View.OnClickListener() {
+                        @Override public void onClick(View view) {
+                            pickTime(activity, navigation, draft);
+                        }
+                    }));
+            screen.body.addView(UiKit.divider(activity));
+            screen.body.addView(stepRow(activity, R.string.plan_reminder_row,
+                    reminderText(activity, draft), new View.OnClickListener() {
+                        @Override public void onClick(View view) {
+                            draft.reminder = !draft.reminder;
+                            navigation.editPlan(draft);
+                        }
+                    }));
+            screen.body.addView(UiKit.divider(activity));
+        }
 
         TextView save = UiKit.primaryButton(activity,
                 ArabicText.format(activity, R.string.plan_save));
@@ -171,6 +189,35 @@ public final class PlanEditorScreen {
         String moved = ids.get(from);
         ids.set(from, ids.get(to));
         ids.set(to, moved);
+    }
+
+    /** «يوم وساعة» or «بدون موعد», as the appointment row writes it. */
+    private static CharSequence appointmentText(Activity activity, PlanDraft draft) {
+        return ArabicText.format(activity, draft.appointment
+                ? R.string.plan_appointment_timed
+                : R.string.plan_no_appointment);
+    }
+
+    /** «مفتوح» or «مقفول للخطة دي», as the reminder row writes it. */
+    private static CharSequence reminderText(Activity activity, PlanDraft draft) {
+        return ArabicText.format(activity, draft.reminder
+                ? R.string.plan_reminder_on
+                : R.string.plan_reminder_plan_off);
+    }
+
+    /** Timed or not: the choice covers the day and the time together. */
+    private static void pickAppointment(final Activity activity, final Navigation navigation,
+                                        final PlanDraft draft) {
+        ChoiceDialog.show(activity, ArabicText.format(activity, R.string.plan_pick_appointment),
+                new String[]{
+                        ArabicText.format(activity, R.string.plan_appointment_timed),
+                        ArabicText.format(activity, R.string.plan_no_appointment)},
+                new ChoiceDialog.Listener() {
+                    @Override public void onChoice(int index) {
+                        draft.appointment = index == 0;
+                        navigation.editPlan(draft);
+                    }
+                });
     }
 
     /** The seven weekdays, by the names the app already uses. */
