@@ -390,7 +390,6 @@ public final class UiKit {
             bounds.inset(inset, inset);
             switch (iconKind) {
                 case Navigation.TAB_HOME: Icons.home(canvas, bounds, paint); break;
-                case Navigation.TAB_PROGRESS: Icons.bars(canvas, bounds, paint); break;
                 default: Icons.person(canvas, bounds, paint); break;
             }
         }

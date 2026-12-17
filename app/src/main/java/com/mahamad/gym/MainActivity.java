@@ -19,8 +19,7 @@ import android.widget.TextView;
  */
 public class MainActivity extends Activity implements Navigation {
 
-    private static final int[] TAB_LABELS = {
-            R.string.nav_home, R.string.nav_progress, R.string.nav_account};
+    private static final int[] TAB_LABELS = {R.string.nav_home, R.string.nav_account};
 
     private DataStore data;
     private FrameLayout content;
@@ -183,9 +182,6 @@ public class MainActivity extends Activity implements Navigation {
         showingWorkout = false;
         showingLibrary = false;
         switch (tab) {
-            case TAB_PROGRESS:
-                setContent(ProgressScreen.create(this, data, this));
-                break;
             case TAB_ACCOUNT:
                 setContent(SettingsScreen.create(this, data, this));
                 break;

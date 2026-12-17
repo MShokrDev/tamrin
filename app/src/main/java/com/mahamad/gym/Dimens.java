@@ -53,7 +53,6 @@ public final class Dimens {
     public static final float BUTTON_TEXT_SIZE = 17f;
 
     // Stat cards
-    public static final int STAT_CARD_HEIGHT_HOME = 84;
     public static final int STAT_CARD_HEIGHT_WORKOUT = 88;
     public static final float STAT_CARD_RADIUS = 24f;
     public static final float STAT_VALUE_SIZE = 25f;
@@ -89,12 +88,8 @@ public final class Dimens {
     public static final int WORKOUT_META_BOX = 16;
     public static final float WORKOUT_META_TOP_GAP = 8.25f;
     public static final float WORKOUT_ALTERNATIVE_TOP_GAP = 14f;
-    public static final float WORKOUT_ALTERNATIVE_SIZE = 13f;
     public static final float WORKOUT_ALTERNATIVE_RADIUS = 14f;
     public static final int WORKOUT_ALTERNATIVE_HEIGHT = 36;
-    public static final float WEIGHT_STEP_SIZE = 20f;
-    public static final float WEIGHT_STEP_RADIUS = 10f;
-    public static final int WEIGHT_STEP_WIDTH = 30;
     public static final float WORKOUT_STATS_TOP_GAP = 28.75f;
     public static final float WORKOUT_NEXT_TOP_GAP = 16f;
     public static final float WORKOUT_NEXT_LABEL_SIZE = 13f;
@@ -109,9 +104,6 @@ public final class Dimens {
     public static final float WORKOUT_SKIP_BOTTOM_GAP = 10f;
 
     // History
-    public static final float HISTORY_TOP_PADDING = 33f;
-    public static final float HISTORY_HEADER_STATS_GAP = 25f;
-    public static final float HISTORY_STATS_LIST_GAP = 21f;
 
     // Exercises library
     public static final float LIBRARY_TOP_PADDING = 33f;
@@ -124,32 +116,15 @@ public final class Dimens {
     public static final float SETTINGS_LABEL_SIZE = 17f;
     public static final float SETTINGS_VALUE_SIZE = 15f;
     public static final float SETTINGS_SECTION_SIZE = 13f;
-    public static final float SETTINGS_DAYS_SECTION_TOP = 14f;
-    public static final float SETTINGS_DAYS_SECTION_BOTTOM = 16f;
-    public static final float SETTINGS_REMINDER_SECTION_TOP = 17f;
     public static final float SETTINGS_GENERAL_SECTION_TOP = 13f;
     public static final float SETTINGS_GENERAL_SECTION_BOTTOM = 10f;
-    public static final int DAY_CHIP_HEIGHT = 43;
-    public static final float DAY_CHIP_RADIUS = 14f;
-    public static final int DAY_CHIP_GAP = 9;
-    public static final float DAY_CHIP_TEXT_SIZE = 17f;
-    public static final int REMINDER_ROW_HEIGHT = 71;
-    public static final float REMINDER_ROW_TOP_GAP = 4f;
     public static final int TOGGLE_WIDTH = 45;
     public static final int TOGGLE_HEIGHT = 28;
     public static final float TOGGLE_KNOB_INSET = 2.5f;
 
     // Number input dialog
-    public static final int INPUT_DIALOG_WIDTH = 300;
-    public static final int INPUT_FIELD_HEIGHT = 52;
 
     // Progress screen
-    public static final float PROGRESS_TOP_PADDING = 33f;
-    public static final int PROGRESS_CHART_HEIGHT = 140;
-    public static final float PROGRESS_CHART_BAR_GAP = 10f;
-    public static final float PROGRESS_CHART_LABEL_SIZE = 11f;
-    public static final float PROGRESS_CHART_VALUE_SIZE = 12f;
-    public static final float PROGRESS_SECTION_GAP = 22f;
 
     // Session details dialog
     public static final int DIALOG_WIDTH = 340;

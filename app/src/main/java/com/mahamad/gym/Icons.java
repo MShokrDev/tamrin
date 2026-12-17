@@ -63,17 +63,6 @@ public final class Icons {
         body.lineTo(bounds.right - width * HOME_SIDE_INSET, roofTop + height * 0.36f);
         canvas.drawPath(body, paint);
     }
-
-    /** Three bars of different heights: the progress tab. */
-    public static void bars(Canvas canvas, RectF bounds, Paint paint) {
-        float width = bounds.width();
-        float height = bounds.height();
-        for (int i = 0; i < BAR_HEIGHTS.length; i++) {
-            float x = bounds.left + width * (0.28f + BAR_SPACING * i);
-            float half = height * BAR_HEIGHTS[i] / 2f;
-            canvas.drawLine(x, bounds.centerY() - half, x, bounds.centerY() + half, paint);
-        }
-    }
     public static void person(Canvas canvas, RectF bounds, Paint paint) {
         float width = bounds.width();
         float height = bounds.height();

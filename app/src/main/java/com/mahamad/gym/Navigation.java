@@ -4,8 +4,7 @@ package com.mahamad.gym;
 public interface Navigation {
 
     int TAB_HOME = 0;
-    int TAB_PROGRESS = 1;
-    int TAB_ACCOUNT = 2;
+    int TAB_ACCOUNT = 1;
 
     void openTab(int tab);
 
