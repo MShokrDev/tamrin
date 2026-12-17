@@ -1,0 +1,611 @@
+[
+  {
+    "id": "assisted-pull-up",
+    "name": "Assisted pull-up",
+    "ar": "سحب مساعد",
+    "img": "assisted-pull-up.gif",
+    "muscle": "back",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "machine-preacher-curl",
+    "name": "Machine preacher curl",
+    "ar": "بريتشر كيرل على الجهاز",
+    "img": "machine-preacher-curl.gif",
+    "muscle": "arms",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "rope-hammer-curl",
+    "name": "Rope hammer curl",
+    "ar": "هايل هامر بالحبل",
+    "img": "rope-hammer-curl.gif",
+    "muscle": "arms",
+    "equip": "cable",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "one-arm-cable-row",
+    "name": "One-arm cable row",
+    "ar": "سحب كابل بدراع واحدة",
+    "img": "one-arm-cable-row.gif",
+    "muscle": "back",
+    "equip": "cable",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "reverse-pec-deck",
+    "name": "Reverse pec deck",
+    "ar": "ريورس بيك ديك",
+    "img": "reverse-pec-deck.gif",
+    "muscle": "shoulders",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "cable-lateral-raise",
+    "name": "Cable lateral raise",
+    "ar": "رف جانبي بالكابل",
+    "img": "cable-lateral-raise.gif",
+    "muscle": "shoulders",
+    "equip": "cable",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "pec-deck",
+    "name": "Pec deck",
+    "ar": "بيك ديك",
+    "img": "pec-deck.gif",
+    "muscle": "chest",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "rope-pushdown",
+    "name": "Rope pushdown",
+    "ar": "دفع الحبل للترايسبس",
+    "img": "rope-pushdown.gif",
+    "muscle": "arms",
+    "equip": "cable",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "lat-pulldown",
+    "name": "Lat pulldown",
+    "ar": "سحب أمامي عالي (لات)",
+    "img": "lat-pulldown.gif",
+    "muscle": "back",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "seated-cable-row",
+    "name": "Seated cable row",
+    "ar": "سحب أرضي جالس",
+    "img": "seated-cable-row.gif",
+    "muscle": "back",
+    "equip": "cable",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "chest-supported-machine-row",
+    "name": "Chest-supported machine row",
+    "ar": "سحب على بنش بمسند صدر",
+    "img": "chest-supported-machine-row.gif",
+    "muscle": "back",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "face-pull",
+    "name": "Face pull",
+    "ar": "فيس بول",
+    "img": "face-pull.gif",
+    "muscle": "shoulders",
+    "equip": "cable",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "machine-shrug",
+    "name": "Machine shrug",
+    "ar": "شراغ على الجهاز",
+    "img": "machine-shrug.gif",
+    "muscle": "back",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "cable-curl",
+    "name": "Cable curl",
+    "ar": "كيرل بالكابل",
+    "img": "cable-curl.gif",
+    "muscle": "arms",
+    "equip": "cable",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "rope-hammer-curl-day-2",
+    "name": "Rope hammer curl",
+    "ar": "هايل هامر بالحبل (يوم تاني)",
+    "img": "rope-hammer-curl-day-2.gif",
+    "muscle": "arms",
+    "equip": "cable",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "leg-press",
+    "name": "Leg press",
+    "ar": "دفع الأرجل (ليج برس)",
+    "img": "leg-press.gif",
+    "muscle": "legs",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "cable-pull-through",
+    "name": "Cable pull-through",
+    "ar": "سحب الكابل من بين الرجلين",
+    "img": "cable-pull-through.gif",
+    "muscle": "legs",
+    "equip": "cable",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "leg-extension",
+    "name": "Leg extension",
+    "ar": "تمديد الأرجل",
+    "img": "leg-extension.gif",
+    "muscle": "legs",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "seated-leg-curl",
+    "name": "Seated leg curl",
+    "ar": "ثني الأرجل جالس",
+    "img": "seated-leg-curl.gif",
+    "muscle": "legs",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "hip-thrust-machine",
+    "name": "Hip thrust machine",
+    "ar": "هب ثرست على الجهاز",
+    "img": "hip-thrust-machine.gif",
+    "muscle": "legs",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "standing-calf-raise",
+    "name": "Standing calf raise",
+    "ar": "رف السمانة واقف",
+    "img": "standing-calf-raise.gif",
+    "muscle": "legs",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "cable-crunch",
+    "name": "Cable crunch",
+    "ar": "كرانش بالكابل",
+    "img": "cable-crunch.gif",
+    "muscle": "abs",
+    "equip": "cable",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "plank",
+    "name": "Plank",
+    "ar": "بلانك",
+    "img": "plank.gif",
+    "muscle": "abs",
+    "equip": "bodyweight",
+    "sets": 2,
+    "reps": "30-40 ثانية"
+  },
+  {
+    "id": "adductor-machine",
+    "name": "Adductor machine",
+    "ar": "جهاز ضم الفخذ",
+    "img": "adductor-machine.gif",
+    "muscle": "legs",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "abductor-machine",
+    "name": "Abductor machine",
+    "ar": "جهاز فتح الفخذ",
+    "img": "abductor-machine.gif",
+    "muscle": "legs",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "machine-chest-press",
+    "name": "Machine chest press",
+    "ar": "دفع الصدر على الجهاز",
+    "img": "machine-chest-press.gif",
+    "muscle": "chest",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "incline-machine-press",
+    "name": "Incline machine press",
+    "ar": "دفع مائل على الجهاز",
+    "img": "incline-machine-press.gif",
+    "muscle": "chest",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "machine-shoulder-press",
+    "name": "Machine shoulder press",
+    "ar": "دفع الكتف على الجهاز",
+    "img": "machine-shoulder-press.gif",
+    "muscle": "shoulders",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "rope-pushdown-day-4",
+    "name": "Rope pushdown day 4",
+    "ar": "دفع الحبل للترايسبس (يوم ٤)",
+    "img": "rope-pushdown-day-4.gif",
+    "muscle": "arms",
+    "equip": "cable",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "overhead-cable-extension",
+    "name": "Overhead cable extension",
+    "ar": "تمديد الترايسبس من فوق",
+    "img": "overhead-cable-extension.gif",
+    "muscle": "arms",
+    "equip": "cable",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "lat-pulldown-alt-asst",
+    "name": "Assisted pull-up",
+    "ar": "سحب مساعد",
+    "img": "assisted-pull-up.gif",
+    "muscle": "back",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12",
+    "alt_of": "lat-pulldown"
+  },
+  {
+    "id": "cable-curl-alt-preachercurl",
+    "name": "Preacher curl",
+    "ar": "بريتشر كيرل على الجهاز",
+    "img": "cable-curl-alt-preachercurl.gif",
+    "muscle": "arms",
+    "equip": "cable",
+    "sets": 4,
+    "reps": "10-12",
+    "alt_of": "cable-curl"
+  },
+  {
+    "id": "dumbbell-hammer-curl-alt-ropehammer",
+    "name": "Rope hammer curl",
+    "ar": "هامر كيرل بالدمبل",
+    "img": "dumbbell-hammer-curl-alt-ropehammer.gif",
+    "muscle": "arms",
+    "equip": "dumbbell",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "seated-cable-row-alt-onearmrow",
+    "name": "One-arm cable row",
+    "ar": "سحب كابل بدراع واحدة",
+    "img": "seated-cable-row-alt-onearmrow.gif",
+    "muscle": "back",
+    "equip": "cable",
+    "sets": 4,
+    "reps": "10-12",
+    "alt_of": "seated-cable-row"
+  },
+  {
+    "id": "face-pull-alt-reversefly",
+    "name": "Reverse fly",
+    "ar": "ريورس بيك ديك",
+    "img": "reverse-pec-deck.gif",
+    "muscle": "shoulders",
+    "equip": "cable",
+    "sets": 4,
+    "reps": "10-12",
+    "alt_of": "face-pull"
+  },
+  {
+    "id": "lateral-raise-machine-alt-cablelateral",
+    "name": "Cable lateral raise",
+    "ar": "رف جانبي على الجهاز",
+    "img": "lateral-raise-machine-alt-cablelateral.gif",
+    "muscle": "shoulders",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "machine-chest-press-alt-pecdeck",
+    "name": "Pec deck",
+    "ar": "بيك ديك",
+    "img": "pec-deck.gif",
+    "muscle": "chest",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12",
+    "alt_of": "machine-chest-press"
+  },
+  {
+    "id": "bar-pushdown-alt-ropepushdown",
+    "name": "Rope pushdown",
+    "ar": "دفع بالحبل",
+    "img": "bar-pushdown-alt-ropepushdown.gif",
+    "muscle": "arms",
+    "equip": "cable",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "assisted-pull-up-alt-latpulldown",
+    "name": "Lat pulldown",
+    "ar": "سحب أمامي عالي (لات)",
+    "img": "lat-pulldown.gif",
+    "muscle": "back",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12",
+    "alt_of": "assisted-pull-up"
+  },
+  {
+    "id": "chest-supported-row-alt-cablerow",
+    "name": "Cable row",
+    "ar": "سحب أرضي جالس",
+    "img": "chest-supported-row-alt-cablerow.gif",
+    "muscle": "back",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12",
+    "alt_of": "chest-supported-machine-row"
+  },
+  {
+    "id": "one-arm-dumbbell-row-alt-chestsupportedrow",
+    "name": "Chest-supported row",
+    "ar": "سحب على بنش بمسند صدر",
+    "img": "one-arm-dumbbell-row-alt-chestsupportedrow.gif",
+    "muscle": "back",
+    "equip": "dumbbell",
+    "sets": 4,
+    "reps": "10-12",
+    "alt_of": "one-arm-cable-row"
+  },
+  {
+    "id": "reverse-pec-deck-alt-facepull",
+    "name": "Reverse pec deck",
+    "ar": "فيس بول",
+    "img": "face-pull.gif",
+    "muscle": "shoulders",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12",
+    "alt_of": "reverse-pec-deck"
+  },
+  {
+    "id": "dumbbell-shrug-alt-machineshrug",
+    "name": "Machine shrug",
+    "ar": "شراغ على الجهاز",
+    "img": "dumbbell-shrug-alt-machineshrug.gif",
+    "muscle": "back",
+    "equip": "dumbbell",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "machine-preacher-curl-alt-cablecurl",
+    "name": "Cable curl",
+    "ar": "بريتشر كيرل على الجهاز",
+    "img": "machine-preacher-curl-alt-cablecurl.gif",
+    "muscle": "arms",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "dumbbell-hammer-curl-alt-ropehammercurl",
+    "name": "Rope hammer curl",
+    "ar": "هامر كيرل بالدمبل",
+    "img": "dumbbell-hammer-curl-alt-ropehammercurl.gif",
+    "muscle": "arms",
+    "equip": "dumbbell",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "hack-squat-alt-legpress",
+    "name": "Leg press",
+    "ar": "دفع أرجل",
+    "img": "hack-squat-alt-legpress.gif",
+    "muscle": "legs",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "back-extension-alt-pullthrough",
+    "name": "Cable pull-through",
+    "ar": "كابل بول ثرو",
+    "img": "back-extension-alt-pullthrough.gif",
+    "muscle": "back",
+    "equip": "bodyweight",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "light-full-range-squat-alt-legextension",
+    "name": "Leg extension",
+    "ar": "تمديد أرجل",
+    "img": "light-full-range-squat-alt-legextension.gif",
+    "muscle": "legs",
+    "equip": "bodyweight",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "lying-leg-curl-alt-seatedlegcurl",
+    "name": "Seated leg curl",
+    "ar": "ثني أرجل جالس",
+    "img": "lying-leg-curl-alt-seatedlegcurl.gif",
+    "muscle": "legs",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "barbell-hip-thrust-alt-hipthrustm",
+    "name": "Hip thrust machine",
+    "ar": "هب ثرست على الجهاز",
+    "img": "barbell-hip-thrust-alt-hipthrustm.gif",
+    "muscle": "legs",
+    "equip": "barbell",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "leg-press-calf-raise-alt-calfraise",
+    "name": "Calf raise",
+    "ar": "رفع سمانة",
+    "img": "leg-press-calf-raise-alt-calfraise.gif",
+    "muscle": "legs",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "machine-crunch-alt-cablecrunch",
+    "name": "Cable crunch",
+    "ar": "كرانش بالكابل",
+    "img": "machine-crunch-alt-cablecrunch.gif",
+    "muscle": "abs",
+    "equip": "machine",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "dead-bug-alt-plank",
+    "name": "Plank",
+    "ar": "بلانك",
+    "img": "dead-bug-alt-plank.gif",
+    "muscle": "abs",
+    "equip": "bodyweight",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "sumo-squat-alt-adductor",
+    "name": "Adductor machine",
+    "ar": "جهاز الضامة",
+    "img": "sumo-squat-alt-adductor.gif",
+    "muscle": "legs",
+    "equip": "dumbbell",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "band-lateral-walk-alt-abductor",
+    "name": "Abductor machine",
+    "ar": "جهاز المبعدة",
+    "img": "band-lateral-walk-alt-abductor.gif",
+    "muscle": "legs",
+    "equip": "bodyweight",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "dumbbell-bench-press-alt-chestpressm",
+    "name": "Machine chest press",
+    "ar": "دفع صدر على الجهاز",
+    "img": "dumbbell-bench-press-alt-chestpressm.gif",
+    "muscle": "chest",
+    "equip": "dumbbell",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "incline-dumbbell-press-alt-inclinepressm",
+    "name": "Incline machine press",
+    "ar": "دفع مائل على الجهاز",
+    "img": "incline-dumbbell-press-alt-inclinepressm.gif",
+    "muscle": "chest",
+    "equip": "dumbbell",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "seated-dumbbell-press-alt-shoulderpressm",
+    "name": "Machine shoulder press",
+    "ar": "دفع كتف على الجهاز",
+    "img": "seated-dumbbell-press-alt-shoulderpressm.gif",
+    "muscle": "shoulders",
+    "equip": "dumbbell",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "bar-pushdown-alt-ropepushdownd4",
+    "name": "Rope pushdown",
+    "ar": "دفع بالحبل",
+    "img": "bar-pushdown-alt-ropepushdownd4.gif",
+    "muscle": "arms",
+    "equip": "cable",
+    "sets": 4,
+    "reps": "10-12"
+  },
+  {
+    "id": "dumbbell-overhead-extension-alt-overheadtri",
+    "name": "Overhead cable extension",
+    "ar": "تمديد ترايسبس فوق الراس",
+    "img": "dumbbell-overhead-extension-alt-overheadtri.gif",
+    "muscle": "arms",
+    "equip": "dumbbell",
+    "sets": 4,
+    "reps": "10-12"
+  }
+]

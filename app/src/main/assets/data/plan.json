@@ -1,0 +1,173 @@
+{
+ "days": [
+  {
+   "day": "saturday",
+   "label": "السبت",
+   "exercises": [
+    {
+     "id": "lat-pulldown",
+     "sets": 3,
+     "reps": "8-12"
+    },
+    {
+     "id": "seated-cable-row",
+     "sets": 3,
+     "reps": "10-12"
+    },
+    {
+     "id": "chest-supported-machine-row",
+     "sets": 3,
+     "reps": "10-12"
+    },
+    {
+     "id": "face-pull",
+     "sets": 2,
+     "reps": "15"
+    },
+    {
+     "id": "machine-shrug",
+     "sets": 2,
+     "reps": "12-15"
+    },
+    {
+     "id": "cable-curl",
+     "sets": 2,
+     "reps": "10-12"
+    },
+    {
+     "id": "rope-hammer-curl-day-2",
+     "sets": 2,
+     "reps": "10-12"
+    }
+   ]
+  },
+  {
+   "day": "monday",
+   "label": "الاثنين",
+   "exercises": [
+    {
+     "id": "leg-press",
+     "sets": 4,
+     "reps": "10-12"
+    },
+    {
+     "id": "cable-pull-through",
+     "sets": 3,
+     "reps": "10-12"
+    },
+    {
+     "id": "leg-extension",
+     "sets": 3,
+     "reps": "12-15"
+    },
+    {
+     "id": "seated-leg-curl",
+     "sets": 3,
+     "reps": "10-12"
+    },
+    {
+     "id": "hip-thrust-machine",
+     "sets": 3,
+     "reps": "12-15"
+    },
+    {
+     "id": "standing-calf-raise",
+     "sets": 4,
+     "reps": "12-20"
+    },
+    {
+     "id": "cable-crunch",
+     "sets": 3,
+     "reps": "12-15"
+    },
+    {
+     "id": "plank",
+     "sets": 2,
+     "reps": "30-40 ثانية"
+    },
+    {
+     "id": "adductor-machine",
+     "sets": 2,
+     "reps": "12-15"
+    },
+    {
+     "id": "abductor-machine",
+     "sets": 2,
+     "reps": "12-15"
+    }
+   ]
+  },
+  {
+   "day": "tuesday",
+   "label": "الثلاثاء",
+   "exercises": [
+    {
+     "id": "machine-chest-press",
+     "sets": 3,
+     "reps": "8-12"
+    },
+    {
+     "id": "incline-machine-press",
+     "sets": 3,
+     "reps": "8-12"
+    },
+    {
+     "id": "machine-shoulder-press",
+     "sets": 3,
+     "reps": "8-12"
+    },
+    {
+     "id": "cable-lateral-raise",
+     "sets": 3,
+     "reps": "12-15"
+    },
+    {
+     "id": "rope-pushdown-day-4",
+     "sets": 3,
+     "reps": "10-12"
+    },
+    {
+     "id": "overhead-cable-extension",
+     "sets": 3,
+     "reps": "12"
+    }
+   ]
+  },
+  {
+   "day": "thursday",
+   "label": "الخميس",
+   "exercises": [
+    {
+     "id": "assisted-pull-up",
+     "sets": 3,
+     "reps": "8-10"
+    },
+    {
+     "id": "one-arm-cable-row",
+     "sets": 3,
+     "reps": "12"
+    },
+    {
+     "id": "reverse-pec-deck",
+     "sets": 2,
+     "reps": "15"
+    },
+    {
+     "id": "cable-lateral-raise",
+     "sets": 3,
+     "reps": "12-15"
+    },
+    {
+     "id": "machine-preacher-curl",
+     "sets": 2,
+     "reps": "12"
+    },
+    {
+     "id": "rope-pushdown",
+     "sets": 2,
+     "reps": "12"
+    }
+   ]
+  }
+ ]
+}
