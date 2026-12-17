@@ -97,6 +97,19 @@ public final class UpdateDialog {
                     ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.BUTTON_HEIGHT),
                     Dimens.DIALOG_ITEM_GAP));
         } else {
+            if (UpdateState.status() == UpdateState.FAILED
+                    && UpdateState.reason() == UpdateState.REASON_BLOCKED) {
+                TextView network = UiKit.primaryButton(activity,
+                        ArabicText.format(activity, R.string.update_open_network_settings));
+                network.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        openNetworkSettings(activity);
+                    }
+                });
+                content.addView(network, UiKit.layoutParamsWithTopMargin(activity,
+                        ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.BUTTON_HEIGHT),
+                        Dimens.DIALOG_ITEM_GAP));
+            }
             TextView check = UiKit.primaryButton(activity,
                     ArabicText.format(activity, R.string.update_check));
             check.setOnClickListener(new View.OnClickListener() {
@@ -192,6 +205,26 @@ public final class UpdateDialog {
         scroll.setBackground(UiKit.roundedBackground(activity, Dimens.DIALOG_RADIUS,
                 Design.BACKGROUND));
         return scroll;
+    }
+
+    /**
+     * The screen where this phone allows or blocks an app's network. Only the phone
+     * can grant it; the app just takes him there in one tap.
+     */
+    private static void openNetworkSettings(Activity activity) {
+        android.content.Intent details = new android.content.Intent(
+                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                android.net.Uri.parse("package:" + activity.getPackageName()));
+        details.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            activity.startActivity(details);
+        } catch (android.content.ActivityNotFoundException e) {
+            // A phone without that screen: the app list is one tap further, never a crash.
+            android.content.Intent list = new android.content.Intent(
+                    android.provider.Settings.ACTION_APPLICATION_SETTINGS);
+            list.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            activity.startActivity(list);
+        }
     }
 
     /** No asset in the feed: the release page is where he can take the APK himself. */

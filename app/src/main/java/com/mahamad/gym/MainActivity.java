@@ -103,7 +103,13 @@ public class MainActivity extends Activity implements Navigation {
      * thread, and silent when it fails. It never blocks a screen.
      */
     private void maybeCheckForUpdates() {
-        if (!UpdateChecker.autoCheckDue(data.settings(), System.currentTimeMillis())) return;
+        // The first launch always checks once, in either mode: a phone that blocks this
+        // app's network would otherwise never say so. It only shows in the update row.
+        boolean neverChecked = data.settings().lastCheckMs == 0;
+        if (!neverChecked
+                && !UpdateChecker.autoCheckDue(data.settings(), System.currentTimeMillis())) {
+            return;
+        }
         UpdateChecker.checkInBackground(this, data, new Runnable() {
             @Override public void run() {
                 if (activeTab == TAB_ACCOUNT && !showingWorkout && !showingEditor
@@ -259,6 +265,17 @@ public class MainActivity extends Activity implements Navigation {
         // than a gesture that does nothing. The tabs and إنهاء are the ways out.
     }
 
+    /** True for one exercise opened on its own from a part's list. */
+    private boolean closesBackToPart(WorkoutSession session) {
+        return session != null && session.size() == 1
+                && partReturnGroup != null && partReturnPart != null;
+    }
+
+    @Override public void closeWorkout() {
+        if (!showingWorkout) return;
+        leaveWorkout();
+    }
+
     /** Ends the workout on screen and returns to the page he started it from. */
     private void leaveWorkout() {
         showingWorkout = false;
@@ -402,7 +419,7 @@ public class MainActivity extends Activity implements Navigation {
             leaveWorkout();
             return;
         }
-        setContent(WorkoutScreen.create(this, data, this, session));
+        setContent(WorkoutScreen.create(this, data, this, session, closesBackToPart(session)));
         highlightTab(TAB_HOME);
     }
 

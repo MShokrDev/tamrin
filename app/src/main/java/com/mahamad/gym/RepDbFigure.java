@@ -65,7 +65,8 @@ public final class RepDbFigure {
         IDS.put("dumbbell-hammer-curl-alt-ropehammer", "hammer-curl");
         IDS.put("cable-wrist-curl", "cable-wrist-curl");
         IDS.put("cable-reverse-wrist-curl", "db-reverse-wrist-curl");
-        IDS.put("leg-press", "leg-press");
+        IDS.put("leg-press", "horizontal-leg-press");
+        IDS.put("incline-leg-press", "leg-press");
         IDS.put("single-leg-press", "single-leg-press");
         IDS.put("hack-squat-alt-legpress", "hack-squat");
         IDS.put("leg-extension", "leg-extension");
@@ -90,6 +91,16 @@ public final class RepDbFigure {
         IDS.put("cable-seated-twist", "seated-spinal-twist");
         IDS.put("dumbbell-side-bend", "dumbbell-side-bend");
         IDS.put("machine-neck-flexion", "isometric-neck-side");
+        // The second pass over the whole dataset. These eight have no exercise with the
+        // same name; each is the closest movement the dataset has for the same muscle.
+        IDS.put("prone-y-raise", "band-pull-apart");
+        IDS.put("cable-internal-rotation", "cable-external-rotation");
+        IDS.put("dumbbell-pronation", "wrist-roller");
+        IDS.put("dumbbell-supination", "db-reverse-wrist-curl");
+        IDS.put("adductor-machine", "banded-standing-hip-adduction");
+        IDS.put("cable-hip-external-rotation", "banded-clamshell");
+        IDS.put("abdominal-vacuum", "bear-plank-hold");
+        IDS.put("machine-neck-extension", "isometric-neck-side");
     }
 
     private RepDbFigure() {}

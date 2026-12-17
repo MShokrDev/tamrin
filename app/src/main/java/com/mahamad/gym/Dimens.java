@@ -103,6 +103,14 @@ public final class Dimens {
     public static final float WORKOUT_BOTTOM_SPACE = 24f;
     public static final float WORKOUT_SKIP_SIZE = 13f;
     public static final int WORKOUT_SKIP_BOX = 22;
+    /** The grey X on a single exercise page, and the box it sits in. */
+    public static final int WORKOUT_CLOSE_SIZE = 14;
+    /** The rep range line and the set count line. */
+    public static final int WORKOUT_REPS_SIZE = 15;
+    public static final int WORKOUT_REPS_TOP_GAP = 6;
+    public static final int WORKOUT_SETS_SIZE = 26;
+    public static final int WORKOUT_SETS_BOX = 40;
+    public static final int WORKOUT_SETS_TOP_GAP = 14;
     /** The gap between السابق and التالي. */
     public static final int WORKOUT_STEP_GAP = 12;
     public static final float WORKOUT_SKIP_TOP_GAP = 4f;

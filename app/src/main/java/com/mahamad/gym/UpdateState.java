@@ -26,10 +26,14 @@ public final class UpdateState {
     public static final int REASON_PARSE = 4;
     /** Anything else, such as a connection dropped mid-answer. */
     public static final int REASON_UNKNOWN = 5;
-    /** A network is up, but the name would not resolve: Wi-Fi with no way out. */
-    public static final int REASON_DNS = 6;
-    /** A network is up, but the connection to the server was refused. */
-    public static final int REASON_UNREACHABLE = 7;
+    /** The request failed and the phone itself has no usable network. */
+    public static final int REASON_OFFLINE = 6;
+    /**
+     * The request failed at the network, while the phone reports a working network:
+     * this app is not allowed to use it. Some phones carry a per-app switch for that,
+     * and only the phone can grant it, so the row offers the screen.
+     */
+    public static final int REASON_BLOCKED = 7;
 
     private static volatile int status = UNKNOWN;
     private static volatile int reason = 0;

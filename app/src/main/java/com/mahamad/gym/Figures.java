@@ -3,9 +3,11 @@ package com.mahamad.gym;
 import com.tamrin.anim.android.CanvasExerciseFigure;
 
 /**
- * Picks what draws an exercise: the code-drawn stick figure when he chose that
- * and the exercise has one, the gif pack otherwise. Screens only ever see an
- * {@link ExerciseFigure}, so this is the one place that knows both exist.
+ * Picks what draws an exercise: exactly the visual type he chose.
+ *
+ * <p>There is no falling back to another type. If the chosen type has no asset for
+ * this exercise, the answer is null and the tile says so quietly; showing him a
+ * different kind of picture would be a substitute he did not ask for.</p>
  */
 final class Figures {
 
@@ -15,18 +17,19 @@ final class Figures {
         if (exercise == null) return null;
         if (usesRepDb(data)) {
             android.graphics.Bitmap picture = RepDbFigure.picture(data.context(), exercise.id);
-            if (picture != null) return new BitmapFigure(picture);
-            // The dataset has no equivalent: this exercise keeps the visual it had.
+            return picture == null ? null : new BitmapFigure(picture);
         }
-        if (usesCodeDrawing(data) && CanvasExerciseFigure.supports(exercise.id)) {
-            return new CanvasExerciseFigure(exercise.id, TILE_COLOR);
+        if (usesCodeDrawing(data)) {
+            return CanvasExerciseFigure.supports(exercise.id)
+                    ? new CanvasExerciseFigure(exercise.id, TILE_COLOR)
+                    : null;
         }
-        ExerciseFigure gif = GifExerciseFigure.create(data, exercise.imageFile, sizePx);
-        if (gif != null) return gif;
-        // No gif for this exercise: the code drawing fills the tile instead of leaving it empty.
-        return CanvasExerciseFigure.supports(exercise.id)
-                ? new CanvasExerciseFigure(exercise.id, TILE_COLOR)
-                : null;
+        return GifExerciseFigure.create(data, exercise.imageFile, sizePx);
+    }
+
+    /** Whether the type he chose has an asset for this exercise. */
+    static boolean hasAsset(DataStore data, Models.Exercise exercise) {
+        return forExercise(data, exercise, 0) != null;
     }
 
     static boolean usesCodeDrawing(DataStore data) {

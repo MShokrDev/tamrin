@@ -23,9 +23,12 @@
     <string name="workout_empty_title">لا توجد تمارين</string>
     <string name="button_finish_set">أنهِ المجموعة</string>
     <string name="workout_previous">السابق</string>
+    <string name="workout_close">اقفل التمرين</string>
     <string name="workout_finish">إنهاء</string>
     <string name="stat_set">المجموعة</string>
     <string name="stat_reps">التكرارات</string>
+    <string name="workout_reps_line">%1$s</string>
+    <string name="workout_sets_line">المجموعة %1$s من %2$s</string>
     <string name="stat_seconds">ثانية</string>
 
     <!-- History -->
@@ -68,6 +71,7 @@
     <string name="plan_move_up">فوق</string>
     <string name="plan_move_down">تحت</string>
     <string name="plan_remove">شيل</string>
+    <string name="plan_drag_handle">اسحب لتغيير الترتيب</string>
     <string name="plan_day_row">اليوم</string>
     <string name="plan_pick_day">اختار اليوم</string>
     <string name="plan_every_day">كل يوم %1$s</string>
@@ -145,6 +149,7 @@
     <string name="figure_images">الصور</string>
     <string name="figure_code">بالكود</string>
     <string name="figure_repdb">رسومات RepDB</string>
+    <string name="figure_missing">مفيش صورة للتمرين ده في النوع ده</string>
     <string name="settings_figure_dialog">رسم الحركة</string>
     <string name="settings_about">عن التطبيق</string>
     <string name="settings_update">تحديث التطبيق</string>
@@ -154,12 +159,12 @@
     <string name="update_available">فيه نسخة %1$s</string>
     <string name="update_current">أنت على أحدث نسخة</string>
     <string name="update_failed">مقدرناش نتحقق</string>
-    <string name="update_failed_dns_only">مقدرناش نتحقق: مش قادر يوصل لجيتهاب</string>
     <string name="update_failed_http">مقدرناش نتحقق: السيرفر رد بـ%1$s</string>
     <string name="update_failed_timeout">مقدرناش نتحقق: السيرفر اتأخر في الرد</string>
     <string name="update_failed_parse">مقدرناش نتحقق: الرد اللي وصل مش مفهوم</string>
-    <string name="update_failed_dns">مقدرناش نتحقق: مش قادر يوصل لجيتهاب (الشبكة أو الـDNS)</string>
-    <string name="update_failed_unreachable">مقدرناش نتحقق: الاتصال بجيتهاب اترفض</string>
+    <string name="update_failed_offline">مقدرناش نتحقق: مفيش نت على الموبايل</string>
+    <string name="update_failed_blocked">مقدرناش نتحقق: التطبيق مش مسموح له يستخدم النت على الموبايل</string>
+    <string name="update_open_network_settings">افتح إعدادات الشبكة</string>
     <string name="update_failed_unknown">مقدرناش نتحقق: الاتصال قطع في النص</string>
     <string name="update_open_page">افتح صفحة الإصدار</string>
     <string name="update_never">لسه متحققناش</string>

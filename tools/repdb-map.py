@@ -55,7 +55,8 @@ MAP = {
     "dumbbell-hammer-curl-alt-ropehammer": ("hammer-curl", "same"),
     "cable-wrist-curl": ("cable-wrist-curl", "same"),
     "cable-reverse-wrist-curl": ("db-reverse-wrist-curl", "closest"),
-    "leg-press": ("leg-press", "same"),
+    "leg-press": ("horizontal-leg-press", "same"),
+    "incline-leg-press": ("leg-press", "same"),
     "single-leg-press": ("single-leg-press", "same"),
     "hack-squat-alt-legpress": ("hack-squat", "same"),
     "leg-extension": ("leg-extension", "same"),
@@ -80,6 +81,16 @@ MAP = {
     "cable-seated-twist": ("seated-spinal-twist", "closest"),
     "dumbbell-side-bend": ("dumbbell-side-bend", "same"),
     "machine-neck-flexion": ("isometric-neck-side", "closest"),
+    # the second pass over the whole dataset: the movements below are the closest thing
+    # it has to these eight, matched by muscle and pattern rather than by name.
+    "prone-y-raise": ("band-pull-apart", "closest"),
+    "cable-internal-rotation": ("cable-external-rotation", "closest"),
+    "dumbbell-pronation": ("wrist-roller", "closest"),
+    "dumbbell-supination": ("db-reverse-wrist-curl", "closest"),
+    "adductor-machine": ("banded-standing-hip-adduction", "closest"),
+    "cable-hip-external-rotation": ("banded-clamshell", "closest"),
+    "abdominal-vacuum": ("bear-plank-hold", "closest"),
+    "machine-neck-extension": ("isometric-neck-side", "closest"),
 }
 
 

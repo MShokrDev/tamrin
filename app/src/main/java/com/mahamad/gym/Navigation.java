@@ -37,6 +37,9 @@ public interface Navigation {
 
     void goHome();
 
-    /** The one way out of a workout: the رجوع link and the back gesture both use it. */
+    /** Back inside a workout: the exercise before this one, and nothing on the first. */
     void backFromWorkout();
+
+    /** Out of a workout: the X on a single exercise, and إنهاء at the end of a sequence. */
+    void closeWorkout();
 }

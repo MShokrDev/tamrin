@@ -500,6 +500,7 @@
           "anatomy": "wiki-quads",
           "exercises": [
             "leg-press",
+            "incline-leg-press",
             "single-leg-press",
             "hack-squat-alt-legpress",
             "leg-extension",
@@ -1106,6 +1107,15 @@
       "name": "Leg press",
       "ar": "دفع الأرجل (ليج برس)",
       "img": "leg-press.gif",
+      "equip": "machine",
+      "sets": 4,
+      "reps": "10-12"
+    },
+    {
+      "id": "incline-leg-press",
+      "name": "Incline leg press",
+      "ar": "دفع الأرجل المائل (ليج برس ٤٥)",
+      "img": "",
       "equip": "machine",
       "sets": 4,
       "reps": "10-12"

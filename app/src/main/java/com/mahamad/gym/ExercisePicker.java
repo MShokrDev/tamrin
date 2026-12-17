@@ -88,6 +88,7 @@ public final class ExercisePicker {
             @Override public void dismissPlanStart(Models.Plan plan) { showGroups(); }
             @Override public void goHome() { back(); }
             @Override public void backFromWorkout() { back(); }
+            @Override public void closeWorkout() { back(); }
             @Override public void openGroup(Models.Muscle muscle) { showParts(muscle); }
             @Override public void openPart(Models.Muscle muscle, Models.MusclePart part) {
                 showExercises(muscle, part);

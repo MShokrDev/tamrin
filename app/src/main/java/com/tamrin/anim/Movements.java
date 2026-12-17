@@ -46,7 +46,7 @@ public final class Movements {
         add("lat-pulldown", "lat-pulldown", "lat-pulldown-alt-asst");
         add("lateral-raise-machine-alt-cablelateral", "lateral-raise-machine-alt-cablelateral");
         add("leg-extension", "leg-extension");
-        add("leg-press", "leg-press");
+        add("leg-press", "leg-press", "incline-leg-press");
         add("single-leg-press", "single-leg-press");
         add("leg-press-calf-raise-alt-calfraise", "leg-press-calf-raise-alt-calfraise");
         add("light-full-range-squat-alt-legextension", "light-full-range-squat-alt-legextension");

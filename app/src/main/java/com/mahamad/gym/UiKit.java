@@ -220,8 +220,14 @@ public final class UiKit {
         view.setPadding(padding, padding, padding, padding);
         view.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         view.setLayoutParams(layoutParams(Design.dp(context, sizeDp), Design.dp(context, sizeDp)));
-        view.setFigure(Figures.forExercise(data, exercise,
-                Design.dp(context, sizeDp - 2 * paddingDp)));
+        ExerciseFigure figure = Figures.forExercise(data, exercise,
+                Design.dp(context, sizeDp - 2 * paddingDp));
+        view.setFigure(figure);
+        if (figure == null) {
+            // The type he chose has nothing for this exercise: the tile stays empty and
+            // says so quietly, instead of borrowing another type's picture.
+            view.setContentDescription(context.getString(R.string.figure_missing));
+        }
         return view;
     }
 

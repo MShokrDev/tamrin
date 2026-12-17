@@ -148,11 +148,15 @@ public final class PlanEditorScreen {
         body.addView(label, params);
     }
 
-    /** One exercise of the plan, with the controls that move it or take it out. */
+    /**
+     * One exercise of the plan: its name, the arrows that move it a row at a time, the
+     * red button that takes it out, and a handle he can drag to move it in one go.
+     * The arrows and the drag do the same thing; the arrows are the precise way.
+     */
     private static View exerciseRow(final Activity activity, DataStore data,
                                     final Navigation navigation, final PlanDraft draft,
                                     final int index) {
-        LinearLayout row = UiKit.horizontalRow(activity);
+        final LinearLayout row = UiKit.horizontalRow(activity);
         row.setLayoutParams(UiKit.layoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 Design.dp(activity, Dimens.PLAN_EXERCISE_ROW_HEIGHT)));
 
@@ -162,25 +166,83 @@ public final class PlanEditorScreen {
                         Dimens.PLAN_EXERCISE_NAME_SIZE, Design.TEXT_PRIMARY, Design.REGULAR),
                 UiKit.layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        row.addView(smallButton(activity, R.string.plan_remove, new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                draft.exerciseIds.remove(index);
-                navigation.editPlan(draft);
-            }
-        }));
-        row.addView(smallButton(activity, R.string.plan_move_up, new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                swap(draft.exerciseIds, index, index - 1);
-                navigation.editPlan(draft);
-            }
-        }));
-        row.addView(smallButton(activity, R.string.plan_move_down, new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                swap(draft.exerciseIds, index, index + 1);
-                navigation.editPlan(draft);
-            }
-        }));
+        row.addView(smallButton(activity, "\u2715", R.string.plan_remove, Design.DANGER,
+                Design.TEXT_PRIMARY, new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        draft.exerciseIds.remove(index);
+                        navigation.editPlan(draft);
+                    }
+                }));
+        row.addView(smallButton(activity, "\u2191", R.string.plan_move_up, Design.SURFACE_CHIP,
+                Design.TEXT_PRIMARY, new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        swap(draft.exerciseIds, index, index - 1);
+                        navigation.editPlan(draft);
+                    }
+                }));
+        row.addView(smallButton(activity, "\u2193", R.string.plan_move_down, Design.SURFACE_CHIP,
+                Design.TEXT_PRIMARY, new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        swap(draft.exerciseIds, index, index + 1);
+                        navigation.editPlan(draft);
+                    }
+                }));
+        row.addView(dragHandle(activity, navigation, draft, row, index));
         return row;
+    }
+
+    /**
+     * The handle: drag the row up or down and it moves as far as he takes it, once, on
+     * release. The handle takes the gesture itself, so the page does not scroll under
+     * his finger while he is moving a row.
+     */
+    private static View dragHandle(final Activity activity, final Navigation navigation,
+                                   final PlanDraft draft, final LinearLayout row, final int index) {
+        final TextView handle = UiKit.text(activity, "\u2261", Dimens.PLAN_SMALL_BUTTON_TEXT_SIZE,
+                Design.TEXT_MUTED, Design.BOLD);
+        handle.setContentDescription(ArabicText.format(activity, R.string.plan_drag_handle));
+        handle.setGravity(Gravity.CENTER);
+        handle.setBackground(UiKit.roundedBackground(activity, Dimens.PLAN_SMALL_BUTTON_RADIUS,
+                Design.SURFACE_CARD));
+        final int rowHeight = Design.dp(activity, Dimens.PLAN_EXERCISE_ROW_HEIGHT);
+        handle.setOnTouchListener(new View.OnTouchListener() {
+            private float startY;
+            private int from;
+            private int target;
+
+            @Override public boolean onTouch(View view, android.view.MotionEvent event) {
+                switch (event.getActionMasked()) {
+                    case android.view.MotionEvent.ACTION_DOWN:
+                        startY = event.getRawY();
+                        from = index;
+                        target = index;
+                        return true;
+                    case android.view.MotionEvent.ACTION_MOVE:
+                        float moved = event.getRawY() - startY;
+                        row.setTranslationY(moved);
+                        int rows = Math.round(moved / rowHeight);
+                        int wanted = from + rows;
+                        target = Math.max(0, Math.min(draft.exerciseIds.size() - 1, wanted));
+                        return true;
+                    case android.view.MotionEvent.ACTION_UP:
+                    case android.view.MotionEvent.ACTION_CANCEL:
+                        row.setTranslationY(0);
+                        if (target != from) {
+                            draft.exerciseIds.add(target, draft.exerciseIds.remove(from));
+                            navigation.editPlan(draft);
+                        }
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+        });
+        LinearLayout.LayoutParams params = UiKit.layoutParams(
+                Design.dp(activity, Dimens.PLAN_SMALL_BUTTON_WIDTH),
+                Design.dp(activity, Dimens.PLAN_SMALL_BUTTON_HEIGHT));
+        params.setMarginStart(Design.dp(activity, Dimens.ROW_CHEVRON_GAP / 2f));
+        handle.setLayoutParams(params);
+        return handle;
     }
 
     /** Swaps two entries; a move off either end of the list does nothing. */
@@ -301,12 +363,15 @@ public final class PlanEditorScreen {
         return button;
     }
 
-    private static View smallButton(Activity activity, int labelRes, View.OnClickListener listener) {
-        TextView button = UiKit.text(activity, ArabicText.format(activity, labelRes),
-                Dimens.PLAN_SMALL_BUTTON_TEXT_SIZE, Design.TEXT_PRIMARY, Design.REGULAR);
+    private static View smallButton(Activity activity, String glyph, int descriptionRes,
+                                    int background, int textColor,
+                                    View.OnClickListener listener) {
+        TextView button = UiKit.text(activity, glyph,
+                Dimens.PLAN_SMALL_BUTTON_TEXT_SIZE, textColor, Design.BOLD);
+        button.setContentDescription(ArabicText.format(activity, descriptionRes));
         button.setGravity(Gravity.CENTER);
         button.setBackground(UiKit.roundedBackground(activity, Dimens.PLAN_SMALL_BUTTON_RADIUS,
-                Design.SURFACE_CHIP));
+                background));
         button.setClickable(true);
         button.setFocusable(true);
         button.setOnClickListener(listener);

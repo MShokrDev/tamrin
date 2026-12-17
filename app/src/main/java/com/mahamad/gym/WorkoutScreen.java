@@ -21,6 +21,17 @@ public final class WorkoutScreen {
 
     public static View create(final Activity activity, final DataStore data,
                               final Navigation navigation, final WorkoutSession session) {
+        return create(activity, data, navigation, session, false);
+    }
+
+    /**
+     * @param closeToLibrary true for one exercise opened on its own from the library:
+     *                       it has no previous or next, so it has no إنهاء either, and
+     *                       the X at the top closes it back to the muscle's list.
+     */
+    public static View create(final Activity activity, final DataStore data,
+                              final Navigation navigation, final WorkoutSession session,
+                              final boolean closeToLibrary) {
         final UiKit.Screen screen = UiKit.scrollingScreen(activity, Dimens.WORKOUT_TOP_PADDING);
         if (session.isEmpty()) {
             screen.body.addView(UiKit.header(activity,
@@ -38,7 +49,8 @@ public final class WorkoutScreen {
                 Dimens.WORKOUT_COUNTER_SIZE, Design.TEXT_MUTED, Design.REGULAR,
                 Dimens.WORKOUT_COUNTER_BOX));
 
-        screen.body.addView(titleRow(activity, session.title(), exercise),
+        screen.body.addView(titleRow(activity, session.title(), exercise, closeToLibrary,
+                        navigation),
                 UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT, Dimens.WORKOUT_TITLE_GAP));
         LinearLayout.LayoutParams progressParams = UiKit.layoutParamsWithTopMargin(activity,
@@ -99,32 +111,61 @@ public final class WorkoutScreen {
                 ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.WORKOUT_META_BOX),
                 Dimens.WORKOUT_META_TOP_GAP));
 
-        screen.body.addView(statCard(activity, session),
+        screen.body.addView(repsLine(activity, session),
                 UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
-                        Design.dp(activity, Dimens.STAT_CARD_HEIGHT_WORKOUT),
-                        Dimens.WORKOUT_STATS_TOP_GAP));
+                        ViewGroup.LayoutParams.WRAP_CONTENT, Dimens.WORKOUT_REPS_TOP_GAP));
 
-        if (session.hasNext()) {
-            screen.body.addView(nextBlock(activity, navigation, session),
-                    UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.WRAP_CONTENT, Dimens.WORKOUT_NEXT_TOP_GAP));
-        }
+        // The set count is the number he works to, so it gets its own big line.
+        screen.body.addView(setsLine(activity, session),
+                UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
+                        Design.dp(activity, Dimens.WORKOUT_SETS_BOX), Dimens.WORKOUT_SETS_TOP_GAP));
+
         screen.body.addView(UiKit.space(activity, Dimens.WORKOUT_BOTTOM_SPACE));
 
-        attachFooter(activity, screen, navigation, session);
+        attachFooter(activity, screen, navigation, session, closeToLibrary);
         return screen.root;
     }
 
-    private static LinearLayout titleRow(Activity activity, String title, Models.Exercise exercise) {
+    /**
+     * The page's top line: its title, and on the other side either the muscle it belongs
+     * to or, for a single exercise, the X that closes it. The muscle is still named in
+     * the meta line under the drawing, so nothing is lost with the X in its place.
+     */
+    private static LinearLayout titleRow(Activity activity, String title, Models.Exercise exercise,
+                                         boolean closeToLibrary, final Navigation navigation) {
         LinearLayout row = UiKit.horizontalRow(activity);
         TextView titleView = UiKit.text(activity, title, Dimens.WORKOUT_TITLE_SIZE,
                 Design.TEXT_PRIMARY, Design.BOLD);
+        row.addView(titleView, UiKit.layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        if (closeToLibrary) {
+            row.addView(closeButton(activity, navigation));
+            return row;
+        }
         TextView muscleView = UiKit.text(activity, exercise.muscleName,
                 Dimens.HEADER_LABEL_SIZE, Design.TEXT_MUTED, Design.REGULAR);
         muscleView.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
-        row.addView(titleView, UiKit.layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         row.addView(muscleView);
         return row;
+    }
+
+    /** The grey X: closes a single exercise and lands back on its muscle's list. */
+    private static TextView closeButton(final Activity activity, final Navigation navigation) {
+        TextView close = UiKit.text(activity, "\u2715", Dimens.WORKOUT_CLOSE_SIZE,
+                Design.TEXT_MUTED, Design.REGULAR);
+        close.setContentDescription(ArabicText.format(activity, R.string.workout_close));
+        close.setGravity(Gravity.CENTER);
+        close.setBackground(UiKit.roundedBackground(activity, Dimens.WORKOUT_CLOSE_SIZE,
+                Design.SURFACE_CHIP));
+        close.setClickable(true);
+        close.setFocusable(true);
+        close.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                navigation.closeWorkout();
+            }
+        });
+        close.setLayoutParams(UiKit.layoutParams(Design.dp(activity, Dimens.WORKOUT_CLOSE_SIZE * 2),
+                Design.dp(activity, Dimens.WORKOUT_CLOSE_SIZE * 2)));
+        return close;
     }
 
     private static LinearLayout progressSegments(Activity activity, WorkoutSession session) {
@@ -141,17 +182,30 @@ public final class WorkoutScreen {
         return progress;
     }
 
-    /** "جهاز · صدر · ٤ مجموعات" for the exercise on screen. */
+    /** "جهاز · صدر" for the exercise on screen: the counts have their own lines now. */
     private static String metaLine(Activity activity, WorkoutSession session) {
         Models.Exercise exercise = session.chosenExercise();
-        if (session.targetSets() <= 0) {
-            return ArabicText.format(activity, R.string.workout_meta_without_sets,
-                    ArabicText.equipment(activity, exercise.equipment), exercise.muscleName);
-        }
-        return ArabicText.format(activity, R.string.workout_meta,
-                ArabicText.equipment(activity, exercise.equipment),
-                exercise.muscleName,
-                ArabicText.digits(session.targetSets()));
+        return ArabicText.format(activity, R.string.workout_meta_without_sets,
+                ArabicText.equipment(activity, exercise.equipment), exercise.muscleName);
+    }
+
+    /** The rep range or hold under the description line: «١٠-١٢ تكرار» or «٣٠-٤٠ ثانية». */
+    private static TextView repsLine(Activity activity, WorkoutSession session) {
+        TextView view = UiKit.text(activity, ArabicText.format(activity, R.string.workout_reps_line,
+                        ArabicText.leftToRight(session.reps())),
+                Dimens.WORKOUT_REPS_SIZE, Design.TEXT_MUTED, Design.REGULAR);
+        view.setGravity(Gravity.CENTER);
+        return view;
+    }
+
+    /** How many sets he has done of this exercise, big enough to read at a glance. */
+    private static TextView setsLine(Activity activity, WorkoutSession session) {
+        TextView view = UiKit.text(activity, ArabicText.format(activity, R.string.workout_sets_line,
+                        ArabicText.digits(session.completedSets()),
+                        ArabicText.digits(session.targetSets())),
+                Dimens.WORKOUT_SETS_SIZE, Design.TEXT_PRIMARY, Design.BOLD);
+        view.setGravity(Gravity.CENTER);
+        return view;
     }
 
     /** The design's two stats: how many sets of how many, and the reps or hold. */
@@ -243,46 +297,13 @@ public final class WorkoutScreen {
                         * Dimens.STAT_SEPARATOR_HEIGHT_RATIO));
     }
 
-    private static LinearLayout nextBlock(final Activity activity, final Navigation navigation,
-                                          final WorkoutSession session) {
-        LinearLayout block = UiKit.horizontalRow(activity);
-        LinearLayout column = UiKit.verticalColumn(activity);
-
-        column.addView(UiKit.fixedText(activity,
-                ArabicText.format(activity, R.string.workout_next),
-                Dimens.WORKOUT_NEXT_LABEL_SIZE, Design.TEXT_MUTED, Design.REGULAR,
-                Dimens.WORKOUT_NEXT_LABEL_BOX));
-        column.addView(UiKit.fixedText(activity,
-                ArabicText.withoutAlternativePrefix(session.next().exercise.arabicName),
-                Dimens.WORKOUT_NEXT_NAME_SIZE, Design.TEXT_PRIMARY, Design.BOLD,
-                Dimens.WORKOUT_NEXT_NAME_BOX),
-                UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
-                        Design.dp(activity, Dimens.WORKOUT_NEXT_NAME_BOX), Dimens.WORKOUT_NEXT_NAME_GAP));
-
-        block.addView(column, UiKit.layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        block.addView(new UiKit.ChevronView(activity), UiKit.layoutParams(
-                Design.dp(activity, Dimens.ROW_CHEVRON_SIZE), Design.dp(activity, Dimens.ROW_CHEVRON_SIZE)));
-
-        block.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                session.skipCurrent();
-                navigation.openWorkout(session);
-            }
-        });
-        return block;
-    }
-
     private static void attachFooter(final Activity activity, UiKit.Screen screen,
-                                     final Navigation navigation, final WorkoutSession session) {
-        TextView finishButton = UiKit.primaryButton(activity,
-                ArabicText.format(activity, R.string.button_finish_set));
-        finishButton.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                session.completeSet();
-                navigation.openWorkout(session);
-            }
-        });
-        screen.footer.addView(finishButton);
+                                     final Navigation navigation, final WorkoutSession session,
+                                     final boolean closeToLibrary) {
+
+        // A single exercise on its own has nothing to step to and nothing to finish:
+        // the X at the top is its way out.
+        if (closeToLibrary) return;
 
         // السابق and التالي side by side; the first exercise has no السابق at all,
         // and the last one's التالي becomes إنهاء.
@@ -306,16 +327,15 @@ public final class WorkoutScreen {
             steps.addView(previous, previousParams);
         }
 
-        boolean last = !session.hasNext();
-        TextView forward = stepButton(activity, last ? R.string.workout_finish : R.string.workout_next,
-                last ? Design.TEXT_PRIMARY : Design.SURFACE_CARD);
+        // التالي records one set: it stays on the exercise until its sets are done, then
+        // moves on. On the last set of the last exercise it says إنهاء instead.
+        boolean lastSet = !session.hasNext()
+                && session.completedSets() + 1 >= session.targetSets();
+        TextView forward = stepButton(activity, lastSet ? R.string.workout_finish : R.string.workout_next,
+                lastSet ? Design.TEXT_PRIMARY : Design.SURFACE_CARD);
         forward.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
-                if (session.hasNext()) {
-                    session.skipCurrent();
-                } else {
-                    session.finish();
-                }
+                session.completeSet();
                 navigation.openWorkout(session);
             }
         });

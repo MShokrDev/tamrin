@@ -48,7 +48,7 @@ public final class DataStore {
      * an older catalogue takes the new one on the next start, keeping its old file as
      * a copy, so a shipped exercise actually reaches the phone.
      */
-    private static final int CATALOG_VERSION = 2;
+    private static final int CATALOG_VERSION = 3;
     private static final Charset UTF_8 = Charset.forName("UTF-8");
     private static final int JSON_INDENT = 2;
 

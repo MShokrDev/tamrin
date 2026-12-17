@@ -17,10 +17,10 @@ public final class UpdateText {
                         ArabicText.digits(UpdateState.detail()));
             case UpdateState.REASON_TIMEOUT:
                 return ArabicText.format(context, R.string.update_failed_timeout);
-            case UpdateState.REASON_DNS:
-                return ArabicText.format(context, R.string.update_failed_dns);
-            case UpdateState.REASON_UNREACHABLE:
-                return ArabicText.format(context, R.string.update_failed_unreachable);
+            case UpdateState.REASON_OFFLINE:
+                return ArabicText.format(context, R.string.update_failed_offline);
+            case UpdateState.REASON_BLOCKED:
+                return ArabicText.format(context, R.string.update_failed_blocked);
             case UpdateState.REASON_PARSE:
                 return ArabicText.format(context, R.string.update_failed_parse);
             default:

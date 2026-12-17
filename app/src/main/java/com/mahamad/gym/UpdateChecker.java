@@ -2,6 +2,8 @@ package com.mahamad.gym;
 
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -102,7 +104,7 @@ public final class UpdateChecker {
             } catch (CheckFailed e) {
                 last = e;
             } catch (IOException e) {
-                last = new CheckFailed(reasonFor(e), e.getClass().getSimpleName());
+                last = new CheckFailed(reasonFor(e, context), e.getClass().getSimpleName());
             } catch (JSONException e) {
                 last = new CheckFailed(UpdateState.REASON_PARSE, e.getMessage());
             }
@@ -125,7 +127,7 @@ public final class UpdateChecker {
         } catch (CheckFailed e) {
             return e;
         } catch (IOException e) {
-            return new CheckFailed(reasonFor(e), e.getClass().getSimpleName());
+            return new CheckFailed(reasonFor(e, context), e.getClass().getSimpleName());
         } catch (XmlPullParserException e) {
             return new CheckFailed(UpdateState.REASON_PARSE, e.getMessage());
         }
@@ -167,15 +169,30 @@ public final class UpdateChecker {
     }
 
     /**
-     * Why a request failed. Nothing here reads the system's idea of connectivity:
-     * those flags are advisory and wrong on some networks, so the only evidence is
-     * what the request itself did.
+     * Why a request failed.
+     *
+     * <p>The system's network state is never a gate: the request is always made. It
+     * is only used afterwards, to tell two failures apart that look the same from
+     * inside the request. A name that will not resolve or a refused connection on a
+     * phone whose network is up means this app is blocked from the network by the
+     * phone's own per-app switch; the same failure with no network up is the phone
+     * being offline.</p>
      */
-    private static int reasonFor(IOException e) {
+    static int reasonFor(IOException e, Context context) {
         if (e instanceof SocketTimeoutException) return UpdateState.REASON_TIMEOUT;
-        if (e instanceof UnknownHostException) return UpdateState.REASON_DNS;
-        if (e instanceof ConnectException) return UpdateState.REASON_UNREACHABLE;
+        if (e instanceof UnknownHostException || e instanceof ConnectException) {
+            return networkAvailable(context) ? UpdateState.REASON_BLOCKED : UpdateState.REASON_OFFLINE;
+        }
         return UpdateState.REASON_UNKNOWN;
+    }
+
+    /** Whether the phone reports a usable network right now. Never used to skip a request. */
+    static boolean networkAvailable(Context context) {
+        ConnectivityManager manager =
+                (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (manager == null) return false;
+        NetworkInfo info = manager.getActiveNetworkInfo();
+        return info != null && info.isConnected();
     }
 
     /** The release the API reply describes, with its tag turned into a version. */
