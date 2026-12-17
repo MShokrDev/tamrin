@@ -47,8 +47,13 @@ public class MainActivity extends Activity implements Navigation {
     private int level;
     private Models.Muscle levelGroup;
     private Models.MusclePart levelPart;
-    /** True when the workout on screen was opened from a part's exercise list. */
-    private boolean workoutReturnsToPart;
+    /**
+     * The part whose exercise list is on screen, so a workout opened from it can go
+     * back there. Set by {@link #openPart} and cleared by every other screen: a
+     * workout started from a plan must never return into a part he browsed earlier.
+     */
+    private Models.Muscle partReturnGroup;
+    private Models.MusclePart partReturnPart;
     private WorkoutSession workoutSession;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -245,8 +250,8 @@ public class MainActivity extends Activity implements Navigation {
     @Override public void backFromWorkout() {
         if (!showingWorkout) return;
         showingWorkout = false;
-        if (workoutReturnsToPart && levelGroup != null && levelPart != null) {
-            openPart(levelGroup, levelPart);
+        if (partReturnGroup != null && partReturnPart != null) {
+            openPart(partReturnGroup, partReturnPart);
         } else {
             goHome();
         }
@@ -259,6 +264,8 @@ public class MainActivity extends Activity implements Navigation {
 
     @Override public void editPlan(PlanDraft draft) {
         leavePlanStart();
+        partReturnGroup = null;
+        partReturnPart = null;
         planDraft = draft;
         showingEditor = true;
         showingPlanDetails = false;
@@ -294,6 +301,8 @@ public class MainActivity extends Activity implements Navigation {
 
     @Override public void openPlan(Models.Plan plan) {
         leavePlanStart();
+        partReturnGroup = null;
+        partReturnPart = null;
         showingPlanDetails = true;
         planDetailsId = plan.id;
         showingPlanStart = false;
@@ -329,6 +338,8 @@ public class MainActivity extends Activity implements Navigation {
     }
 
     @Override public void openPlanStart(Models.Plan plan) {
+        partReturnGroup = null;
+        partReturnPart = null;
         showingPlanDetails = false;
         showingPlanStart = true;
         planStartPlan = plan;
@@ -347,6 +358,8 @@ public class MainActivity extends Activity implements Navigation {
         level = 1;
         levelGroup = muscle;
         levelPart = null;
+        partReturnGroup = null;
+        partReturnPart = null;
         setContent(CatalogScreen.parts(this, data, this, muscle));
         highlightTab(TAB_HOME);
     }
@@ -359,15 +372,13 @@ public class MainActivity extends Activity implements Navigation {
         level = 2;
         levelGroup = muscle;
         levelPart = part;
+        partReturnGroup = muscle;
+        partReturnPart = part;
         setContent(CatalogScreen.exercises(this, data, this, muscle, part));
         highlightTab(TAB_HOME);
     }
 
     @Override public void openWorkout(WorkoutSession session) {
-        if (!showingWorkout) {
-            // A workout opened from a part goes back to that part, not out to the groups.
-            workoutReturnsToPart = level == 2 && levelGroup != null && levelPart != null;
-        }
         showingPlanStart = false;
         planStartPlan = null;
         showingWorkout = true;
@@ -385,6 +396,8 @@ public class MainActivity extends Activity implements Navigation {
 
     private void showTab(int tab) {
         leavePlanStart();
+        partReturnGroup = null;
+        partReturnPart = null;
         showingWorkout = false;
         showingLibrary = false;
         showingEditor = false;
