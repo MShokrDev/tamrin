@@ -434,7 +434,8 @@ public class MainActivity extends Activity implements Navigation {
             leaveWorkout();
             return;
         }
-        setContent(WorkoutScreen.create(this, data, this, session, closesBackToPart(session)));
+        setContent(WorkoutScreen.create(this, data, this, session, closesBackToPart(session)),
+                session.fromPlan());
         highlightTab(TAB_HOME);
     }
 
@@ -556,6 +557,12 @@ public class MainActivity extends Activity implements Navigation {
     }
 
     private void setContent(View screen) {
+        setContent(screen, false);
+    }
+
+    /** {@code fullScreen} hides the bottom bar, which a plan's workout does. */
+    private void setContent(View screen, boolean fullScreen) {
+        tabBar.setVisibility(fullScreen ? View.GONE : View.VISIBLE);
         content.removeAllViews();
         content.addView(screen, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));

@@ -58,6 +58,7 @@ public final class PlansScreen {
         button.setBackground(UiKit.roundedBackground(activity, Dimens.PLANS_ADD_RADIUS,
                 Design.SURFACE_CARD));
         button.setClickable(true);
+        Buttons.press(button);
         button.setFocusable(true);
         button.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {

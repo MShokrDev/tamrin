@@ -474,24 +474,11 @@ public final class PlanEditorScreen {
         return button;
     }
 
-    /** The small icon-only button: one square, one radius, wherever it appears. */
+    /** The small icon-only button: the shared one, so it looks the same everywhere. */
     private static View iconButton(Activity activity, String glyph, int descriptionRes,
                                    int background, int textColor,
                                    View.OnClickListener listener) {
-        TextView button = UiKit.text(activity, glyph,
-                Dimens.PLAN_ICON_BUTTON_GLYPH_SIZE, textColor, Design.BOLD);
-        button.setContentDescription(ArabicText.format(activity, descriptionRes));
-        button.setGravity(Gravity.CENTER);
-        button.setBackground(UiKit.roundedBackground(activity, Dimens.PLAN_ICON_BUTTON_RADIUS,
-                background));
-        button.setClickable(true);
-        button.setFocusable(true);
-        button.setOnClickListener(listener);
-        LinearLayout.LayoutParams params = UiKit.layoutParams(
-                Design.dp(activity, Dimens.PLAN_ICON_BUTTON_SIZE),
-                Design.dp(activity, Dimens.PLAN_ICON_BUTTON_SIZE));
-        params.setMarginStart(Design.dp(activity, Dimens.PLAN_ROW_GAP));
-        button.setLayoutParams(params);
-        return button;
+        return Buttons.icon(activity, glyph, background, textColor,
+                ArabicText.format(activity, descriptionRes), listener);
     }
 }

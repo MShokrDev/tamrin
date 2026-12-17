@@ -30,7 +30,11 @@ final class Figures {
     }
 
     /** How far a RepDB picture stops short of its tile's edge: three pixels, no more. */
-    private static final int REPDB_INSET_DP = 3;
+        /**
+     * The picture sits at the tile's own padding and nowhere else: the tile decides how
+     * far a picture stops short of its edge, so a picture is never inset twice.
+     */
+    private static final int REPDB_INSET_DP = 0;
 
     /** Whether the type he chose has an asset for this exercise. */
     static boolean hasAsset(DataStore data, Models.Exercise exercise) {

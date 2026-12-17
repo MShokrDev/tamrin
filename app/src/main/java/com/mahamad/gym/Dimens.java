@@ -28,7 +28,7 @@ public final class Dimens {
     public static final int ROW_HEIGHT = 83;
     public static final int ROW_TILE_SIZE = 52;
     public static final float ROW_TILE_RADIUS = 17f;
-    public static final int ROW_TILE_PADDING = 4;
+    public static final int ROW_TILE_PADDING = 3;
     public static final int ROW_TEXT_INSET = 16;
     public static final int ROW_TEXT_TOP_PADDING = 3;
     public static final float ROW_TITLE_SIZE = 17f;
@@ -82,7 +82,7 @@ public final class Dimens {
     public static final float WORKOUT_PROGRESS_END_INSET = 21f;
     public static final int WORKOUT_ART_SIZE = 223;
     public static final float WORKOUT_ART_RADIUS = 40f;
-    public static final int WORKOUT_ART_PADDING = 50;
+    public static final int WORKOUT_ART_PADDING = 3;
     public static final float WORKOUT_ART_TOP_GAP = 32.5f;
     public static final float WORKOUT_NAME_SIZE = 24f;
     public static final int WORKOUT_NAME_BOX = 30;
@@ -110,9 +110,9 @@ public final class Dimens {
     /** The round chip the page's two corner buttons sit in, X and back alike. */
     public static final int WORKOUT_CORNER_CHIP = 40;
     /** The set ring: its size, its stroke and the size of what sits in the middle. */
-    public static final int WORKOUT_RING_SIZE = 150;
-    public static final int WORKOUT_RING_STROKE = 10;
-    public static final int WORKOUT_RING_LABEL = 34;
+    public static final int WORKOUT_RING_SIZE = 172;
+    public static final int WORKOUT_RING_STROKE = 11;
+    public static final int WORKOUT_RING_LABEL = 38;
     /** The rep range line and the set count line. */
     public static final int WORKOUT_REPS_SIZE = 15;
     public static final int WORKOUT_REPS_TOP_GAP = 6;
@@ -139,6 +139,8 @@ public final class Dimens {
     public static final float SETTINGS_SECTION_SIZE = 13f;
     public static final float SETTINGS_GENERAL_SECTION_TOP = 13f;
     public static final float SETTINGS_GENERAL_SECTION_BOTTOM = 10f;
+    /** The air above a section that follows another one, so the groups read as groups. */
+    public static final float SETTINGS_SECTION_TOP = 26f;
 
     // Number input dialog
 
@@ -179,6 +181,13 @@ public final class Dimens {
     public static final float PLAN_ERROR_TOP_GAP = 8f;
     public static final int PLAN_EXERCISE_ROW_HEIGHT = 60;
     public static final float PLAN_EXERCISE_NAME_SIZE = 15f;
+    /** The short message at the bottom of a page. */
+    public static final float FLASH_TEXT_SIZE = 14f;
+    public static final float FLASH_RADIUS = 14f;
+    public static final int FLASH_PADDING = 14;
+    public static final int FLASH_BOTTOM_GAP = 96;
+    /** The corner radius of every full-width button, whatever its variant. */
+    public static final float BUTTON_RADIUS = 16f;
     /** The small icon-only button: one square, one radius, the same wherever it sits. */
     public static final int PLAN_ICON_BUTTON_SIZE = 34;
     public static final float PLAN_ICON_BUTTON_RADIUS = 11f;
@@ -186,7 +195,7 @@ public final class Dimens {
     /** The exercise's own picture at the head of its row. */
     public static final int PLAN_THUMB_SIZE = 40;
     public static final float PLAN_THUMB_RADIUS = 10f;
-    public static final int PLAN_THUMB_INSET = 2;
+    public static final int PLAN_THUMB_INSET = 3;
     /** The gap between a row's parts, so the name keeps the middle of the line. */
     public static final int PLAN_ROW_GAP = 10;
     public static final float PLAN_FOOTER_GAP = 12f;

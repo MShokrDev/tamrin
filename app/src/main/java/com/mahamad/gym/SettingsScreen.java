@@ -39,7 +39,8 @@ public final class SettingsScreen {
                 ArabicText.format(activity, R.string.settings_subtitle)));
         screen.body.addView(UiKit.space(activity, Dimens.SETTINGS_HEADER_ROW_GAP));
 
-        addSectionLabel(activity, screen.body, R.string.settings_general,
+        // الجيم: the two things that change what the app draws and what it shows him.
+        addSectionLabel(activity, screen.body, R.string.settings_group_gym,
                 Dimens.SETTINGS_GENERAL_SECTION_TOP, Dimens.SETTINGS_GENERAL_SECTION_BOTTOM);
         screen.body.addView(editableRow(activity,
                 ArabicText.format(activity, R.string.settings_figure_mode),
@@ -59,23 +60,20 @@ public final class SettingsScreen {
                 }));
         screen.body.addView(UiKit.divider(activity));
         screen.body.addView(editableRow(activity,
-                ArabicText.format(activity, R.string.settings_update),
-                updateSummary(activity),
+                ArabicText.format(activity, R.string.settings_gym_code),
+                GymCode.hasPicture(data)
+                        ? ArabicText.format(activity, R.string.gym_code_set)
+                        : ArabicText.format(activity, R.string.gym_code_none),
                 new View.OnClickListener() {
                     @Override public void onClick(View view) {
-                        UpdateDialog.show(activity, data);
+                        pickGymCode(activity, data);
                     }
                 }));
         screen.body.addView(UiKit.divider(activity));
-        screen.body.addView(editableRow(activity,
-                ArabicText.format(activity, R.string.settings_about),
-                ArabicText.digits(AppVersion.name(activity)),
-                new View.OnClickListener() {
-                    @Override public void onClick(View view) {
-                        AboutDialog.show(activity, data);
-                    }
-                }));
-        screen.body.addView(UiKit.divider(activity));
+
+        // التنبيهات: the switch first, because it is the one he flips.
+        addSectionLabel(activity, screen.body, R.string.settings_group_alerts,
+                Dimens.SETTINGS_SECTION_TOP, Dimens.SETTINGS_GENERAL_SECTION_BOTTOM);
         screen.body.addView(editableRow(activity,
                 ArabicText.format(activity, R.string.settings_notifications),
                 Notifications.stateLabel(activity),
@@ -103,20 +101,10 @@ public final class SettingsScreen {
                     }
                 }));
         screen.body.addView(UiKit.divider(activity));
-        screen.body.addView(editableRow(activity,
-                ArabicText.format(activity, R.string.settings_gym_code),
-                GymCode.hasPicture(data)
-                        ? ArabicText.format(activity, R.string.gym_code_set)
-                        : ArabicText.format(activity, R.string.gym_code_none),
-                new View.OnClickListener() {
-                    @Override public void onClick(View view) {
-                        pickGymCode(activity, data);
-                    }
-                }));
-        screen.body.addView(UiKit.divider(activity));
 
-        addSectionLabel(activity, screen.body, R.string.plans_title,
-                Dimens.SETTINGS_GENERAL_SECTION_TOP, Dimens.SETTINGS_GENERAL_SECTION_BOTTOM);
+        // الخطط: taking them out of the phone and putting them back.
+        addSectionLabel(activity, screen.body, R.string.settings_group_plans,
+                Dimens.SETTINGS_SECTION_TOP, Dimens.SETTINGS_GENERAL_SECTION_BOTTOM);
         screen.body.addView(editableRow(activity,
                 ArabicText.format(activity, R.string.plan_export),
                 ArabicText.format(activity, R.string.plan_file_value),
@@ -140,6 +128,28 @@ public final class SettingsScreen {
                     @Override public void onClick(View view) {
                         PlanTransfer.start(activity, PlanTransfer.importIntent(),
                                 PlanTransfer.REQUEST_IMPORT);
+                    }
+                }));
+        screen.body.addView(UiKit.divider(activity));
+
+        // التطبيق: the update and the box that says what this build is. The update row
+        // says nothing beside it: no version, no date, no "you are on ...".
+        addSectionLabel(activity, screen.body, R.string.settings_group_app,
+                Dimens.SETTINGS_SECTION_TOP, Dimens.SETTINGS_GENERAL_SECTION_BOTTOM);
+        screen.body.addView(plainRow(activity,
+                ArabicText.format(activity, R.string.settings_update),
+                new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        UpdateDialog.show(activity, data);
+                    }
+                }));
+        screen.body.addView(UiKit.divider(activity));
+        screen.body.addView(editableRow(activity,
+                ArabicText.format(activity, R.string.settings_about),
+                ArabicText.digits(AppVersion.name(activity)),
+                new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        AboutDialog.show(activity, data);
                     }
                 }));
         screen.body.addView(UiKit.divider(activity));
@@ -213,6 +223,16 @@ public final class SettingsScreen {
                         // Nothing to do: the line was the whole answer.
                     }
                 });
+    }
+
+    /** A row that is only a name and a way in, with nothing written beside it. */
+    private static View plainRow(Activity activity, CharSequence label,
+                                 View.OnClickListener listener) {
+        android.widget.LinearLayout row = UiKit.valueRow(activity, label, "");
+        row.setClickable(true);
+        row.setFocusable(true);
+        row.setOnClickListener(listener);
+        return row;
     }
 
     private static View editableRow(Activity activity, CharSequence label, CharSequence value,

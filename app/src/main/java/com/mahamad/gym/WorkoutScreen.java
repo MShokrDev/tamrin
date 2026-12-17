@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -16,10 +17,6 @@ import android.widget.TextView;
  * workout and clears the saved progress.
  */
 public final class WorkoutScreen {
-
-    /** How much of the chip the back chevron fills, and how far it sits inside it. */
-    private static final float BACK_ARROW_SIZE_RATIO = 0.5f;
-    private static final float BACK_ARROW_INSET_RATIO = 0.22f;
 
     /** The word plan.json uses for a hold counted in seconds. */
     private static final String SECONDS_WORD = "ثانية";
@@ -56,8 +53,7 @@ public final class WorkoutScreen {
                 Dimens.WORKOUT_COUNTER_SIZE, Design.TEXT_MUTED, Design.REGULAR,
                 Dimens.WORKOUT_COUNTER_BOX));
 
-        screen.body.addView(titleRow(activity, session, exercise, closeToLibrary,
-                        navigation),
+        screen.body.addView(titleRow(activity, session, closeToLibrary, navigation),
                 UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT, Dimens.WORKOUT_TITLE_GAP));
         LinearLayout.LayoutParams progressParams = UiKit.layoutParamsWithTopMargin(activity,
@@ -132,77 +128,48 @@ public final class WorkoutScreen {
 
         screen.body.addView(UiKit.space(activity, Dimens.WORKOUT_BOTTOM_SPACE));
 
+        if (session.hasPrevious()) {
+            screen.footer.addView(previousButton(activity, navigation, session),
+                    footerParams(activity));
+        }
         return screen.root;
     }
 
-    /**
-     * The page's top line: the way back on one side, the title, and on the other side
-     * either the muscle it belongs to or, for a single exercise, the X that closes it.
-     * The two ways out sit opposite each other, and the first exercise has no back at
-     * all, the same as before. The muscle is still named in the meta line under the
-     * drawing, so nothing is lost with the X in its place.
-     */
-    private static LinearLayout titleRow(Activity activity, final WorkoutSession session,
-                                         Models.Exercise exercise,
-                                         boolean closeToLibrary, final Navigation navigation) {
-        LinearLayout row = UiKit.horizontalRow(activity);
-        if (session.hasPrevious()) {
-            row.addView(backButton(activity, session, navigation));
-        }
-        TextView titleView = UiKit.text(activity, session.title(), Dimens.WORKOUT_TITLE_SIZE,
-                Design.TEXT_PRIMARY, Design.BOLD);
-        row.addView(titleView, UiKit.layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        if (closeToLibrary) {
-            row.addView(closeButton(activity, navigation));
-            return row;
-        }
-        TextView muscleView = UiKit.text(activity, exercise.muscleName,
-                Dimens.HEADER_LABEL_SIZE, Design.TEXT_MUTED, Design.REGULAR);
-        muscleView.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
-        row.addView(muscleView);
-        return row;
-    }
-
-    /**
-     * The way back: a chevron in the same round chip as the X, so the page has one
-     * quiet exit on each side and the ring stays the only big thing on it.
-     */
-    private static View backButton(Activity activity, final WorkoutSession session,
-                                   final Navigation navigation) {
-        int chip = Design.dp(activity, Dimens.WORKOUT_CORNER_CHIP);
-        FrameLayout button = new FrameLayout(activity);
-        button.setBackground(UiKit.roundedBackground(activity, Dimens.WORKOUT_CORNER_CHIP / 2,
-                Design.SURFACE_CHIP));
-        button.setClickable(true);
-        button.setFocusable(true);
-        button.setContentDescription(ArabicText.format(activity, R.string.workout_previous));
-        BackArrowView arrow = new BackArrowView(activity);
-        int inset = Math.round(chip * BACK_ARROW_INSET_RATIO);
-        button.addView(arrow, UiKit.layoutParams(chip - inset * 2, chip - inset * 2));
-        ((FrameLayout.LayoutParams) arrow.getLayoutParams()).gravity = Gravity.CENTER;
+    /** «السابق»: the same move as the back gesture, a quiet button under the page. */
+    private static View previousButton(final Activity activity, final Navigation navigation,
+                                       final WorkoutSession session) {
+        TextView button = Buttons.secondary(activity,
+                ArabicText.format(activity, R.string.workout_previous));
         button.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
                 session.moveToPrevious();
                 navigation.openWorkout(session);
             }
         });
-        LinearLayout.LayoutParams params = UiKit.layoutParams(chip, chip);
-        params.setMarginEnd(Design.dp(activity, Dimens.WORKOUT_STEP_GAP));
-        button.setLayoutParams(params);
         return button;
     }
 
-    /** The back chevron, drawn rather than shipped as an asset. */
-    private static final class BackArrowView extends View {
-        BackArrowView(Context context) {
-            super(context);
-        }
+    private static LinearLayout.LayoutParams footerParams(Activity activity) {
+        LinearLayout.LayoutParams params = UiKit.layoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.BUTTON_HEIGHT));
+        params.topMargin = Design.dp(activity, Dimens.WORKOUT_SKIP_TOP_GAP);
+        params.bottomMargin = Design.dp(activity, Dimens.WORKOUT_SKIP_BOTTOM_GAP);
+        return params;
+    }
 
-        @Override protected void onDraw(Canvas canvas) {
-            Icons.chevronRight(canvas, getWidth() / 2f, getHeight() / 2f,
-                    getHeight() * BACK_ARROW_SIZE_RATIO, Dimens.CHEVRON_STROKE,
-                    Design.TEXT_PRIMARY, getContext());
-        }
+    /**
+     * The page's top line: the title, and the X that leaves the exercise. One X, in the
+     * same corner, whether the exercise came from a plan or was opened on its own, so
+     * there is never a second way out to wonder about.
+     */
+    private static LinearLayout titleRow(Activity activity, final WorkoutSession session,
+                                         boolean closeToLibrary, final Navigation navigation) {
+        LinearLayout row = UiKit.horizontalRow(activity);
+        TextView titleView = UiKit.text(activity, session.title(), Dimens.WORKOUT_TITLE_SIZE,
+                Design.TEXT_PRIMARY, Design.BOLD);
+        row.addView(titleView, UiKit.layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(closeButton(activity, navigation));
+        return row;
     }
 
     /** The grey X: closes a single exercise and lands back on its muscle's list. */
@@ -270,26 +237,52 @@ public final class WorkoutScreen {
         showRing(activity, ring, session);
         ring.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
-                if (ring.isAtAStep()) {
+                int before = session.completedSets();
+                boolean wasAStep = ring.isAtAStep();
+                if (wasAStep) {
+                    session.setRingFromSets(-1);
                     session.advance();
                 } else {
+                    session.setRingFromSets(before);
                     session.recordSet();
+                    // The arc fills on the next screen; the finger gets its answer now.
+                    view.performHapticFeedback(session.setsComplete()
+                            ? HapticFeedbackConstants.CONFIRM
+                            : HapticFeedbackConstants.VIRTUAL_KEY);
                 }
                 navigation.openWorkout(session);
             }
         });
+        if (session.ringFromSets() >= 0) {
+            // A set was just recorded: the ring pulses, and when the sets are all in it
+            // holds the completed state for a beat and then moves on by itself. A tap of
+            // his own replaces this screen, which cancels the beat.
+            ring.pulse();
+            if (session.setsComplete()) {
+                ring.stepAfterBeat(new Runnable() {
+                    @Override public void run() {
+                        if (!session.setsComplete()) return;
+                        session.setRingFromSets(-1);
+                        session.advance();
+                        navigation.openWorkout(session);
+                    }
+                });
+            }
+        }
         return ring;
     }
 
     /** What the ring says now: the count, or the step it is offering. */
     private static void showRing(Activity activity, SetRingView ring, WorkoutSession session) {
         if (!session.setsComplete()) {
-            ring.showCount(session.completedSets(), session.targetSets());
+            ring.showCount(session.completedSets(), session.targetSets(),
+                    session.ringFromSets());
             return;
         }
         ring.showStep(session.completedSets(), session.targetSets(),
                 ArabicText.format(activity, session.hasNext()
-                        ? R.string.workout_next : R.string.workout_finish));
+                        ? R.string.workout_next : R.string.workout_finish),
+                session.ringFromSets());
     }
 
     /** The design's two stats: how many sets of how many, and the reps or hold. */

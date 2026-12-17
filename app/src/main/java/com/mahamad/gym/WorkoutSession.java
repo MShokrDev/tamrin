@@ -13,33 +13,53 @@ public final class WorkoutSession {
     private final List<Models.PlanItem> items;
     private final String title;
 
+    private final boolean fromPlan;
+
     private int index;
     private int completedSets;
     private boolean finished;
+    /** The count the ring was showing before the screen was rebuilt, or -1 for none. */
+    private int ringFromSets = -1;
 
-    private WorkoutSession(List<Models.PlanItem> items, int startIndex, String title) {
+    private WorkoutSession(List<Models.PlanItem> items, int startIndex, String title,
+                           boolean fromPlan) {
         this.items = new ArrayList<>(items);
         this.title = title;
         this.index = clamp(startIndex);
+        this.fromPlan = fromPlan;
+    }
+
+    /** True when this workout came from a plan, which is what hides the bottom bar. */
+    public boolean fromPlan() {
+        return fromPlan;
+    }
+
+    /** The count the ring should fill from, or -1 when it should just be drawn. */
+    public int ringFromSets() {
+        return ringFromSets;
+    }
+
+    public void setRingFromSets(int sets) {
+        ringFromSets = sets;
     }
 
     /** A session over a training day's list, starting at {@code startIndex}. */
     public static WorkoutSession of(List<Models.PlanItem> items, int startIndex, String title) {
-        return new WorkoutSession(items, startIndex, title);
+        return new WorkoutSession(items, startIndex, title, true);
     }
 
     /** A session over one exercise, used when an exercise is opened from the library. */
     public static WorkoutSession single(Models.Exercise exercise, String title) {
         List<Models.PlanItem> only = new ArrayList<>();
         only.add(itemFor(exercise));
-        return new WorkoutSession(only, 0, title);
+        return new WorkoutSession(only, 0, title, false);
     }
 
     /** A session over a list of exercises, in the order the list gives them. */
     public static WorkoutSession forExercises(List<Models.Exercise> exercises, String title) {
         List<Models.PlanItem> items = new ArrayList<>();
         for (Models.Exercise exercise : exercises) items.add(itemFor(exercise));
-        return new WorkoutSession(items, 0, title);
+        return new WorkoutSession(items, 0, title, true);
     }
 
     private static Models.PlanItem itemFor(Models.Exercise exercise) {

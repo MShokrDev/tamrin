@@ -208,6 +208,7 @@ public final class UiKit {
                 Design.dp(context, Dimens.BUTTON_HEIGHT)));
         button.setClickable(true);
         button.setFocusable(true);
+        Buttons.press(button);
         return button;
     }
 

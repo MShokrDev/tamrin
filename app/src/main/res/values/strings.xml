@@ -145,6 +145,10 @@
     <string name="settings_title">الإعدادات</string>
     <string name="settings_subtitle">بياناتك وخطة التمرين</string>
     <string name="settings_general">عام</string>
+    <string name="settings_group_gym">الجيم</string>
+    <string name="settings_group_alerts">التنبيهات</string>
+    <string name="settings_group_plans">الخطط</string>
+    <string name="settings_group_app">التطبيق</string>
     <string name="settings_figure_mode">رسم الحركة</string>
     <string name="figure_images">الصور</string>
     <string name="figure_code">بالكود</string>
@@ -154,10 +158,12 @@
     <string name="settings_about">عن التطبيق</string>
     <string name="settings_update">تحديث التطبيق</string>
     <string name="update_title">تحديث التطبيق</string>
+    <string name="update_new">في تحديث جديد</string>
+    <string name="update_do">تحديث</string>
     <string name="update_installed">النسخة اللي عندك %1$s</string>
     <string name="update_checking">بيتحقق…</string>
     <string name="update_available">فيه نسخة %1$s</string>
-    <string name="update_current">أنت على أحدث نسخة</string>
+    <string name="update_current">انت على آخر تحديث</string>
     <string name="update_failed">مقدرناش نتحقق</string>
     <string name="update_failed_http">مقدرناش نتحقق: السيرفر رد بـ%1$s</string>
     <string name="update_failed_timeout">مقدرناش نتحقق: السيرفر اتأخر في الرد</string>

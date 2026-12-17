@@ -29,7 +29,56 @@ public final class UpdateDialog {
 
     private UpdateDialog() {}
 
+    /**
+     * The row in Settings: check quietly, then either say there is nothing to do or ask
+     * the one question. Nothing opens for "you are up to date".
+     */
     public static void show(final Activity activity, final DataStore data) {
+        if (UpdateState.status() == UpdateState.CHECKING) return;
+        UpdateChecker.checkInBackground(activity, data, new Runnable() {
+            @Override public void run() {
+                answer(activity, data);
+            }
+        });
+    }
+
+    /** One line and one question when there is a newer build; a short word otherwise. */
+    private static void answer(final Activity activity, final DataStore data) {
+        switch (UpdateState.status()) {
+            case UpdateState.AVAILABLE:
+                ask(activity, data, ArabicText.format(activity, R.string.update_new),
+                        R.string.update_do, new Runnable() {
+                            @Override public void run() {
+                                openDownload(activity);
+                            }
+                        });
+                return;
+            case UpdateState.FAILED:
+                if (UpdateState.reason() == UpdateState.REASON_BLOCKED) {
+                    ask(activity, data, UpdateText.failure(activity),
+                            R.string.update_open_network_settings, new Runnable() {
+                                @Override public void run() {
+                                    openNetworkSettings(activity);
+                                }
+                            });
+                    return;
+                }
+                Flash.show(activity, UpdateText.failure(activity));
+                return;
+            case UpdateState.UP_TO_DATE:
+                Flash.show(activity, ArabicText.format(activity, R.string.update_current));
+                return;
+            default:
+                Flash.show(activity, ArabicText.format(activity, R.string.update_never));
+        }
+    }
+
+    /**
+     * The box: one line, «تحديث» and «بعدين». Nothing else is on it, and the download
+     * keeps its own progress line for the seconds it needs.
+     */
+    private static void ask(final Activity activity, final DataStore data, CharSequence line,
+                            int actionRes, final Runnable action) {
         final Dialog dialog = new Dialog(activity);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
 
@@ -39,7 +88,42 @@ public final class UpdateDialog {
         int padding = Design.dp(activity, Dimens.DIALOG_PADDING);
         content.setPadding(padding, padding, padding, padding);
 
-        fill(activity, data, dialog, content);
+        TextView title = UiKit.text(activity, line, Dimens.DIALOG_TITLE_SIZE,
+                Design.TEXT_PRIMARY, Design.BOLD);
+        title.setSingleLine(false);
+        content.addView(title);
+
+        final TextView status = UiKit.text(activity, "", Dimens.DIALOG_ITEM_SIZE,
+                Design.TEXT_MUTED, Design.REGULAR);
+        status.setVisibility(View.GONE);
+        content.addView(status);
+
+        final TextView doIt = Buttons.primary(activity,
+                ArabicText.format(activity, actionRes));
+        doIt.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                if (action != null) {
+                    action.run();
+                } else {
+                    dialog.dismiss();
+                }
+            }
+        });
+        content.addView(doIt, UiKit.layoutParamsWithTopMargin(activity,
+                ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.BUTTON_HEIGHT),
+                Dimens.DIALOG_ITEM_GAP));
+
+        TextView later = Buttons.secondary(activity,
+                ArabicText.format(activity, R.string.update_later));
+        later.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                dialog.dismiss();
+            }
+        });
+        content.addView(later, UiKit.layoutParamsWithTopMargin(activity,
+                ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.BUTTON_HEIGHT),
+                Dimens.DIALOG_ITEM_GAP));
+
         dialog.setContentView(content);
         Window window = dialog.getWindow();
         if (window != null) {
@@ -48,163 +132,34 @@ public final class UpdateDialog {
                     ViewGroup.LayoutParams.WRAP_CONTENT);
         }
         dialog.show();
+        pending = new Download(activity, dialog, status);
     }
 
-    /** Draws the box from the current state; called again after a check or a download. */
-    private static void fill(final Activity activity, final DataStore data, final Dialog dialog,
-                             final LinearLayout content) {
-        content.removeAllViews();
-        content.addView(UiKit.text(activity, ArabicText.format(activity, R.string.update_title),
-                Dimens.DIALOG_TITLE_SIZE, Design.TEXT_PRIMARY, Design.BOLD));
-        content.addView(info(activity, ArabicText.format(activity, R.string.update_installed,
-                ArabicText.digits(AppVersion.name(activity)))));
-        content.addView(info(activity, statusText(activity)));
+    /** The box on screen, so the download can put its progress on it. */
+    private static Download pending;
 
-        if (UpdateState.status() == UpdateState.AVAILABLE && !UpdateState.notes().isEmpty()) {
-            content.addView(notesBox(activity, UpdateState.notes()));
-        }
+    /** The dialog a download reports to: its status line and the box it lives in. */
+    private static final class Download {
+        private final Activity activity;
+        private final Dialog dialog;
+        private final TextView status;
 
-        final TextView status = info(activity, "");
-        status.setVisibility(View.GONE);
-        content.addView(status);
-
-        if (UpdateState.status() == UpdateState.AVAILABLE) {
-            final boolean canDownload = !UpdateState.apkUrl().isEmpty();
-            TextView download = UiKit.primaryButton(activity, ArabicText.format(activity,
-                    canDownload ? R.string.update_download : R.string.update_open_page));
-            download.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View view) {
-                    if (canDownload) {
-                        downloadAndInstall(activity, dialog, status);
-                    } else {
-                        openPage(activity);
-                    }
-                }
-            });
-            content.addView(download, UiKit.layoutParamsWithTopMargin(activity,
-                    ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.BUTTON_HEIGHT),
-                    Dimens.DIALOG_ITEM_GAP));
-
-            TextView later = secondary(activity, R.string.update_later);
-            later.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View view) {
-                    data.settings().skippedVersion = UpdateState.version();
-                    data.saveSettings();
-                    dialog.dismiss();
-                }
-            });
-            content.addView(later, UiKit.layoutParamsWithTopMargin(activity,
-                    ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.BUTTON_HEIGHT),
-                    Dimens.DIALOG_ITEM_GAP));
-        } else {
-            if (UpdateState.status() == UpdateState.FAILED
-                    && UpdateState.reason() == UpdateState.REASON_BLOCKED) {
-                TextView network = UiKit.primaryButton(activity,
-                        ArabicText.format(activity, R.string.update_open_network_settings));
-                network.setOnClickListener(new View.OnClickListener() {
-                    @Override public void onClick(View view) {
-                        openNetworkSettings(activity);
-                    }
-                });
-                content.addView(network, UiKit.layoutParamsWithTopMargin(activity,
-                        ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.BUTTON_HEIGHT),
-                        Dimens.DIALOG_ITEM_GAP));
-            }
-            TextView check = UiKit.primaryButton(activity,
-                    ArabicText.format(activity, R.string.update_check));
-            check.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View view) {
-                    UpdateState.set(UpdateState.CHECKING, "", "", "", "");
-                    fill(activity, data, dialog, content);
-                    UpdateChecker.checkInBackground(activity, data, new Runnable() {
-                        @Override public void run() {
-                            fill(activity, data, dialog, content);
-                        }
-                    });
-                }
-            });
-            content.addView(check, UiKit.layoutParamsWithTopMargin(activity,
-                    ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.BUTTON_HEIGHT),
-                    Dimens.DIALOG_ITEM_GAP));
-        }
-
-        content.addView(modeRow(activity, data, dialog, content));
-        content.addView(closeButton(activity, dialog));
-    }
-
-    /** «تلقائي» or «يدوي», changed here and stored in settings.json. */
-    private static View modeRow(final Activity activity, final DataStore data,
-                                final Dialog dialog, final LinearLayout content) {
-        LinearLayout row = UiKit.valueRow(activity,
-                ArabicText.format(activity, R.string.update_mode_row),
-                ArabicText.format(activity, Models.Settings.UPDATE_AUTO
-                        .equals(data.settings().updateMode)
-                        ? R.string.update_mode_auto : R.string.update_mode_manual));
-        row.setClickable(true);
-        row.setFocusable(true);
-        row.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                ChoiceDialog.show(activity, ArabicText.format(activity, R.string.update_mode_row),
-                        new String[]{ArabicText.format(activity, R.string.update_mode_auto),
-                                ArabicText.format(activity, R.string.update_mode_manual)},
-                        new ChoiceDialog.Listener() {
-                            @Override public void onChoice(int index) {
-                                data.settings().updateMode = index == 0
-                                        ? Models.Settings.UPDATE_AUTO
-                                        : Models.Settings.UPDATE_MANUAL;
-                                data.saveSettings();
-                                fill(activity, data, dialog, content);
-                            }
-                        });
-            }
-        });
-        return row;
-    }
-
-    private static CharSequence statusText(Activity activity) {
-        switch (UpdateState.status()) {
-            case UpdateState.CHECKING:
-                return ArabicText.format(activity, R.string.update_checking);
-            case UpdateState.AVAILABLE:
-                return ArabicText.format(activity, R.string.update_available,
-                        ArabicText.digits(UpdateState.version()));
-            case UpdateState.UP_TO_DATE:
-                return ArabicText.format(activity, R.string.update_current);
-            case UpdateState.FAILED:
-                return UpdateText.failure(activity);
-            default:
-                return ArabicText.format(activity, R.string.update_never);
+        Download(Activity activity, Dialog dialog, TextView status) {
+            this.activity = activity;
+            this.dialog = dialog;
+            this.status = status;
         }
     }
 
-    /** Notes long enough to need scrolling rather than a box that grows off the screen. */
-    private static final int NOTES_SCROLL_OVER = 240;
-
-    /** The release notes, in the language the release wrote them in, scrolled if long. */
-    private static View notesBox(Activity activity, String notes) {
-        TextView text = UiKit.text(activity, notes, Dimens.DIALOG_ITEM_SIZE, Design.TEXT_PRIMARY,
-                Design.REGULAR);
-        text.setSingleLine(false);
-        int padding = Design.dp(activity, Dimens.DIALOG_PADDING);
-        text.setPadding(padding, padding, padding, padding);
-        if (notes.length() <= NOTES_SCROLL_OVER) {
-            text.setBackground(UiKit.roundedBackground(activity, Dimens.DIALOG_RADIUS,
-                    Design.BACKGROUND));
-            text.setLayoutParams(UiKit.layoutParamsWithTopMargin(activity,
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                    Dimens.DIALOG_ITEM_GAP));
-            return text;
+    private static void openDownload(Activity activity) {
+        Download download = pending;
+        if (download == null) return;
+        if (UpdateState.apkUrl().isEmpty()) {
+            openPage(activity);
+            download.dialog.dismiss();
+            return;
         }
-        ScrollView scroll = new ScrollView(activity);
-        scroll.addView(text, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
-        int height = Math.round(activity.getResources().getDisplayMetrics().heightPixels
-                * NOTES_MAX_HEIGHT_RATIO);
-        scroll.setLayoutParams(UiKit.layoutParamsWithTopMargin(activity,
-                ViewGroup.LayoutParams.MATCH_PARENT, height, Dimens.DIALOG_ITEM_GAP));
-        scroll.setBackground(UiKit.roundedBackground(activity, Dimens.DIALOG_RADIUS,
-                Design.BACKGROUND));
-        return scroll;
+        downloadAndInstall(download.activity, download.dialog, download.status);
     }
 
     /**
@@ -307,6 +262,7 @@ public final class UpdateDialog {
         button.setBackground(UiKit.roundedBackground(activity, Dimens.BUTTON_HEIGHT / 2f,
                 Design.SURFACE_CHIP));
         button.setClickable(true);
+        Buttons.press(button);
         button.setFocusable(true);
         return button;
     }
@@ -318,6 +274,7 @@ public final class UpdateDialog {
         close.setBackground(UiKit.roundedBackground(activity, Dimens.DIALOG_CLOSE_HEIGHT / 2f,
                 Design.TEXT_PRIMARY));
         close.setClickable(true);
+        Buttons.press(close);
         close.setFocusable(true);
         close.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {

@@ -51,6 +51,7 @@ public final class ChoiceDialog {
             option.setBackground(UiKit.roundedBackground(activity, Dimens.WORKOUT_ALTERNATIVE_RADIUS,
                     danger ? Design.DANGER : Design.SURFACE_CHIP));
             option.setClickable(true);
+            Buttons.press(option);
             option.setFocusable(true);
             option.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View view) {

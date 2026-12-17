@@ -59,8 +59,13 @@ public final class ArabicText {
     }
 
     /** Wraps a value in left-to-right marks so ranges such as 10-12 keep their order. */
+    /**
+     * A run that reads left to right inside the right-to-left page. The override marks
+     * are what keep a range like 10-12 from being mirrored into 12-10: the weak marks
+     * around it are not enough once the numbers are Arabic-Indic digits.
+     */
     public static String leftToRight(String value) {
-        return "\u200E" + value + "\u200E";
+        return "\u202D" + value + "\u202C";
     }
 
     private static final String ALTERNATIVE_PREFIX = "بديل:";
