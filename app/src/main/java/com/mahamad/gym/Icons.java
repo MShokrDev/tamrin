@@ -63,6 +63,21 @@ public final class Icons {
         body.lineTo(bounds.right - width * HOME_SIDE_INSET, roofTop + height * 0.36f);
         canvas.drawPath(body, paint);
     }
+    /** A calendar page: the plans tab. */
+    public static void calendar(Canvas canvas, RectF bounds, Paint paint) {
+        float width = bounds.width();
+        float height = bounds.height();
+        RectF page = new RectF(bounds.left + width * 0.08f, bounds.top + height * 0.16f,
+                bounds.right - width * 0.08f, bounds.bottom - height * 0.06f);
+        canvas.drawRoundRect(page, width * 0.14f, width * 0.14f, paint);
+        canvas.drawLine(page.left, page.top + height * 0.26f, page.right,
+                page.top + height * 0.26f, paint);
+        canvas.drawLine(page.left + width * 0.26f, bounds.top + height * 0.06f,
+                page.left + width * 0.26f, page.top + height * 0.12f, paint);
+        canvas.drawLine(page.right - width * 0.26f, bounds.top + height * 0.06f,
+                page.right - width * 0.26f, page.top + height * 0.12f, paint);
+    }
+
     public static void person(Canvas canvas, RectF bounds, Paint paint) {
         float width = bounds.width();
         float height = bounds.height();

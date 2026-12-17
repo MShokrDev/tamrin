@@ -154,6 +154,49 @@ public final class Dimens {
     public static final int DIALOG_CLOSE_HEIGHT = 48;
     public static final float DIALOG_CLOSE_TOP_GAP = 18f;
 
+    // Plans
+    public static final float PLANS_TOP_PADDING = 33f;
+    public static final float PLANS_HEADER_ACTION_GAP = 18f;
+    public static final int PLANS_ADD_HEIGHT = 50;
+    public static final float PLANS_ADD_RADIUS = 16f;
+    public static final float PLANS_ADD_TEXT_SIZE = 16f;
+    public static final int PLANS_ROW_HEIGHT = 78;
+    public static final float PLANS_ROW_TITLE_SIZE = 17f;
+    public static final float PLANS_ROW_DUE_SIZE = 13f;
+    public static final float PLANS_ROW_STATUS_SIZE = 12f;
+    public static final float PLANS_EMPTY_SIZE = 13f;
+    public static final float PLANS_EMPTY_TOP_GAP = 26f;
+    public static final float PLANS_LIST_TOP_GAP = 18f;
+
+    // Plan editor
+    public static final int PLAN_INPUT_HEIGHT = 56;
+    public static final float PLAN_INPUT_RADIUS = 16f;
+    public static final float PLAN_INPUT_TEXT_SIZE = 17f;
+    public static final float PLAN_INPUT_PADDING = 16f;
+    public static final float PLAN_ERROR_SIZE = 12f;
+    public static final float PLAN_ERROR_TOP_GAP = 8f;
+    public static final int PLAN_STEP_ROW_HEIGHT = 58;
+    public static final int PLAN_EXERCISE_ROW_HEIGHT = 56;
+    public static final float PLAN_EXERCISE_NAME_SIZE = 15f;
+    public static final int PLAN_SMALL_BUTTON_WIDTH = 52;
+    public static final int PLAN_SMALL_BUTTON_HEIGHT = 30;
+    public static final float PLAN_SMALL_BUTTON_RADIUS = 10f;
+    public static final float PLAN_SMALL_BUTTON_TEXT_SIZE = 11.5f;
+    public static final float PLAN_FOOTER_GAP = 12f;
+    public static final int PLAN_SECONDARY_HEIGHT = 46;
+
+    // Plan start
+    public static final float PLAN_START_TOP_PADDING = 24f;
+    public static final float PLAN_BISMILLAH_SIZE = 38f;
+    public static final float PLAN_CODE_RADIUS = 20f;
+    public static final float PLAN_CODE_PADDING = 10f;
+    public static final float PLAN_QR_TEXT_SIZE = 13f;
+    public static final float PLAN_QR_HINT_SIZE = 11f;
+    public static final float PLAN_START_NAME_SIZE = 20f;
+    public static final float PLAN_START_GAP = 18f;
+    public static final float PLAN_START_COUNT_SIZE = 13f;
+    public static final float PLAN_LATER_SIZE = 13f;
+
     // Icons
     public static final float ICON_STROKE = 1.6f;
     public static final float CHEVRON_STROKE = 1.6f;

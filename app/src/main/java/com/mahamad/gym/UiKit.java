@@ -389,6 +389,7 @@ public final class UiKit {
             float inset = getWidth() * 0.06f;
             bounds.inset(inset, inset);
             switch (iconKind) {
+                case Navigation.TAB_PLANS: Icons.calendar(canvas, bounds, paint); break;
                 case Navigation.TAB_HOME: Icons.home(canvas, bounds, paint); break;
                 default: Icons.person(canvas, bounds, paint); break;
             }

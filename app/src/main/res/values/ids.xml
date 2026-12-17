@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item name="screen_container" type="id"/>
+    <item name="tab_bar" type="id"/>
+    <item name="gym_code" type="id"/>
 </resources>

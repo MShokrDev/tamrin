@@ -97,6 +97,14 @@ public final class ArabicText {
         return context.getString(res, digits(count));
     }
 
+    /** How many plans: a word next to the number, the same way exercises are counted. */
+    public static String plansCount(Context context, int count) {
+        if (count == 1) return context.getString(R.string.plans_count_one);
+        if (count == 2) return context.getString(R.string.plans_count_two);
+        int res = count >= 3 && count <= 10 ? R.string.plans_count_few : R.string.plans_count_many;
+        return context.getString(res, digits(count));
+    }
+
     /** "سحب أرضي، سحب بنش": names in one line, separated by an Arabic comma. */
     public static String join(Context context, String[] names) {
         StringBuilder text = new StringBuilder();
@@ -182,6 +190,15 @@ public final class ArabicText {
         if (parts == null) return safe(isoDate);
         String weekday = context.getString(DAY_NAME_RES[parts.weekdayIndex]);
         return weekday + " " + digits(parts.day) + " " + context.getString(MONTH_RES[parts.month - 1]);
+    }
+
+    /** "٦:٣٠ م": the hour and minute as he would say them. */
+    public static String clock(Context context, int hour, int minute) {
+        int shownHour = hour % 12;
+        if (shownHour == 0) shownHour = 12;
+        String suffix = context.getString(hour < 12 ? R.string.time_am : R.string.time_pm);
+        return digits(shownHour) + ":" + digits(String.format(Locale.US, "%02d", minute))
+                + " " + suffix;
     }
 
     /** "١٧ ديسمبر" */

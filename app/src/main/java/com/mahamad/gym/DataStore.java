@@ -40,6 +40,9 @@ public final class DataStore {
     private static final String OLD_EXERCISES_FILE = "exercises-old.json";
     private static final String PLAN_FILE = "plan.json";
     private static final String SETTINGS_FILE = "settings.json";
+    /** The plans he made in the app, one entry each. */
+    private static final String PLANS_FILE = "plans.json";
+    private static final String PLANS_KEY = "plans";
     /** The workout in progress, so a killed app does not lose the sets already done. */
     private static final String WORKOUT_FILE = "workout.json";
     private static final Charset UTF_8 = Charset.forName("UTF-8");
@@ -53,6 +56,7 @@ public final class DataStore {
     private List<Models.Muscle> muscles = new ArrayList<>();
     private List<Models.TrainingDay> trainingDays = new ArrayList<>();
     private Models.Settings settings = new Models.Settings();
+    private List<Models.Plan> plans = new ArrayList<>();
 
     public DataStore(Context context) {
         this.context = context.getApplicationContext();
@@ -96,6 +100,16 @@ public final class DataStore {
     /** The muscle tree, in file order: each muscle, its parts, and what trains each part. */
     public List<Models.Muscle> muscles() {
         return Collections.unmodifiableList(muscles);
+    }
+
+    /** His plans, in the order they were added. */
+    public List<Models.Plan> plans() {
+        return Collections.unmodifiableList(plans);
+    }
+
+    public Models.Plan planById(String id) {
+        for (Models.Plan plan : plans) if (plan.id.equals(id)) return plan;
+        return null;
     }
 
     public android.content.Context context() {
@@ -196,6 +210,7 @@ public final class DataStore {
         muscles = readMuscles(root);
         trainingDays = loadTrainingDays();
         settings = loadSettings();
+        plans = loadPlans();
     }
 
     /**
@@ -319,6 +334,103 @@ public final class DataStore {
             if (item.reps.isEmpty()) item.reps = item.exercise.defaultReps;
             day.items.add(item);
         }
+    }
+
+    private List<Models.Plan> loadPlans() {
+        List<Models.Plan> result = new ArrayList<>();
+        JSONArray array = readArray(PLANS_FILE, PLANS_KEY);
+        if (array == null) return result;
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject json = array.optJSONObject(i);
+            if (json == null) continue;
+            Models.Plan plan = new Models.Plan();
+            plan.id = json.optString("id", "");
+            plan.name = json.optString("name", "");
+            plan.date = json.optString("date", "");
+            plan.hour = json.optInt("hour", 0);
+            plan.minute = json.optInt("minute", 0);
+            plan.notifiedAt = json.optString("notifiedAt", "");
+            JSONArray ids = json.optJSONArray("exercises");
+            if (ids != null) {
+                for (int j = 0; j < ids.length(); j++) {
+                    String id = ids.optString(j, "");
+                    if (!id.isEmpty()) plan.exerciseIds.add(id);
+                }
+            }
+            if (!plan.id.isEmpty()) result.add(plan);
+        }
+        return result;
+    }
+
+    /**
+     * Writes every plan back to plans.json. The file is his to read and edit, so it
+     * is written whole, the same shape it is read in.
+     */
+    public void savePlans() {
+        try {
+            JSONObject root = readJsonObjectOrEmpty(PLANS_FILE, PLANS_KEY);
+            JSONArray array = new JSONArray();
+            for (Models.Plan plan : plans) {
+                JSONObject json = new JSONObject();
+                json.put("id", plan.id);
+                json.put("name", plan.name);
+                json.put("date", plan.date);
+                json.put("hour", plan.hour);
+                json.put("minute", plan.minute);
+                if (!plan.notifiedAt.isEmpty()) json.put("notifiedAt", plan.notifiedAt);
+                JSONArray ids = new JSONArray();
+                for (String id : plan.exerciseIds) ids.put(id);
+                json.put("exercises", ids);
+                array.put(json);
+            }
+            root.put(PLANS_KEY, array);
+            writeText(PLANS_FILE, root.toString(JSON_INDENT));
+        } catch (JSONException e) {
+            Log.w(TAG, "could not save the plans", e);
+        }
+    }
+
+    /** Adds a plan that has no id yet, and gives it one. */
+    public void addPlan(Models.Plan plan) {
+        if (plan.id.isEmpty()) plan.id = nextPlanId();
+        plans.add(plan);
+        savePlans();
+    }
+
+    /** Replaces the stored plan with the same id, keeping the list's order. */
+    public void updatePlan(Models.Plan plan) {
+        for (int i = 0; i < plans.size(); i++) {
+            if (plans.get(i).id.equals(plan.id)) {
+                plans.set(i, plan);
+                savePlans();
+                return;
+            }
+        }
+        addPlan(plan);
+    }
+
+    public void deletePlan(String id) {
+        for (int i = 0; i < plans.size(); i++) {
+            if (plans.get(i).id.equals(id)) {
+                plans.remove(i);
+                savePlans();
+                return;
+            }
+        }
+    }
+
+    /** "plan-1", "plan-2", ... one past the highest number in the file. */
+    private String nextPlanId() {
+        int highest = 0;
+        for (Models.Plan plan : plans) {
+            String tail = plan.id.startsWith("plan-") ? plan.id.substring(5) : "";
+            try {
+                highest = Math.max(highest, Integer.parseInt(tail));
+            } catch (NumberFormatException ignored) {
+                // A hand-written id that is not a number does not set the counter.
+            }
+        }
+        return "plan-" + (highest + 1);
     }
 
     private Models.Settings loadSettings() {

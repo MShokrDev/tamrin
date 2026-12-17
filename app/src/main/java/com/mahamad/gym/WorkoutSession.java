@@ -38,6 +38,13 @@ public final class WorkoutSession {
         return new WorkoutSession(only, 0, title);
     }
 
+    /** A session over a list of exercises, in the order the list gives them. */
+    public static WorkoutSession forExercises(List<Models.Exercise> exercises, String title) {
+        List<Models.PlanItem> items = new ArrayList<>();
+        for (Models.Exercise exercise : exercises) items.add(itemFor(exercise));
+        return new WorkoutSession(items, 0, title);
+    }
+
     private static Models.PlanItem itemFor(Models.Exercise exercise) {
         Models.PlanItem item = new Models.PlanItem();
         item.exercise = exercise;

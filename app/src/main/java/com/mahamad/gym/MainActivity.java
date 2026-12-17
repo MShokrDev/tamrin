@@ -19,16 +19,22 @@ import android.widget.TextView;
  */
 public class MainActivity extends Activity implements Navigation {
 
-    private static final int[] TAB_LABELS = {R.string.nav_home, R.string.nav_account};
+    private static final int[] TAB_LABELS = {
+            R.string.nav_plans, R.string.nav_home, R.string.nav_account};
 
     private DataStore data;
     private FrameLayout content;
     private LinearLayout tabBar;
     private View[] tabIcons = new View[TAB_LABELS.length];
     private TextView[] tabLabels = new TextView[TAB_LABELS.length];
-    private int activeTab = TAB_HOME;
+    private int activeTab = TAB_PLANS;
     private boolean showingWorkout;
     private boolean showingLibrary;
+    private boolean showingPlanStart;
+    private boolean showingEditor;
+    /** The plan being written or edited, and which of its three steps is on screen. */
+    private PlanDraft planDraft;
+    private int planStep;
     /** 0 home (groups), 1 a group's parts, 2 a part's exercises. */
     private int level;
     private Models.Muscle levelGroup;
@@ -40,14 +46,53 @@ public class MainActivity extends Activity implements Navigation {
         data = new DataStore(this);
         setUpWindow();
         setContentView(buildRoot());
-        showTab(TAB_HOME);
+        PlanAlarms.ensureChannel(this);
+        showTab(openPlanFromIntent());
+        maybeShowPlanStart();
+    }
+
+    /** The tab a notification tap asked for, or the first tab. */
+    private int openPlanFromIntent() {
+        Models.Plan plan = planFromIntent();
+        if (plan == null) return TAB_PLANS;
+        openPlanStart(plan);
+        return TAB_PLANS;
+    }
+
+    /** The plan a notification was about, when the app was opened from one. */
+    private Models.Plan planFromIntent() {
+        android.content.Intent intent = getIntent();
+        if (intent == null) return null;
+        String planId = intent.getStringExtra(PlanAlarms.EXTRA_PLAN_ID);
+        if (planId == null) return null;
+        intent.removeExtra(PlanAlarms.EXTRA_PLAN_ID);
+        return data.planById(planId);
     }
 
     @Override protected void onResume() {
         super.onResume();
         if (data == null) return;
         data.reload();
-        if (!showingWorkout && !showingLibrary) showTab(activeTab);
+        PlanAlarms.syncAll(this, data.plans());
+        if (!showingWorkout && !showingLibrary && !showingEditor && !showingPlanStart) {
+            showTab(activeTab);
+        }
+        maybeShowPlanStart();
+    }
+
+    /**
+     * When he opens the app at a plan's time, the plan comes first: بسم الله, the
+     * QR code, then its exercises. Never over a workout he is already in.
+     */
+    private void maybeShowPlanStart() {
+        if (showingWorkout || showingEditor || showingPlanStart) return;
+        long now = System.currentTimeMillis();
+        for (Models.Plan plan : data.plans()) {
+            if (PlanTime.isDueNow(plan, now)) {
+                openPlanStart(plan);
+                return;
+            }
+        }
     }
 
     private void setUpWindow() {
@@ -102,6 +147,7 @@ public class MainActivity extends Activity implements Navigation {
                 Design.dp(this, Dimens.NAV_DIVIDER_HEIGHT)));
 
         LinearLayout items = UiKit.horizontalRow(this);
+        items.setId(R.id.tab_bar);
         for (int tab = 0; tab < TAB_LABELS.length; tab++) {
             items.addView(buildTabItem(tab), UiKit.layoutParams(0,
                     Design.dp(this, Dimens.NAV_ITEM_HEIGHT), 1f));
@@ -146,8 +192,34 @@ public class MainActivity extends Activity implements Navigation {
         showTab(TAB_HOME);
     }
 
+    @Override public void openPlans() {
+        showTab(TAB_PLANS);
+    }
+
+    @Override public void editPlan(PlanDraft draft, int step) {
+        planDraft = draft;
+        planStep = step;
+        showingEditor = true;
+        showingWorkout = false;
+        showingLibrary = false;
+        showingPlanStart = false;
+        setContent(PlanEditorScreen.create(this, data, this, draft, step));
+        highlightTab(TAB_PLANS);
+    }
+
+    @Override public void openPlanStart(Models.Plan plan) {
+        showingPlanStart = true;
+        showingEditor = false;
+        showingWorkout = false;
+        showingLibrary = false;
+        setContent(PlanStartScreen.create(this, data, this, plan));
+        highlightTab(TAB_PLANS);
+    }
+
     @Override public void openGroup(Models.Muscle muscle) {
         showingWorkout = false;
+        showingEditor = false;
+        showingPlanStart = false;
         level = 1;
         levelGroup = muscle;
         levelPart = null;
@@ -157,6 +229,8 @@ public class MainActivity extends Activity implements Navigation {
 
     @Override public void openPart(Models.Muscle muscle, Models.MusclePart part) {
         showingWorkout = false;
+        showingEditor = false;
+        showingPlanStart = false;
         level = 2;
         levelGroup = muscle;
         levelPart = part;
@@ -189,6 +263,8 @@ public class MainActivity extends Activity implements Navigation {
     @Override public void openWorkout(WorkoutSession session) {
         showingWorkout = true;
         showingLibrary = false;
+        showingEditor = false;
+        showingPlanStart = false;
         workoutSession = session;
         if (session.isFinished()) {
             data.clearSavedWorkout();
@@ -203,7 +279,12 @@ public class MainActivity extends Activity implements Navigation {
     private void showTab(int tab) {
         showingWorkout = false;
         showingLibrary = false;
+        showingEditor = false;
+        showingPlanStart = false;
         switch (tab) {
+            case TAB_PLANS:
+                setContent(PlansScreen.create(this, data, this));
+                break;
             case TAB_ACCOUNT:
                 setContent(SettingsScreen.create(this, data, this));
                 break;
@@ -233,6 +314,18 @@ public class MainActivity extends Activity implements Navigation {
     }
 
     @Override public void onBackPressed() {
+        if (showingPlanStart) {
+            openPlans();
+            return;
+        }
+        if (showingEditor) {
+            if (planStep > 0) {
+                editPlan(planDraft, planStep - 1);
+            } else {
+                openPlans();
+            }
+            return;
+        }
         if (showingWorkout) {
             goHome();
             return;
@@ -245,8 +338,8 @@ public class MainActivity extends Activity implements Navigation {
             goHome();
             return;
         }
-        if (showingWorkout || showingLibrary || activeTab != TAB_HOME) {
-            showTab(TAB_HOME);
+        if (showingLibrary || activeTab != TAB_PLANS) {
+            showTab(TAB_PLANS);
             return;
         }
         super.onBackPressed();

@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="app_name">تمرين</string>
+    <string name="app_name">تمرينتى</string>
 
     <!-- Bottom navigation -->
-    <string name="nav_home">الرئيسية</string>
+    <string name="nav_plans">خططي</string>
+    <string name="nav_home">التمارين</string>
     <string name="nav_account">حسابي</string>
 
     <!-- Home -->
@@ -42,6 +43,60 @@
     <string name="library_count_few">%1$s تمارين</string>
     <string name="library_count_many">%1$s تمرين</string>
 
+    <!-- Plans -->
+    <string name="plans_label">خططك</string>
+    <string name="plans_title">خططي</string>
+    <string name="plans_add">إضافة خطة</string>
+    <string name="plans_empty">مفيش خطط لسه — دوس «إضافة خطة» وابدأ</string>
+    <string name="plans_count_one">خطة واحدة</string>
+    <string name="plans_count_two">خطتين</string>
+    <string name="plans_count_few">%1$s خطط</string>
+    <string name="plans_count_many">%1$s خطة</string>
+    <string name="plan_due">%1$s · %2$s</string>
+    <string name="plan_notifications_off">الإشعارات مقفولة، فمش هنقدر ننبهك</string>
+    <string name="plan_notify_late">التنبيه ممكن يتأخر، النظام مش سامح بتنبيه دقيق</string>
+    <string name="plan_passed">فات ميعاده</string>
+    <string name="plan_missed">كان المفروض ننبهك ومحصلش، التطبيق كان مقفول</string>
+    <string name="plan_exercise_count">%1$s في الخطة</string>
+    <string name="time_am">ص</string>
+    <string name="time_pm">م</string>
+
+    <!-- Plan editor -->
+    <string name="plan_new_label">خطة جديدة</string>
+    <string name="plan_edit_label">تعديل خطة</string>
+    <string name="plan_step_name">الاسم</string>
+    <string name="plan_name_hint">اسم الخطة</string>
+    <string name="plan_name_empty">اكتب اسم للخطة الأول</string>
+    <string name="plan_step_exercises">التمارين</string>
+    <string name="plan_add_exercise">إضافة تمرين</string>
+    <string name="plan_no_exercises">ضيف تمرين واحد على الأقل</string>
+    <string name="plan_move_up">فوق</string>
+    <string name="plan_move_down">تحت</string>
+    <string name="plan_remove">شيل</string>
+    <string name="plan_step_when">الموعد</string>
+    <string name="plan_date_row">اليوم</string>
+    <string name="plan_time_row">الوقت</string>
+    <string name="plan_continue">متابعة</string>
+    <string name="plan_save">حفظ الخطة</string>
+    <string name="plan_delete">حذف الخطة</string>
+    <string name="plan_delete_confirm">تحذف «%1$s»؟ مش هينفع ترجعها.</string>
+    <string name="plan_delete_yes">احذف</string>
+    <string name="plan_cancel">إلغاء</string>
+    <string name="plan_pick_group">اختار عضلة</string>
+    <string name="plan_pick_part">اختار جزء</string>
+    <string name="plan_pick_exercise">اختار تمرين</string>
+
+    <!-- Plan start -->
+    <string name="plan_start_bismillah">بسم الله</string>
+    <string name="plan_start_go">يلا نبدأ</string>
+    <string name="plan_start_later">بعدين</string>
+    <string name="plan_code_missing">كود الجيم مش موجود في مجلد البيانات</string>
+
+    <!-- Notifications -->
+    <string name="plan_channel_name">تنبيه الخطط</string>
+    <string name="plan_notify_text">فاضل %1$s دقيقة على «%2$s»</string>
+    <string name="plan_notify_late_text">ميعاد «%1$s» جه</string>
+
     <!-- Settings -->
     <string name="settings_label">حسابك</string>
     <string name="settings_title">الإعدادات</string>
@@ -63,7 +118,7 @@
     <!-- Progress -->
 
     <!-- Settings dialogs -->
-    <string name="about_title">عن التطبيق</string>
+    <string name="about_title">عن %1$s</string>
     <string name="about_version">الإصدار %1$s</string>
     <string name="about_counts">%1$s تمرين في المكتبة · %2$s أيام تمرين</string>
     <string name="about_data_folder">مجلد البيانات:
