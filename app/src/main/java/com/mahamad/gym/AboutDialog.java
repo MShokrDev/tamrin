@@ -34,8 +34,8 @@ public final class AboutDialog {
                     ArabicText.digits(version))));
         }
         content.addView(info(activity, ArabicText.format(activity, R.string.about_counts,
-                ArabicText.digits(data.exerciseCount()),
-                ArabicText.digits(data.trainingDaysCount()))));
+                ArabicText.digits(data.exerciseCount()))));
+        content.addView(info(activity, ArabicText.format(activity, R.string.about_purpose)));
 
         TextView close = UiKit.text(activity, ArabicText.format(activity, R.string.dialog_close),
                 Dimens.BUTTON_TEXT_SIZE, Design.TEXT_ON_LIGHT, Design.BOLD);
