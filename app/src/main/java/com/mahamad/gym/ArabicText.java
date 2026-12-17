@@ -86,6 +86,17 @@ public final class ArabicText {
         return trimmed.substring(ALTERNATIVE_PREFIX.length()).trim();
     }
 
+    /**
+     * How many exercises: a word next to the number, never a bare digit, so a
+     * heading cannot be read as ten times the count.
+     */
+    public static String exerciseCount(Context context, int count) {
+        if (count == 1) return context.getString(R.string.library_count_one);
+        if (count == 2) return context.getString(R.string.library_count_two);
+        int res = count >= 3 && count <= 10 ? R.string.library_count_few : R.string.library_count_many;
+        return context.getString(res, digits(count));
+    }
+
     /** "سحب أرضي، سحب بنش": names in one line, separated by an Arabic comma. */
     public static String join(Context context, String[] names) {
         StringBuilder text = new StringBuilder();

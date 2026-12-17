@@ -43,7 +43,10 @@
     <string name="library_title">التمارين</string>
     <string name="library_subtitle">%1$s تمرين</string>
     <string name="library_note">تحت كل عضلة اختيارات: تختار واحد منها في الجلسة</string>
-    <string name="library_header_count">%1$s · %2$s</string>
+    <string name="library_count_one">تمرين واحد</string>
+    <string name="library_count_two">تمرينين</string>
+    <string name="library_count_few">%1$s تمارين</string>
+    <string name="library_count_many">%1$s تمرين</string>
     <string name="library_also">بيشتغل عليها كمان: %1$s</string>
 
     <!-- Settings -->

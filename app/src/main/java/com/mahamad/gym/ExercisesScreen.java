@@ -46,8 +46,9 @@ public final class ExercisesScreen {
     private static void addMuscle(final Activity activity, final DataStore data,
                                   final Navigation navigation, LinearLayout body,
                                   Models.Muscle muscle) {
-        body.addView(UiKit.text(activity, withCount(activity, muscle.arabicName, muscle.exerciseCount()),
-                        Dimens.LIBRARY_MUSCLE_SIZE, Design.TEXT_PRIMARY, Design.BOLD),
+        body.addView(headingRow(activity, muscle.arabicName, muscle.exerciseCount(),
+                        Dimens.LIBRARY_MUSCLE_SIZE, Design.TEXT_PRIMARY, Design.BOLD,
+                        Dimens.LIBRARY_MUSCLE_SIZE - 3f),
                 UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
                         Design.dp(activity, Dimens.LIBRARY_MUSCLE_HEIGHT),
                         Dimens.LIBRARY_MUSCLE_TOP_GAP));
@@ -60,8 +61,9 @@ public final class ExercisesScreen {
     private static void addPart(final Activity activity, final DataStore data,
                                 final Navigation navigation, LinearLayout body,
                                 Models.MusclePart part) {
-        body.addView(UiKit.text(activity, withCount(activity, part.arabicName, part.exerciseCount()),
-                        Dimens.LIBRARY_PART_SIZE, Design.TEXT_MUTED, Design.MEDIUM),
+        body.addView(headingRow(activity, part.arabicName, part.exerciseCount(),
+                        Dimens.LIBRARY_PART_SIZE, Design.TEXT_MUTED, Design.MEDIUM,
+                        Dimens.LIBRARY_PART_SIZE - 1f),
                 UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
                         Design.dp(activity, Dimens.LIBRARY_PART_HEIGHT),
                         Dimens.LIBRARY_PART_TOP_GAP));
@@ -100,10 +102,19 @@ public final class ExercisesScreen {
                 ArabicText.leftToRight(ArabicText.digits(exercise.defaultReps)));
     }
 
-    /** "الصدر · ٨": the name, then how many exercises train it. */
-    private static CharSequence withCount(Activity activity, String name, int count) {
-        return ArabicText.format(activity, R.string.library_header_count, name,
-                ArabicText.digits(count));
+    /**
+     * A heading line: the name at the right, and at the far end how many exercises
+     * train it, written as "٦ تمارين" so it can never be read as a bigger number.
+     */
+    private static LinearLayout headingRow(Activity activity, String name, int count,
+                                           float nameSize, int nameColor,
+                                           android.graphics.Typeface nameType, float countSize) {
+        LinearLayout row = UiKit.horizontalRow(activity);
+        row.addView(UiKit.text(activity, name, nameSize, nameColor, nameType),
+                UiKit.layoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        row.addView(UiKit.text(activity, ArabicText.exerciseCount(activity, count),
+                countSize, Design.TEXT_MUTED, Design.REGULAR));
+        return row;
     }
 
     private static String[] names(List<Models.Exercise> exercises) {
