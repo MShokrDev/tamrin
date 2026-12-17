@@ -89,6 +89,8 @@ public final class Movements {
         add("stiff-leg-deadlift", "stiff-leg-deadlift");
         add("cable-seated-twist", "cable-seated-twist");
         add("dumbbell-side-bend", "dumbbell-side-bend");
+        add("barbell-curl", "barbell-curl");
+        add("upright-row", "upright-row");
     }
 
     private Movements() {}

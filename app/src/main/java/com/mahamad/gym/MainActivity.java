@@ -211,7 +211,7 @@ public class MainActivity extends Activity implements Navigation {
                 level = 0;
                 levelGroup = null;
                 levelPart = null;
-                setContent(HomeScreen.create(this, data, this, ArabicText.todayDayIndex()));
+                setContent(HomeScreen.create(this, data, this));
                 break;
         }
         highlightTab(tab);

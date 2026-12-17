@@ -11,12 +11,7 @@ public final class HomeScreen {
 
     private HomeScreen() {}
 
-    /**
-     * @param todayIndex index into {@link ArabicText#DAY_CODES} for today, used only
-     *                   to pick the training day the header's start action runs
-     */
-    public static View create(Activity activity, DataStore data, Navigation navigation,
-                              int todayIndex) {
-        return CatalogScreen.home(activity, data, navigation, data.todayOrNextDay(todayIndex));
+    public static View create(Activity activity, DataStore data, Navigation navigation) {
+        return CatalogScreen.home(activity, data, navigation);
     }
 }

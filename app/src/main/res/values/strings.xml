@@ -11,14 +11,12 @@
     <string name="home_label">كل التمارين</string>
     <string name="resume_row">عندك تمرين ناقص</string>
     <string name="resume_row_action">كمّله ›</string>
-    <string name="button_start_workout">ابدأ تمرين النهارده</string>
 
     <!-- Shared row text -->
     <string name="row_sets_reps">%1$s مجموعات × %2$s</string>
     <string name="value_unknown">—</string>
 
     <!-- Workout -->
-    <string name="workout_title_of_day">تمرين %1$s</string>
     <string name="workout_resumed_note">كمّل تمرين ناقص — المجموعات اللي خلصتها محفوظة</string>
     <string name="workout_counter">التمرين %1$s من %2$s</string>
     <string name="workout_meta">%1$s · %2$s · %3$s مجموعات</string>

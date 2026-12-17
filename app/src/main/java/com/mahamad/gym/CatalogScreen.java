@@ -17,30 +17,16 @@ public final class CatalogScreen {
 
     private CatalogScreen() {}
 
-    /**
-     * Home: the groups only, with the way back into an unfinished workout.
-     *
-     * @param day the training day whose session the header can start, or null when
-     *            the plan has none, in which case the header carries no action
-     */
+    /** Home: the groups only, with the way back into an unfinished workout. */
     public static View home(final Activity activity, final DataStore data,
-                            final Navigation navigation, final Models.TrainingDay day) {
+                            final Navigation navigation) {
         UiKit.Screen screen = UiKit.scrollingScreen(activity, Dimens.LIBRARY_TOP_PADDING);
 
-        boolean startable = day != null && !day.items.isEmpty();
         screen.body.addView(UiKit.header(activity,
                 ArabicText.format(activity, R.string.home_label),
                 ArabicText.format(activity, R.string.library_title),
                 ArabicText.format(activity, R.string.library_subtitle,
-                        ArabicText.digits(data.exerciseCount())),
-                startable ? ArabicText.format(activity, R.string.button_start_workout) : null,
-                startable ? new View.OnClickListener() {
-                    @Override public void onClick(View view) {
-                        navigation.openWorkout(WorkoutSession.of(day.items, 0,
-                                ArabicText.format(activity, R.string.workout_title_of_day,
-                                        day.arabicName)));
-                    }
-                } : null));
+                        ArabicText.digits(data.exerciseCount()))));
         screen.body.addView(UiKit.text(activity,
                         ArabicText.format(activity, R.string.library_note),
                         Dimens.LIBRARY_NOTE_SIZE, Design.TEXT_MUTED, Design.REGULAR),
