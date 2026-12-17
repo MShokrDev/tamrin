@@ -41,13 +41,8 @@ public final class AboutDialog {
         content.addView(info(activity, ArabicText.format(activity, R.string.about_purpose)));
         content.addView(credit(activity));
 
-        TextView close = UiKit.text(activity, ArabicText.format(activity, R.string.dialog_close),
-                Dimens.BUTTON_TEXT_SIZE, Design.TEXT_ON_LIGHT, Design.BOLD);
-        close.setGravity(Gravity.CENTER);
-        close.setBackground(UiKit.roundedBackground(activity, Dimens.DIALOG_CLOSE_HEIGHT / 2f,
-                Design.TEXT_PRIMARY));
-        close.setClickable(true);
-        close.setFocusable(true);
+        TextView close = Buttons.primary(activity,
+                ArabicText.format(activity, R.string.dialog_close));
         close.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
                 dialog.dismiss();

@@ -434,8 +434,10 @@ public class MainActivity extends Activity implements Navigation {
             leaveWorkout();
             return;
         }
+        // The exercise screen is the whole screen, whether the workout came from a plan
+        // or from the library: he is training on it either way.
         setContent(WorkoutScreen.create(this, data, this, session, closesBackToPart(session)),
-                session.fromPlan());
+                true);
         highlightTab(TAB_HOME);
     }
 
