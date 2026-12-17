@@ -60,11 +60,6 @@ public final class GymCode {
         return card;
     }
 
-    /** True when the picture is on the device and readable. */
-    public static boolean hasPicture(DataStore data) {
-        return picture(data) != null;
-    }
-
     private static Bitmap picture(DataStore data) {
         InputStream in = data.openImage(FILE_NAME);
         if (in == null) return null;

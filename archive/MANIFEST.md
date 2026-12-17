@@ -33,3 +33,4 @@ removed can be put back later instead of being rebuilt from memory.
    table records.
 2. Re-add the wiring named in the table and in that folder's `NOTES.md`.
 3. Build. Nothing else has to change.
+| The settings switch (`UiKit.ToggleView`) that was drawn but never shown or wired | 2026-12-17 | nothing: it had no caller, and `SettingsScreen` uses the drawing chooser instead | `toggle-switch/` |

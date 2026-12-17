@@ -18,11 +18,6 @@ public final class ArabicText {
     /** Weekday codes in the order the training week is written, Saturday first. */
     public static final String[] DAY_CODES = {"sat", "sun", "mon", "tue", "wed", "thu", "fri"};
 
-    private static final int[] DAY_LETTER_RES = {
-            R.string.day_letter_sat, R.string.day_letter_sun, R.string.day_letter_mon,
-            R.string.day_letter_tue, R.string.day_letter_wed, R.string.day_letter_thu,
-            R.string.day_letter_fri};
-
     private static final String[] FULL_DAY_NAMES = {
             "saturday", "sunday", "monday", "tuesday", "wednesday", "thursday", "friday"};
 
@@ -63,14 +58,6 @@ public final class ArabicText {
         return digits(String.valueOf(value));
     }
 
-    /** "67.5" -> "٦٧.٥", "68" -> "٦٨": a whole number loses its trailing zero. */
-    public static String decimal(double value) {
-        String text = Math.abs(value - Math.rint(value)) < 0.05
-                ? String.valueOf((long) Math.rint(value))
-                : String.format(java.util.Locale.US, "%.1f", value);
-        return digits(text);
-    }
-
     /** Wraps a value in left-to-right marks so ranges such as 10-12 keep their order. */
     public static String leftToRight(String value) {
         return "\u200E" + value + "\u200E";
@@ -105,16 +92,6 @@ public final class ArabicText {
         return context.getString(res, digits(count));
     }
 
-    /** "سحب أرضي، سحب بنش": names in one line, separated by an Arabic comma. */
-    public static String join(Context context, String[] names) {
-        StringBuilder text = new StringBuilder();
-        for (String name : names) {
-            if (text.length() > 0) text.append("، ");
-            text.append(name);
-        }
-        return text.toString();
-    }
-
     public static String equipment(Context context, String code) {
         int res = equipmentRes(code);
         return res == 0 ? safe(code) : context.getString(res);
@@ -130,11 +107,6 @@ public final class ArabicText {
             case "bodyweight": return R.string.equipment_bodyweight;
             default: return 0;
         }
-    }
-
-    public static String dayLetter(Context context, String code) {
-        int index = indexOfDay(code);
-        return index < 0 ? safe(code) : context.getString(DAY_LETTER_RES[index]);
     }
 
     /**
@@ -199,13 +171,6 @@ public final class ArabicText {
         String suffix = context.getString(hour < 12 ? R.string.time_am : R.string.time_pm);
         return digits(shownHour) + ":" + digits(String.format(Locale.US, "%02d", minute))
                 + " " + suffix;
-    }
-
-    /** "١٧ ديسمبر" */
-    public static String dayMonth(Context context, String isoDate) {
-        DateParts parts = DateParts.parse(isoDate);
-        if (parts == null) return safe(isoDate);
-        return digits(parts.day) + " " + context.getString(MONTH_RES[parts.month - 1]);
     }
 
     private static String safe(String value) {

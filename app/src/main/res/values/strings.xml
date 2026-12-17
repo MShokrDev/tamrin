@@ -56,8 +56,6 @@
     <string name="plan_notifications_off">الإشعارات مقفولة، فمش هنقدر ننبهك</string>
     <string name="plan_notify_late">التنبيه ممكن يتأخر، النظام مش سامح بتنبيه دقيق</string>
     <string name="plan_passed">فات ميعاده</string>
-    <string name="plan_missed">كان المفروض ننبهك ومحصلش، التطبيق كان مقفول</string>
-    <string name="plan_exercise_count">%1$s في الخطة</string>
     <string name="time_am">ص</string>
     <string name="time_pm">م</string>
 
@@ -136,14 +134,6 @@
     <string name="equipment_barbell">بار</string>
     <string name="equipment_bodyweight">وزن الجسم</string>
 
-    <!-- Weekday letters for the training-day chips -->
-    <string name="day_letter_sat">س</string>
-    <string name="day_letter_sun">ح</string>
-    <string name="day_letter_mon">ن</string>
-    <string name="day_letter_tue">ث</string>
-    <string name="day_letter_wed">ر</string>
-    <string name="day_letter_thu">خ</string>
-    <string name="day_letter_fri">ج</string>
 
     <!-- Weekday names -->
     <string name="day_sat">السبت</string>

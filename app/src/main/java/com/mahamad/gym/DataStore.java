@@ -112,10 +112,6 @@ public final class DataStore {
         return null;
     }
 
-    public android.content.Context context() {
-        return context;
-    }
-
     /** The weight he last used for this exercise, or null when he never set one. */
     public File dataFolder() {
         return dataFolder;
@@ -152,10 +148,6 @@ public final class DataStore {
             }
         }
         return trainingDays.isEmpty() ? null : trainingDays.get(0);
-    }
-
-    public boolean isToday(Models.TrainingDay day, int todayIndex) {
-        return day != null && ArabicText.indexOfDay(day.dayCode) == todayIndex;
     }
 
     // ---------------------------------------------------------- progress maths

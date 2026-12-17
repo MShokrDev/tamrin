@@ -76,10 +76,6 @@ public final class WorkoutSession {
         return resumed;
     }
 
-    public void markResumed() {
-        resumed = true;
-    }
-
     /** One-based position of the exercise on screen. */
     public int position() {
         return index + 1;

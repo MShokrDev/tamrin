@@ -44,12 +44,6 @@ public final class Dimens {
     public static final int LIBRARY_ROW_HEIGHT = 69;
     public static final int LIBRARY_TILE_SIZE = 44;
     public static final float LIBRARY_TILE_RADIUS = 14f;
-    public static final int LIBRARY_MUSCLE_HEIGHT = 34;
-    public static final float LIBRARY_MUSCLE_TOP_GAP = 20f;
-    public static final float LIBRARY_MUSCLE_SIZE = 16f;
-    public static final int LIBRARY_PART_HEIGHT = 26;
-    public static final float LIBRARY_PART_TOP_GAP = 8f;
-    public static final float LIBRARY_PART_SIZE = 12.5f;
     public static final int RESUME_ROW_HEIGHT = 56;
     public static final float RESUME_ROW_TOP_GAP = 14f;
     public static final float RESUME_ROW_RADIUS = 16f;
@@ -58,12 +52,6 @@ public final class Dimens {
     public static final float LIBRARY_NOTE_SIZE = 12f;
     public static final int LIBRARY_NOTE_HEIGHT = 20;
     public static final float LIBRARY_NOTE_TOP_GAP = 6f;
-    public static final float LIBRARY_ALSO_SIZE = 11.5f;
-    public static final int LIBRARY_ALSO_HEIGHT = 32;
-    public static final float LIBRARY_ALSO_TOP_GAP = 4f;
-    public static final int LIBRARY_SECTION_HEADER_HEIGHT = 38;
-    public static final float LIBRARY_SECTION_HEADER_GAP = 10f;
-    public static final int LIBRARY_SECTION_HEADER_SIZE = 13;
 
     // Primary action button
     public static final int BUTTON_HEIGHT = 58;
@@ -80,8 +68,6 @@ public final class Dimens {
     public static final float STAT_SEPARATOR_HEIGHT_RATIO = 0.42f;
 
     // Home
-    public static final float HOME_TOP_PADDING = 33f;
-    public static final float HOME_HEADER_LIST_GAP = 22.5f;
 
     // Workout
     public static final float WORKOUT_TOP_PADDING = 20.5f;
@@ -135,9 +121,6 @@ public final class Dimens {
     public static final float SETTINGS_SECTION_SIZE = 13f;
     public static final float SETTINGS_GENERAL_SECTION_TOP = 13f;
     public static final float SETTINGS_GENERAL_SECTION_BOTTOM = 10f;
-    public static final int TOGGLE_WIDTH = 45;
-    public static final int TOGGLE_HEIGHT = 28;
-    public static final float TOGGLE_KNOB_INSET = 2.5f;
 
     // Number input dialog
 
@@ -175,7 +158,6 @@ public final class Dimens {
     public static final float PLAN_INPUT_PADDING = 16f;
     public static final float PLAN_ERROR_SIZE = 12f;
     public static final float PLAN_ERROR_TOP_GAP = 8f;
-    public static final int PLAN_STEP_ROW_HEIGHT = 58;
     public static final int PLAN_EXERCISE_ROW_HEIGHT = 56;
     public static final float PLAN_EXERCISE_NAME_SIZE = 15f;
     public static final int PLAN_SMALL_BUTTON_WIDTH = 52;
@@ -191,7 +173,6 @@ public final class Dimens {
     public static final float PLAN_CODE_RADIUS = 20f;
     public static final float PLAN_CODE_PADDING = 10f;
     public static final float PLAN_QR_TEXT_SIZE = 13f;
-    public static final float PLAN_QR_HINT_SIZE = 11f;
     public static final float PLAN_START_NAME_SIZE = 20f;
     public static final float PLAN_START_GAP = 18f;
     public static final float PLAN_START_COUNT_SIZE = 13f;
