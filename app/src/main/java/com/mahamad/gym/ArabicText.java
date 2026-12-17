@@ -1,0 +1,243 @@
+package com.mahamad.gym;
+
+import android.content.Context;
+
+import java.util.Calendar;
+import java.util.Locale;
+
+/**
+ * Arabic text helpers: string lookup with Arabic-Indic digits, data-code to
+ * label mapping, and dates written the way the design writes them.
+ */
+public final class ArabicText {
+
+    private static final char[] ARABIC_DIGITS = {
+            '\u0660', '\u0661', '\u0662', '\u0663', '\u0664',
+            '\u0665', '\u0666', '\u0667', '\u0668', '\u0669'};
+
+    /** Weekday codes in the order the training week is written, Saturday first. */
+    public static final String[] DAY_CODES = {"sat", "sun", "mon", "tue", "wed", "thu", "fri"};
+
+    private static final int[] DAY_LETTER_RES = {
+            R.string.day_letter_sat, R.string.day_letter_sun, R.string.day_letter_mon,
+            R.string.day_letter_tue, R.string.day_letter_wed, R.string.day_letter_thu,
+            R.string.day_letter_fri};
+
+    private static final String[] FULL_DAY_NAMES = {
+            "saturday", "sunday", "monday", "tuesday", "wednesday", "thursday", "friday"};
+
+    private static final int[] DAY_NAME_RES = {
+            R.string.day_sat, R.string.day_sun, R.string.day_mon, R.string.day_tue,
+            R.string.day_wed, R.string.day_thu, R.string.day_fri};
+
+    private static final int[] MONTH_RES = {
+            R.string.month_1, R.string.month_2, R.string.month_3, R.string.month_4,
+            R.string.month_5, R.string.month_6, R.string.month_7, R.string.month_8,
+            R.string.month_9, R.string.month_10, R.string.month_11, R.string.month_12};
+
+    private ArabicText() {}
+
+    /** Looks a string up and converts every Western digit in it to Arabic-Indic. */
+    public static String format(Context context, int stringRes, Object... args) {
+        String text = args.length == 0
+                ? context.getString(stringRes)
+                : context.getString(stringRes, args);
+        return digits(text);
+    }
+
+    public static String digits(String value) {
+        if (value == null) return "";
+        StringBuilder out = new StringBuilder(value.length());
+        for (int i = 0; i < value.length(); i++) {
+            char ch = value.charAt(i);
+            if (ch >= '0' && ch <= '9') {
+                out.append(ARABIC_DIGITS[ch - '0']);
+            } else {
+                out.append(ch);
+            }
+        }
+        return out.toString();
+    }
+
+    public static String digits(int value) {
+        return digits(String.valueOf(value));
+    }
+
+    /** "67.5" -> "٦٧.٥", "68" -> "٦٨": a whole number loses its trailing zero. */
+    public static String decimal(double value) {
+        String text = Math.abs(value - Math.rint(value)) < 0.05
+                ? String.valueOf((long) Math.rint(value))
+                : String.format(java.util.Locale.US, "%.1f", value);
+        return digits(text);
+    }
+
+    /** Wraps a value in left-to-right marks so ranges such as 10-12 keep their order. */
+    public static String leftToRight(String value) {
+        return "\u200E" + value + "\u200E";
+    }
+
+    private static final String ALTERNATIVE_PREFIX = "بديل:";
+    private static final String PARENTHESIS_PATTERN = "\\s*\\([^)]*\\)";
+
+    /** Drops the pack's "بديل:" prefix so a choice reads as a plain exercise name. */
+    public static String withoutAlternativePrefix(String arabicName) {
+        if (arabicName == null) return "";
+        String trimmed = arabicName.trim();
+        if (!trimmed.startsWith(ALTERNATIVE_PREFIX)) return trimmed;
+        return trimmed.substring(ALTERNATIVE_PREFIX.length()).trim();
+    }
+
+    /** Compares exercise names, ignoring the "(لات)" style notes the pack adds. */
+    public static boolean sameExerciseName(String first, String second) {
+        return normaliseExerciseName(first).equals(normaliseExerciseName(second));
+    }
+
+    private static String normaliseExerciseName(String name) {
+        if (name == null) return "";
+        return withoutAlternativePrefix(name).replaceAll(PARENTHESIS_PATTERN, "").trim();
+    }
+
+    /** Label for one option in the exercise chooser. */
+    public static String choiceLabel(String arabicName) {
+        return withoutAlternativePrefix(arabicName);
+    }
+
+    public static String muscle(Context context, String code) {
+        int res = muscleRes(code);
+        return res == 0 ? safe(code) : context.getString(res);
+    }
+
+    public static String equipment(Context context, String code) {
+        int res = equipmentRes(code);
+        return res == 0 ? safe(code) : context.getString(res);
+    }
+
+    private static int muscleRes(String code) {
+        if (code == null) return 0;
+        switch (code) {
+            case "chest": return R.string.muscle_chest;
+            case "back": return R.string.muscle_back;
+            case "shoulders": return R.string.muscle_shoulders;
+            case "arms": return R.string.muscle_arms;
+            case "legs": return R.string.muscle_legs;
+            case "abs": return R.string.muscle_abs;
+            default: return 0;
+        }
+    }
+
+    private static int equipmentRes(String code) {
+        if (code == null) return 0;
+        switch (code) {
+            case "machine": return R.string.equipment_machine;
+            case "cable": return R.string.equipment_cable;
+            case "dumbbell": return R.string.equipment_dumbbell;
+            case "barbell": return R.string.equipment_barbell;
+            case "bodyweight": return R.string.equipment_bodyweight;
+            default: return 0;
+        }
+    }
+
+    public static String dayLetter(Context context, String code) {
+        int index = indexOfDay(code);
+        return index < 0 ? safe(code) : context.getString(DAY_LETTER_RES[index]);
+    }
+
+    /**
+     * Accepts either the short code ("mon") or the full English day name
+     * ("monday"), because the plan file may use either.
+     */
+    public static String normaliseDayCode(String rawCode) {
+        if (rawCode == null) return "";
+        String code = rawCode.trim().toLowerCase(Locale.US);
+        int index = indexOfDay(code);
+        if (index >= 0) return DAY_CODES[index];
+        for (int i = 0; i < FULL_DAY_NAMES.length; i++) {
+            if (FULL_DAY_NAMES[i].equals(code)) return DAY_CODES[i];
+        }
+        return code;
+    }
+
+    public static int indexOfDay(String code) {
+        if (code == null) return -1;
+        for (int i = 0; i < DAY_CODES.length; i++) {
+            if (DAY_CODES[i].equals(code)) return i;
+        }
+        return -1;
+    }
+
+    /** Index into {@link #DAY_CODES} for a {@link Calendar#DAY_OF_WEEK} value. */
+    public static int dayIndexForCalendar(int calendarDayOfWeek) {
+        switch (calendarDayOfWeek) {
+            case Calendar.SATURDAY: return 0;
+            case Calendar.SUNDAY: return 1;
+            case Calendar.MONDAY: return 2;
+            case Calendar.TUESDAY: return 3;
+            case Calendar.WEDNESDAY: return 4;
+            case Calendar.THURSDAY: return 5;
+            default: return 6;
+        }
+    }
+
+    public static int todayDayIndex() {
+        return dayIndexForCalendar(Calendar.getInstance().get(Calendar.DAY_OF_WEEK));
+    }
+
+    /** Today as yyyy-MM-dd, the format history.json uses. */
+    public static String todayIso() {
+        Calendar now = Calendar.getInstance();
+        return String.format(Locale.US, "%04d-%02d-%02d",
+                now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH));
+    }
+
+    /** "الخميس ١٧ ديسمبر" */
+    public static String longDate(Context context, String isoDate) {
+        DateParts parts = DateParts.parse(isoDate);
+        if (parts == null) return safe(isoDate);
+        String weekday = context.getString(DAY_NAME_RES[parts.weekdayIndex]);
+        return weekday + " " + digits(parts.day) + " " + context.getString(MONTH_RES[parts.month - 1]);
+    }
+
+    /** "١٧ ديسمبر" */
+    public static String dayMonth(Context context, String isoDate) {
+        DateParts parts = DateParts.parse(isoDate);
+        if (parts == null) return safe(isoDate);
+        return digits(parts.day) + " " + context.getString(MONTH_RES[parts.month - 1]);
+    }
+
+    private static String safe(String value) {
+        return value == null ? "" : value;
+    }
+
+    /** Year, month, day and weekday of an ISO date. */
+    private static final class DateParts {
+        final int year;
+        final int month;
+        final int day;
+        final int weekdayIndex;
+
+        private DateParts(int year, int month, int day, int weekdayIndex) {
+            this.year = year;
+            this.month = month;
+            this.day = day;
+            this.weekdayIndex = weekdayIndex;
+        }
+
+        static DateParts parse(String isoDate) {
+            if (isoDate == null) return null;
+            String[] fields = isoDate.trim().split("-");
+            if (fields.length != 3) return null;
+            try {
+                int year = Integer.parseInt(fields[0]);
+                int month = Integer.parseInt(fields[1]);
+                int day = Integer.parseInt(fields[2]);
+                if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+                Calendar calendar = Calendar.getInstance();
+                calendar.set(year, month - 1, day);
+                return new DateParts(year, month, day,
+                        dayIndexForCalendar(calendar.get(Calendar.DAY_OF_WEEK)));
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+    }
+}
