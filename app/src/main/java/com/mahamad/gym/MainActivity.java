@@ -36,7 +36,7 @@ public class MainActivity extends Activity implements Navigation {
         data = new DataStore(this);
         setUpWindow();
         setContentView(buildRoot());
-        if (!restoreWorkout()) showTab(TAB_HOME);
+        showTab(TAB_HOME);
     }
 
     @Override protected void onResume() {
@@ -146,7 +146,14 @@ public class MainActivity extends Activity implements Navigation {
      * Shows the workout, or its closing screen once it is finished. A finished
      * session is written to history.json exactly once, here.
      */
-    /** Picks up a workout the app was closed in the middle of, with the sets already done. */
+    @Override public void openSavedWorkout() {
+        if (!restoreWorkout()) goHome();
+    }
+
+    /**
+     * Picks up a workout the app was closed in the middle of, with the sets already
+     * done. Only ever called from home's continue row, never on launch.
+     */
     private boolean restoreWorkout() {
         WorkoutSession restored = WorkoutSession.restore(data.savedWorkout(), data);
         if (restored == null || restored.isFinished()) {

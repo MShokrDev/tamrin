@@ -9,6 +9,8 @@
 
     <!-- Home -->
     <string name="home_label">كل التمارين</string>
+    <string name="resume_row">عندك تمرين ناقص</string>
+    <string name="resume_row_action">كمّله ›</string>
     <string name="button_start_workout">ابدأ تمرين النهارده</string>
 
     <!-- Shared row text -->

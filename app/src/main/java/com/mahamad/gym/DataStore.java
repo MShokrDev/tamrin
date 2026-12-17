@@ -167,6 +167,12 @@ public final class DataStore {
         return readText(WORKOUT_FILE);
     }
 
+    /** True when a workout was left unfinished, so home can offer to continue it. */
+    public boolean hasSavedWorkout() {
+        String saved = savedWorkout();
+        return saved != null && !saved.trim().isEmpty();
+    }
+
     public void saveWorkout(String json) {
         writeText(WORKOUT_FILE, json);
     }

@@ -10,5 +10,8 @@ public interface Navigation {
 
     void openWorkout(WorkoutSession session);
 
+    /** Opens the workout the app was closed in the middle of, if there is one. */
+    void openSavedWorkout();
+
     void goHome();
 }

@@ -50,6 +50,11 @@ public final class Dimens {
     public static final int LIBRARY_PART_HEIGHT = 26;
     public static final float LIBRARY_PART_TOP_GAP = 8f;
     public static final float LIBRARY_PART_SIZE = 12.5f;
+    public static final int RESUME_ROW_HEIGHT = 56;
+    public static final float RESUME_ROW_TOP_GAP = 14f;
+    public static final float RESUME_ROW_RADIUS = 16f;
+    public static final float RESUME_ROW_PADDING = 16f;
+    public static final float RESUME_ROW_TEXT_SIZE = 14f;
     public static final float LIBRARY_NOTE_SIZE = 12f;
     public static final int LIBRARY_NOTE_HEIGHT = 20;
     public static final float LIBRARY_NOTE_TOP_GAP = 6f;
