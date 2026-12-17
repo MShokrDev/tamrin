@@ -145,6 +145,23 @@
     <string name="figure_code">بالكود</string>
     <string name="settings_figure_dialog">رسم الحركة</string>
     <string name="settings_about">عن التطبيق</string>
+    <string name="settings_update">تحديث التطبيق</string>
+    <string name="update_title">تحديث التطبيق</string>
+    <string name="update_installed">النسخة اللي عندك %1$s</string>
+    <string name="update_checking">بيتحقق…</string>
+    <string name="update_available">فيه نسخة %1$s</string>
+    <string name="update_current">أنت على أحدث نسخة</string>
+    <string name="update_failed">مقدرناش نتحقق، جرّب تاني بعدين</string>
+    <string name="update_never">لسه متحققناش</string>
+    <string name="update_check">تحقق من التحديث</string>
+    <string name="update_download">نزّل وثبّت</string>
+    <string name="update_later">بعدين</string>
+    <string name="update_downloading">بينزل… %1$s٪</string>
+    <string name="update_download_failed">النزول وقف، جرّب تاني</string>
+    <string name="update_allow_install">محتاج تسمح للتطبيق إنه يثبّت، وبعدين دوس نزّل وثبّت تاني</string>
+    <string name="update_mode_row">طريقة التحديث</string>
+    <string name="update_mode_auto">تلقائي</string>
+    <string name="update_mode_manual">يدوي</string>
 
 
     <!-- Exercise chooser -->

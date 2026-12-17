@@ -4,7 +4,9 @@ A small, offline Android app for the gym: an exercise library by muscle, the pla
 himself, and a workout he can start any time, in Arabic, with every exercise figure drawn in code
 or shown from a GIF.
 
-- No account, no network, no analytics. The app is one activity and plain Java.
+- No account, no analytics. The app is one activity and plain Java. The one thing that touches
+  the network is the update check: a single HTTPS GET to this repo's public releases, no token, no
+  cookies, and nothing sent about him.
 - Every exercise drawing is either a GIF from the bundled pack or a stick figure drawn on a
   `Canvas`; the account screen switches between the two and remembers the choice.
 - All content is data, not code: `app/src/main/assets/data/` holds `exercises.json`,

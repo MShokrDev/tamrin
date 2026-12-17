@@ -90,6 +90,23 @@ public class MainActivity extends Activity implements Navigation {
             showTab(activeTab);
         }
         maybeShowPlanStart();
+        maybeCheckForUpdates();
+    }
+
+    /**
+     * The automatic update check: at most once every few hours, off the main
+     * thread, and silent when it fails. It never blocks a screen.
+     */
+    private void maybeCheckForUpdates() {
+        if (!UpdateChecker.autoCheckDue(data.settings(), System.currentTimeMillis())) return;
+        UpdateChecker.checkInBackground(this, data, new Runnable() {
+            @Override public void run() {
+                if (activeTab == TAB_ACCOUNT && !showingWorkout && !showingEditor
+                        && !showingPlanStart && !showingPlanDetails) {
+                    showTab(TAB_ACCOUNT);
+                }
+            }
+        });
     }
 
     /**

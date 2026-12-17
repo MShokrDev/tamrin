@@ -556,6 +556,9 @@ public final class DataStore {
             result.figureMode = object.optString("figure", Models.Settings.FIGURE_IMAGES);
             result.leadMinutes = object.optInt("lead", Models.Settings.DEFAULT_LEAD_MINUTES);
             result.dataVersion = object.optInt("dataVersion", 0);
+            result.updateMode = object.optString("updateMode", Models.Settings.UPDATE_AUTO);
+            result.lastCheckMs = object.optLong("lastCheck", 0);
+            result.skippedVersion = object.optString("skippedVersion", "");
         } catch (JSONException e) {
             Log.w(TAG, "bad " + SETTINGS_FILE, e);
         }
@@ -571,6 +574,9 @@ public final class DataStore {
             root.put("figure", settings.figureMode);
             root.put("lead", settings.leadMinutes);
             root.put("dataVersion", Math.max(settings.dataVersion, CATALOG_VERSION));
+            root.put("updateMode", settings.updateMode);
+            root.put("lastCheck", settings.lastCheckMs);
+            root.put("skippedVersion", settings.skippedVersion);
             writeText(SETTINGS_FILE, root.toString(JSON_INDENT));
         } catch (JSONException e) {
             Log.w(TAG, "could not save the settings", e);

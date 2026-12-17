@@ -11,6 +11,23 @@ public final class SettingsScreen {
 
     private SettingsScreen() {}
 
+    /** What the row under «تحديث التطبيق» says: the version, or what the last check found. */
+    private static CharSequence updateSummary(Activity activity) {
+        switch (UpdateState.status()) {
+            case UpdateState.CHECKING:
+                return ArabicText.format(activity, R.string.update_checking);
+            case UpdateState.AVAILABLE:
+                return ArabicText.format(activity, R.string.update_available,
+                        ArabicText.digits(UpdateState.version()));
+            case UpdateState.UP_TO_DATE:
+                return ArabicText.format(activity, R.string.update_current);
+            case UpdateState.FAILED:
+                return ArabicText.format(activity, R.string.update_failed);
+            default:
+                return ArabicText.format(activity, R.string.update_never);
+        }
+    }
+
     public static View create(final Activity activity, final DataStore data,
                               final Navigation navigation) {
         final UiKit.Screen screen = UiKit.scrollingScreen(activity, Dimens.SETTINGS_TOP_PADDING);
@@ -40,6 +57,15 @@ public final class SettingsScreen {
                                         navigation.openTab(Navigation.TAB_ACCOUNT);
                                     }
                                 });
+                    }
+                }));
+        screen.body.addView(UiKit.divider(activity));
+        screen.body.addView(editableRow(activity,
+                ArabicText.format(activity, R.string.settings_update),
+                updateSummary(activity),
+                new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        UpdateDialog.show(activity, data);
                     }
                 }));
         screen.body.addView(UiKit.divider(activity));

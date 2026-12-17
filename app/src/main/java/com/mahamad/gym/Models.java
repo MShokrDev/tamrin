@@ -108,8 +108,19 @@ public final class Models {
         /** How long before a plan the reminder comes, in minutes; 0 means at its time. */
         public static final int DEFAULT_LEAD_MINUTES = 15;
 
+        /** Check for a new build by itself, every few hours. */
+        public static final String UPDATE_AUTO = "auto";
+        /** Only check when he asks. */
+        public static final String UPDATE_MANUAL = "manual";
+
         /** The version of the bundled catalogue this device has taken. */
         public int dataVersion;
+
+        public String updateMode = UPDATE_AUTO;
+        /** When the last check finished, in millis; 0 when it never ran. */
+        public long lastCheckMs;
+        /** A version he answered «بعدين» to, so it is not offered again on its own. */
+        public String skippedVersion = "";
 
         public String figureMode = FIGURE_IMAGES;
         public int leadMinutes = DEFAULT_LEAD_MINUTES;
