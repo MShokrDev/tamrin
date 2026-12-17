@@ -1,16 +1,4 @@
 {
-  "weight_kg": 0,
-  "height_cm": 0,
-  "goal": "تنشيف العضل",
-  "workout_days": [
-    "sat",
-    "mon",
-    "tue",
-    "thu"
-  ],
-  "reminder": false,
   "figure": "images",
-  "language": "العربية",
-  "units": "كجم · سم",
   "version": "1.0"
 }
