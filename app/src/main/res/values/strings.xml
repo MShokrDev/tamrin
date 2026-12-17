@@ -5,7 +5,6 @@
 
     <!-- Bottom navigation -->
     <string name="nav_home">الرئيسية</string>
-    <string name="nav_progress">التقدم</string>
     <string name="nav_account">حسابي</string>
 
     <!-- Home -->
@@ -61,9 +60,6 @@
     <!-- Finished workout -->
 
     <!-- Progress -->
-    <string name="progress_label">اللي عملته</string>
-    <string name="progress_title">التقدم</string>
-    <string name="progress_by_muscle">تمارين لكل عضلة</string>
 
     <!-- Settings dialogs -->
     <string name="about_title">عن التطبيق</string>
