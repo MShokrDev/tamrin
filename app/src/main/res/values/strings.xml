@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">تمرين</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_progress">التقدم</string>
+    <string name="nav_history">السجل</string>
+    <string name="nav_account">حسابي</string>
+
+    <!-- Home -->
+    <string name="home_label_today">تمرين اليوم</string>
+    <string name="home_label_next">تمرينك القادم</string>
+    <string name="home_title_empty">لا توجد خطة</string>
+    <string name="home_subtitle_empty">أضف أيام التمرين في plan.json</string>
+    <string name="home_subtitle">%1$s · %2$s تمارين · %3$s دقيقة</string>
+    <string name="home_subtitle_without_duration">%1$s · %2$s تمارين</string>
+    <string name="button_start_workout">ابدأ التمرين</string>
+
+    <!-- Shared row text -->
+    <string name="row_sets_reps">%1$s مجموعات × %2$s</string>
+
+    <!-- Workout -->
+    <string name="workout_title_of_day">تمرين %1$s</string>
+    <string name="workout_resumed_note">كمّل تمرين ناقص — المجموعات اللي خلصتها محفوظة</string>
+    <string name="workout_counter">التمرين %1$s من %2$s</string>
+    <string name="workout_meta">%1$s · %2$s · %3$s مجموعات</string>
+    <string name="workout_next">التالي</string>
+    <string name="workout_last">آخر تمرين</string>
+    <string name="workout_no_next">ده آخر تمرين في اليوم</string>
+    <string name="workout_empty_title">لا توجد تمارين</string>
+    <string name="button_finish_set">أنهِ المجموعة</string>
+    <string name="action_skip_exercise">تخطّى التمرين</string>
+    <string name="stat_set">المجموعة</string>
+    <string name="stat_reps">التكرارات</string>
+    <string name="stat_seconds">ثانية</string>
+    <string name="stat_kg">كجم</string>
+    <string name="value_missing">—</string>
+
+    <!-- History -->
+    <string name="history_label">سجل التمارين</string>
+    <string name="history_title">السجل</string>
+    <string name="history_subtitle">%1$s تمرين هذا الشهر · %2$s</string>
+    <string name="history_total_hours">%1$s ساعة</string>
+    <string name="history_total_minutes">%1$s دقيقة</string>
+    <string name="history_session_meta">%1$s — %2$s تمارين · %3$s دقيقة</string>
+    <string name="history_empty">مفيش جلسات لسه. أول ما تخلّص تمرين هيتسجل هنا.</string>
+    <string name="stat_exercises">تمرين</string>
+    <string name="stat_hours">ساعة</string>
+    <string name="stat_minutes">دقيقة</string>
+    <string name="stat_average_minutes">دقيقة متوسط</string>
+
+    <!-- Exercise library -->
+    <string name="library_label">المكتبة</string>
+    <string name="library_title">التمارين</string>
+    <string name="library_subtitle">%1$s تمرين</string>
+
+    <!-- Settings -->
+    <string name="settings_label">حسابك</string>
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_subtitle">بياناتك وخطة التمرين</string>
+    <string name="settings_weight">الوزن</string>
+    <string name="settings_height">الطول</string>
+    <string name="settings_goal">الهدف</string>
+    <string name="settings_weight_value">%1$s كجم</string>
+    <string name="settings_height_value">%1$s سم</string>
+    <string name="settings_days">أيام التمرين</string>
+    <string name="settings_reminder_section">التذكير</string>
+    <string name="settings_reminder_row">تنبيه قبل التمرين</string>
+    <string name="settings_general">عام</string>
+    <string name="settings_figure_mode">رسم الحركة</string>
+    <string name="figure_images">الصور</string>
+    <string name="figure_code">بالكود</string>
+    <string name="settings_figure_dialog">رسم الحركة</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_units">الوحدات</string>
+    <string name="settings_about">عن التطبيق</string>
+
+
+    <!-- Exercise chooser -->
+    <string name="chooser_title">اختار التمرين</string>
+    <string name="chooser_hint">اختار النسخة اللي هتلعبها</string>
+    <string name="chooser_tag_original">الأصلي</string>
+    <string name="chooser_tag_alternative">البديل</string>
+    <string name="chooser_option_line">%1$s · %2$s</string>
+    <string name="workout_alternative_chosen">البديل: %1$s</string>
+    <string name="workout_alternative_original">الأصلي: %1$s</string>
+    <string name="workout_alternative_change">غيّر التمرين</string>
+
+    <!-- Weight -->
+    <string name="weight_decrease">−</string>
+    <string name="weight_increase">+</string>
+    <string name="weight_dialog_title">الوزن (كجم)</string>
+
+    <!-- Finished workout -->
+    <string name="finished_label">خلصت</string>
+    <string name="finished_title">تمام، خلصت التمرين</string>
+    <string name="finished_subtitle">%1$s · %2$s</string>
+    <string name="finished_sets">مجموعة</string>
+    <string name="finished_exercises">تمرين</string>
+    <string name="finished_minutes">دقيقة</string>
+    <string name="finished_done">تمام</string>
+    <string name="finished_logged">اتسجّل في السجل</string>
+
+    <!-- Progress -->
+    <string name="progress_label">اللي عملته</string>
+    <string name="progress_title">التقدم</string>
+    <string name="progress_subtitle">%1$s جلسة · %2$s تمرين</string>
+    <string name="progress_empty">لسه مفيش بيانات. خلّص أول تمرين وهتلاقي تقدمك هنا.</string>
+    <string name="progress_by_muscle">تمارين لكل عضلة</string>
+    <string name="progress_best_weight">أفضل وزن</string>
+    <string name="progress_sessions">جلسة</string>
+    <string name="progress_exercises">تمرين</string>
+    <string name="progress_minutes">دقيقة</string>
+    <string name="progress_no_weights">لسه مفيش أوزان متسجلة</string>
+
+    <!-- Settings dialogs -->
+    <string name="settings_weight_dialog">الوزن (كجم)</string>
+    <string name="settings_height_dialog">الطول (سم)</string>
+    <string name="settings_goal_dialog">الهدف</string>
+    <string name="goal_cut">تنشيف العضل</string>
+    <string name="goal_bulk">تضخيم</string>
+    <string name="goal_maintain">ثبات</string>
+    <string name="settings_save">حفظ</string>
+    <string name="settings_cancel">إلغاء</string>
+    <string name="settings_saved">اتحفظ</string>
+    <string name="reminder_permission_needed">لازم تسمح بالإشعارات عشان التذكير يشتغل</string>
+    <string name="reminder_on">التذكير اتظبط على أيام التمرين الساعة %1$s</string>
+    <string name="reminder_off">التذكير اتقفل</string>
+    <string name="about_title">عن التطبيق</string>
+    <string name="about_version">الإصدار %1$s</string>
+    <string name="about_counts">%1$s تمرين في المكتبة · %2$s أيام تمرين</string>
+    <string name="about_data_folder">مجلد البيانات:
+%1$s</string>
+    <string name="reminder_notification_title">النهاردة يوم تمرين</string>
+    <string name="reminder_notification_text">%1$s · افتح التطبيق وابدأ</string>
+
+    <!-- Session details -->
+    <string name="session_sets_value">%1$s مجموعات</string>
+    <string name="session_weight_value">%1$s كجم</string>
+
+    <!-- Session dialog -->
+    <string name="dialog_close">تمام</string>
+
+    <!-- Muscle groups (data codes) -->
+    <string name="muscle_chest">صدر</string>
+    <string name="muscle_back">ظهر</string>
+    <string name="muscle_shoulders">كتف</string>
+    <string name="muscle_arms">دراع</string>
+    <string name="muscle_legs">أرجل</string>
+    <string name="muscle_abs">بطن</string>
+
+    <!-- Equipment (data codes) -->
+    <string name="equipment_machine">جهاز</string>
+    <string name="equipment_cable">كابل</string>
+    <string name="equipment_dumbbell">دمبل</string>
+    <string name="equipment_barbell">بار</string>
+    <string name="equipment_bodyweight">وزن الجسم</string>
+
+    <!-- Weekday letters for the training-day chips -->
+    <string name="day_letter_sat">س</string>
+    <string name="day_letter_sun">ح</string>
+    <string name="day_letter_mon">ن</string>
+    <string name="day_letter_tue">ث</string>
+    <string name="day_letter_wed">ر</string>
+    <string name="day_letter_thu">خ</string>
+    <string name="day_letter_fri">ج</string>
+
+    <!-- Weekday names -->
+    <string name="day_sat">السبت</string>
+    <string name="day_sun">الأحد</string>
+    <string name="day_mon">الاثنين</string>
+    <string name="day_tue">الثلاثاء</string>
+    <string name="day_wed">الأربعاء</string>
+    <string name="day_thu">الخميس</string>
+    <string name="day_fri">الجمعة</string>
+
+    <!-- Months -->
+    <string name="month_1">يناير</string>
+    <string name="month_2">فبراير</string>
+    <string name="month_3">مارس</string>
+    <string name="month_4">أبريل</string>
+    <string name="month_5">مايو</string>
+    <string name="month_6">يونيو</string>
+    <string name="month_7">يوليو</string>
+    <string name="month_8">أغسطس</string>
+    <string name="month_9">سبتمبر</string>
+    <string name="month_10">أكتوبر</string>
+    <string name="month_11">نوفمبر</string>
+    <string name="month_12">ديسمبر</string>
+</resources>
