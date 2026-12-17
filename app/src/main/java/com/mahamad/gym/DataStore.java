@@ -320,6 +320,7 @@ public final class DataStore {
             plan.hour = json.optInt("hour", 0);
             plan.minute = json.optInt("minute", 0);
             plan.notifiedOn = json.optString("notifiedOn", "");
+            plan.dismissedOn = json.optString("dismissedOn", "");
             JSONArray ids = json.optJSONArray("exercises");
             if (ids != null) {
                 for (int j = 0; j < ids.length(); j++) {
@@ -348,6 +349,7 @@ public final class DataStore {
                 json.put("hour", plan.hour);
                 json.put("minute", plan.minute);
                 if (!plan.notifiedOn.isEmpty()) json.put("notifiedOn", plan.notifiedOn);
+            if (!plan.dismissedOn.isEmpty()) json.put("dismissedOn", plan.dismissedOn);
                 JSONArray ids = new JSONArray();
                 for (String id : plan.exerciseIds) ids.put(id);
                 json.put("exercises", ids);
@@ -440,6 +442,7 @@ public final class DataStore {
                 existing.exerciseIds.clear();
                 existing.exerciseIds.addAll(plan.exerciseIds);
                 existing.notifiedOn = "";
+                existing.dismissedOn = "";
                 updated++;
             }
         }
@@ -554,6 +557,7 @@ public final class DataStore {
             JSONObject object = new JSONObject(json);
             result.appVersion = object.optString("version", Models.Settings.DEFAULT_VERSION);
             result.figureMode = object.optString("figure", Models.Settings.FIGURE_IMAGES);
+            result.leadMinutes = object.optInt("lead", Models.Settings.DEFAULT_LEAD_MINUTES);
         } catch (JSONException e) {
             Log.w(TAG, "bad " + SETTINGS_FILE, e);
         }
@@ -567,6 +571,7 @@ public final class DataStore {
         try {
             JSONObject root = readJsonObjectOrEmpty(SETTINGS_FILE, null);
             root.put("figure", settings.figureMode);
+            root.put("lead", settings.leadMinutes);
             writeText(SETTINGS_FILE, root.toString(JSON_INDENT));
         } catch (JSONException e) {
             Log.w(TAG, "could not save the settings", e);

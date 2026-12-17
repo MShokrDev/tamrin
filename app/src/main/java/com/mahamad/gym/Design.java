@@ -23,6 +23,9 @@ public final class Design {
     public static final int TEXT_ON_LIGHT = 0xFF0E1116;
     public static final int CHEVRON = 0xFF4A525F;
 
+    /** The action colour: the one filled control that starts something (a plan, now). */
+    public static final int ACTION = 0xFF2F6BFF;
+
     /** The one destructive control in the app: deleting a plan. */
     public static final int DANGER = 0xFFE5484D;
 

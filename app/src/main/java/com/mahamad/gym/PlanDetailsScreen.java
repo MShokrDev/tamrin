@@ -25,7 +25,7 @@ public final class PlanDetailsScreen {
                 PlanTime.dueText(activity, plan)));
         screen.body.addView(UiKit.space(activity, Dimens.PLANS_LIST_TOP_GAP));
 
-        screen.body.addView(reminderRow(activity, plan));
+        screen.body.addView(reminderRow(activity, data, plan));
         screen.body.addView(UiKit.divider(activity));
         screen.body.addView(UiKit.valueRow(activity,
                 ArabicText.format(activity, R.string.plan_next_row),
@@ -68,9 +68,25 @@ public final class PlanDetailsScreen {
             }
         });
 
+        TextView start = UiKit.text(activity, ArabicText.format(activity, R.string.plan_start_now),
+                Dimens.PLANS_ADD_TEXT_SIZE, Design.TEXT_PRIMARY, Design.BOLD);
+        start.setGravity(Gravity.CENTER);
+        start.setBackground(UiKit.roundedBackground(activity, Dimens.PLANS_ADD_RADIUS,
+                Design.ACTION));
+        start.setClickable(true);
+        start.setFocusable(true);
+        start.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                navigation.openPlanStart(plan);
+            }
+        });
+
         screen.footer.addView(UiKit.space(activity, Dimens.PLAN_DETAILS_GAP));
-        screen.footer.addView(edit, UiKit.layoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                Design.dp(activity, Dimens.PLANS_ADD_HEIGHT)));
+        screen.footer.addView(start, UiKit.layoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                Design.dp(activity, Dimens.PLAN_DELETE_HEIGHT)));
+        screen.footer.addView(edit, UiKit.layoutParamsWithTopMargin(activity,
+                ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.PLANS_ADD_HEIGHT),
+                Dimens.PLAN_DETAILS_GAP));
         screen.footer.addView(delete, UiKit.layoutParamsWithTopMargin(activity,
                 ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.PLAN_DELETE_HEIGHT),
                 Dimens.PLAN_DETAILS_GAP));
@@ -78,12 +94,12 @@ public final class PlanDetailsScreen {
     }
 
     /** When the reminder comes, or why it will not. */
-    private static View reminderRow(Activity activity, Models.Plan plan) {
+    private static View reminderRow(Activity activity, DataStore data, Models.Plan plan) {
         LinearLayout row = UiKit.valueRow(activity,
                 ArabicText.format(activity, R.string.plan_reminder_row),
                 Notifications.allowed(activity)
                         ? ArabicText.format(activity, R.string.plan_reminder_lead,
-                                ArabicText.digits(PlanAlarms.LEAD_MINUTES))
+                                ArabicText.digits(data.settings().leadMinutes))
                         : ArabicText.format(activity, R.string.plan_reminder_off),
                 false);
         return row;

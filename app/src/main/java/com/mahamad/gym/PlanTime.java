@@ -51,12 +51,12 @@ public final class PlanTime {
         return nextDue(plan, System.currentTimeMillis());
     }
 
-    /** When its reminder is due: the lead time before the next time it is due. */
-    public static Calendar notifyAt(Models.Plan plan, long nowMs) {
+    /** When its reminder is due: his chosen lead before the next time it is due. */
+    public static Calendar notifyAt(Models.Plan plan, long nowMs, int leadMinutes) {
         Calendar due = nextDue(plan, nowMs);
         if (due == null) return null;
         Calendar notify = (Calendar) due.clone();
-        notify.add(Calendar.MINUTE, -PlanAlarms.LEAD_MINUTES);
+        notify.add(Calendar.MINUTE, -leadMinutes);
         return notify;
     }
 
@@ -94,16 +94,23 @@ public final class PlanTime {
     }
 
     /** The moment the app is dealing with now: this week's while it is on, else the next. */
-    public static Calendar currentOrNextDue(Models.Plan plan, long nowMs) {
+    public static Calendar currentOrNextDue(Models.Plan plan, long nowMs, int leadMinutes) {
         Calendar today = todayOccurrence(plan, nowMs);
         if (today != null) {
             long dueMs = today.getTimeInMillis();
-            if (nowMs >= dueMs - PlanAlarms.LEAD_MINUTES * 60_000L
+            if (nowMs >= dueMs - leadMinutes * 60_000L
                     && nowMs <= dueMs + PlanAlarms.DUE_WINDOW_MINUTES * 60_000L) {
                 return today;
             }
         }
         return nextDue(plan, nowMs);
+    }
+
+    /** True when he answered «بعدين» to this week's plan, so it must not ask again. */
+    public static boolean dismissedToday(Models.Plan plan, long nowMs) {
+        if (plan == null || plan.dismissedOn.isEmpty()) return false;
+        Calendar today = todayOccurrence(plan, nowMs);
+        return today != null && plan.dismissedOn.equals(isoDay(today));
     }
 
     /** True while opening the app still counts as arriving at this week's plan. */
@@ -118,7 +125,7 @@ public final class PlanTime {
     /** The reminder for this week was already shown. */
     public static boolean alreadyNotified(Models.Plan plan, long nowMs) {
         if (plan == null || plan.notifiedOn.isEmpty()) return false;
-        Calendar due = currentOrNextDue(plan, nowMs);
+        Calendar due = currentOrNextDue(plan, nowMs, 0);
         return due != null && plan.notifiedOn.equals(isoDay(due));
     }
 

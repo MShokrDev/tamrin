@@ -54,7 +54,36 @@ public final class WorkoutScreen {
                 Design.dp(activity, Dimens.WORKOUT_ART_SIZE), Design.dp(activity, Dimens.WORKOUT_ART_SIZE));
         artParams.topMargin = Design.dp(activity, Dimens.WORKOUT_ART_TOP_GAP);
         artParams.gravity = Gravity.CENTER_HORIZONTAL;
-        screen.body.addView(art, artParams);
+
+        // The drawing plays once and settles; this corner button plays it again.
+        android.widget.FrameLayout artFrame = new android.widget.FrameLayout(activity);
+        artFrame.addView(art, new android.widget.FrameLayout.LayoutParams(
+                Design.dp(activity, Dimens.WORKOUT_ART_SIZE),
+                Design.dp(activity, Dimens.WORKOUT_ART_SIZE)));
+        if (art.canPlay()) {
+            TextView replay = UiKit.text(activity, "\u21BB", Dimens.PLAN_REPLAY_SIZE_TEXT,
+                    Design.TEXT_PRIMARY, Design.BOLD);
+            replay.setGravity(Gravity.CENTER);
+            replay.setContentDescription(ArabicText.format(activity, R.string.plan_replay));
+            replay.setBackground(UiKit.roundedBackground(activity,
+                    Dimens.PLAN_REPLAY_SIZE / 2f, Design.SURFACE_CHIP));
+            replay.setClickable(true);
+            replay.setFocusable(true);
+            replay.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View view) {
+                    art.restart();
+                }
+            });
+            android.widget.FrameLayout.LayoutParams replayParams = new android.widget.FrameLayout.LayoutParams(
+                    Design.dp(activity, Dimens.PLAN_REPLAY_SIZE),
+                    Design.dp(activity, Dimens.PLAN_REPLAY_SIZE));
+            replayParams.gravity = Gravity.BOTTOM | Gravity.START;
+            int inset = Design.dp(activity, Dimens.PLAN_REPLAY_INSET);
+            replayParams.setMarginStart(inset);
+            replayParams.bottomMargin = inset;
+            artFrame.addView(replay, replayParams);
+        }
+        screen.body.addView(artFrame, artParams);
 
         TextView name = UiKit.text(activity, ArabicText.withoutAlternativePrefix(exercise.arabicName),
                 Dimens.WORKOUT_NAME_SIZE, Design.TEXT_PRIMARY, Design.BOLD);

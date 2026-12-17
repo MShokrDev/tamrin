@@ -86,6 +86,8 @@ public final class Models {
         public final List<String> exerciseIds = new ArrayList<>();
         /** The day whose reminder was already shown, so the same week is never told twice. */
         public String notifiedOn = "";
+        /** The day he answered «بعدين» to, so that occurrence never asks again. */
+        public String dismissedOn = "";
     }
 
     /** settings.json. */
@@ -99,8 +101,12 @@ public final class Models {
         /** Shown when settings.json is missing a value, so no row is ever blank. */
         public static final String DEFAULT_VERSION = "1.0";
 
+        /** How long before a plan the reminder comes, in minutes; 0 means at its time. */
+        public static final int DEFAULT_LEAD_MINUTES = 15;
+
         public String appVersion = DEFAULT_VERSION;
         public String figureMode = FIGURE_IMAGES;
+        public int leadMinutes = DEFAULT_LEAD_MINUTES;
     }
 
     private Models() {}

@@ -20,6 +20,7 @@ public final class PlanTransfer {
 
     public static final int REQUEST_EXPORT = 7101;
     public static final int REQUEST_IMPORT = 7102;
+    public static final int REQUEST_GYM_CODE = 7103;
 
     private PlanTransfer() {}
 
@@ -39,6 +40,14 @@ public final class PlanTransfer {
         intent.setType("*/*");
         intent.putExtra(Intent.EXTRA_MIME_TYPES,
                 new String[]{MIME_TYPE, "text/plain", "application/octet-stream"});
+        return intent;
+    }
+
+    /** Lets him pick the picture of his gym's code from the phone. */
+    public static Intent gymCodeIntent() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("image/*");
         return intent;
     }
 

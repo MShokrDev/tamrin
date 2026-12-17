@@ -390,8 +390,8 @@ public final class UiKit {
             bounds.inset(inset, inset);
             switch (iconKind) {
                 case Navigation.TAB_PLANS: Icons.calendar(canvas, bounds, paint); break;
-                case Navigation.TAB_HOME: Icons.home(canvas, bounds, paint); break;
-                default: Icons.person(canvas, bounds, paint); break;
+                case Navigation.TAB_HOME: Icons.dumbbell(canvas, bounds, paint); break;
+                default: Icons.sliders(canvas, bounds, paint); break;
             }
         }
     }

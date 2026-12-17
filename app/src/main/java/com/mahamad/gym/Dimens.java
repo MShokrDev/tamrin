@@ -179,6 +179,11 @@ public final class Dimens {
     public static final float PLAN_START_COUNT_SIZE = 13f;
     public static final float PLAN_LATER_SIZE = 13f;
 
+    // The replay control on the workout drawing
+    public static final int PLAN_REPLAY_SIZE = 34;
+    public static final float PLAN_REPLAY_SIZE_TEXT = 18f;
+    public static final int PLAN_REPLAY_INSET = 10;
+
     // Plan details
     public static final int PLAN_DELETE_HEIGHT = 52;
     public static final float PLAN_DELETE_RADIUS = 16f;

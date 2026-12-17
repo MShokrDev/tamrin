@@ -10,17 +10,11 @@ import android.graphics.RectF;
 public final class Icons {
 
     private static final float CHEVRON_ARM = 0.45f;
-    private static final float HOME_ROOF_DROP = 0.42f;
-    private static final float HOME_SIDE_INSET = 0.22f;
     private static final float BAR_HEIGHTS[] = {0.42f, 0.66f, 0.52f};
     private static final float BAR_SPACING = 0.22f;
     private static final float CLOCK_RADIUS = 0.44f;
     private static final float CLOCK_HAND = 0.55f;
     private static final float CLOCK_HAND_SIDE = 0.42f;
-    private static final float PERSON_HEAD_RADIUS = 0.19f;
-    private static final float PERSON_HEAD_CENTER = 0.28f;
-    private static final float SHOULDER_ARC_START = 200f;
-    private static final float SHOULDER_ARC_SWEEP = 140f;
 
     private Icons() {}
 
@@ -46,23 +40,6 @@ public final class Icons {
         canvas.drawPath(path, paint);
     }
 
-    public static void home(Canvas canvas, RectF bounds, Paint paint) {
-        float width = bounds.width();
-        float height = bounds.height();
-        float roofTop = bounds.top + height * 0.08f;
-        Path roof = new Path();
-        roof.moveTo(bounds.left + width * 0.12f, roofTop + height * HOME_ROOF_DROP);
-        roof.lineTo(bounds.centerX(), roofTop);
-        roof.lineTo(bounds.right - width * 0.12f, roofTop + height * HOME_ROOF_DROP);
-        canvas.drawPath(roof, paint);
-
-        Path body = new Path();
-        body.moveTo(bounds.left + width * HOME_SIDE_INSET, roofTop + height * 0.36f);
-        body.lineTo(bounds.left + width * HOME_SIDE_INSET, bounds.bottom - height * 0.06f);
-        body.lineTo(bounds.right - width * HOME_SIDE_INSET, bounds.bottom - height * 0.06f);
-        body.lineTo(bounds.right - width * HOME_SIDE_INSET, roofTop + height * 0.36f);
-        canvas.drawPath(body, paint);
-    }
     /** A calendar page: the plans tab. */
     public static void calendar(Canvas canvas, RectF bounds, Paint paint) {
         float width = bounds.width();
@@ -78,13 +55,38 @@ public final class Icons {
                 page.right - width * 0.26f, page.top + height * 0.12f, paint);
     }
 
-    public static void person(Canvas canvas, RectF bounds, Paint paint) {
+    /** A dumbbell: the exercise catalogue. */
+    public static void dumbbell(Canvas canvas, RectF bounds, Paint paint) {
         float width = bounds.width();
         float height = bounds.height();
-        canvas.drawCircle(bounds.centerX(), bounds.top + height * PERSON_HEAD_CENTER,
-                width * PERSON_HEAD_RADIUS, paint);
-        RectF shoulders = new RectF(bounds.left + width * 0.18f, bounds.top + height * 0.52f,
-                bounds.right - width * 0.18f, bounds.top + height * 1.12f);
-        canvas.drawArc(shoulders, SHOULDER_ARC_START, SHOULDER_ARC_SWEEP, false, paint);
+        float middle = bounds.centerY();
+        float barLeft = bounds.left + width * 0.24f;
+        float barRight = bounds.right - width * 0.24f;
+        canvas.drawLine(barLeft, middle, barRight, middle, paint);
+        // Two plates each side, the outer one taller than the inner one.
+        canvas.drawLine(bounds.left + width * 0.18f, middle - height * 0.22f,
+                bounds.left + width * 0.18f, middle + height * 0.22f, paint);
+        canvas.drawLine(bounds.left + width * 0.07f, middle - height * 0.13f,
+                bounds.left + width * 0.07f, middle + height * 0.13f, paint);
+        canvas.drawLine(bounds.right - width * 0.18f, middle - height * 0.22f,
+                bounds.right - width * 0.18f, middle + height * 0.22f, paint);
+        canvas.drawLine(bounds.right - width * 0.07f, middle - height * 0.13f,
+                bounds.right - width * 0.07f, middle + height * 0.13f, paint);
     }
+
+    /** Three sliders: the settings page. */
+    public static void sliders(Canvas canvas, RectF bounds, Paint paint) {
+        float width = bounds.width();
+        float height = bounds.height();
+        float[] rows = {bounds.top + height * 0.24f, bounds.centerY(),
+                bounds.bottom - height * 0.24f};
+        float[] knobs = {bounds.left + width * 0.66f, bounds.left + width * 0.34f,
+                bounds.left + width * 0.58f};
+        for (int i = 0; i < rows.length; i++) {
+            canvas.drawLine(bounds.left + width * 0.08f, rows[i], bounds.right - width * 0.08f,
+                    rows[i], paint);
+            canvas.drawCircle(knobs[i], rows[i], width * 0.11f, paint);
+        }
+    }
+
 }

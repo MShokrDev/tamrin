@@ -21,8 +21,11 @@ public interface Navigation {
     /** One plan's own page: its exercises, its reminder and its delete button. */
     void openPlan(Models.Plan plan);
 
-    /** بسم الله and the gym code, then the plan's exercises, when its time comes. */
+    /** بسم الله, his gym code if he set one, then the plan's exercises, ready to run. */
     void openPlanStart(Models.Plan plan);
+
+    /** «بعدين»: this occurrence is done with, and must not ask again. */
+    void dismissPlanStart(Models.Plan plan);
 
     void openWorkout(WorkoutSession session);
 

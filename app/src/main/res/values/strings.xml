@@ -88,6 +88,16 @@
     <string name="plan_start_bismillah">بسم الله</string>
     <string name="plan_start_go">يلا نبدأ</string>
     <string name="plan_start_later">بعدين</string>
+    <string name="plan_start_now">ابدأ</string>
+    <string name="plan_replay">شغّل الرسم تاني</string>
+    <string name="settings_lead">وقت التنبيه</string>
+    <string name="lead_exact">في الميعاد بالظبط</string>
+    <string name="lead_minutes">قبل الميعاد بـ%1$s دقيقة</string>
+    <string name="settings_gym_code">كود الجيم</string>
+    <string name="gym_code_none">مش محدد</string>
+    <string name="gym_code_set">متغيّر</string>
+    <string name="gym_code_change">غيّر الصورة</string>
+    <string name="gym_code_remove">شيلها</string>
     <string name="plan_code_missing">كود الجيم مش موجود في مجلد البيانات</string>
 
     <!-- Notifications -->

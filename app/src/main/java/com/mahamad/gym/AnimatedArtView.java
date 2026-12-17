@@ -8,19 +8,32 @@ import android.widget.ImageView;
 
 /**
  * Shows an {@link ExerciseFigure} and steps through its frames while the view is
- * on screen. The animation stops when the view leaves the window, so a
- * scrolled-away row costs nothing.
+ * on screen. The drawing plays once and stops on its last frame, at half the
+ * figure's own speed: a loop that never ends pulls the eye, and he asked for it
+ * to settle. {@link #restart()} plays it again. The animation stops when the view
+ * leaves the window, so a scrolled-away row costs nothing.
  */
 public final class AnimatedArtView extends ImageView {
+
+    /** How much slower than the figure's own timing this view plays. */
+    private static final int SPEED_DIVISOR = 2;
 
     private ExerciseFigure figure;
     private int frameIndex;
     private boolean ticking;
+    private boolean finished;
 
     private final Runnable advance = new Runnable() {
         @Override public void run() {
             if (figure == null || figure.frameCount() < 2) return;
-            frameIndex = (frameIndex + 1) % figure.frameCount();
+            if (frameIndex + 1 >= figure.frameCount()) {
+                frameIndex = figure.frameCount() - 1;
+                finished = true;
+                ticking = false;
+                invalidate();
+                return;
+            }
+            frameIndex++;
             invalidate();
             schedule();
         }
@@ -39,8 +52,29 @@ public final class AnimatedArtView extends ImageView {
         stop();
         this.figure = figure;
         this.frameIndex = 0;
+        this.finished = false;
         invalidate();
         if (figure != null && isAttachedToWindow()) start();
+    }
+
+    /** Plays the drawing again from its first frame. */
+    public void restart() {
+        if (figure == null || figure.frameCount() < 2) return;
+        stop();
+        frameIndex = 0;
+        finished = false;
+        invalidate();
+        if (isAttachedToWindow()) start();
+    }
+
+    /** True when the drawing has reached its last frame and stopped. */
+    public boolean isFinished() {
+        return finished;
+    }
+
+    /** True when there is more than one frame to play, so a replay control makes sense. */
+    public boolean canPlay() {
+        return figure != null && figure.frameCount() > 1;
     }
 
     /** Exposed so a test can step the loop without waiting on real time. */
@@ -80,7 +114,7 @@ public final class AnimatedArtView extends ImageView {
 
     private void schedule() {
         if (!ticking) return;
-        int delay = figure == null ? 0 : figure.frameDurationMs(frameIndex);
+        int delay = figure == null ? 0 : figure.frameDurationMs(frameIndex) * SPEED_DIVISOR;
         postDelayed(advance, Math.max(1, delay));
     }
 

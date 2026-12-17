@@ -13,10 +13,10 @@ import android.widget.TextView;
 import java.io.InputStream;
 
 /**
- * His gym's code: the barcode picture exactly as it was given, on white so the
- * bars stay black on white and the gym's reader can scan it. The file is read
- * from the data folder first, so he can replace it with a new picture without
- * a new build.
+ * His gym's code: the picture he picked himself, on white so the bars stay black
+ * on white and the gym's reader can scan it. Nothing is shipped in the app; the
+ * picture lives in the data folder and is optional. With no picture there is no
+ * code area at all.
  */
 public final class GymCode {
 
@@ -60,18 +60,51 @@ public final class GymCode {
         return card;
     }
 
-    private static Bitmap picture(DataStore data) {
-        InputStream in = data.openImage(FILE_NAME);
-        if (in == null) return null;
+    /** The file his picture is kept in, inside the data folder's images. */
+    public static java.io.File file(DataStore data) {
+        return new java.io.File(new java.io.File(data.dataFolder(), "images"), FILE_NAME);
+    }
+
+    /** True when he has set a picture. */
+    public static boolean hasPicture(DataStore data) {
+        return picture(data) != null;
+    }
+
+    /** Copies the picture he picked into the data folder, replacing any old one. */
+    public static boolean store(DataStore data, InputStream in) {
+        java.io.File target = file(data);
+        java.io.File folder = target.getParentFile();
+        if (folder != null && !folder.isDirectory() && !folder.mkdirs()) return false;
+        java.io.OutputStream out = null;
         try {
-            Bitmap bitmap = BitmapFactory.decodeStream(in);
-            return bitmap != null && bitmap.getWidth() > 0 ? bitmap : null;
+            out = new java.io.FileOutputStream(target);
+            byte[] buffer = new byte[8 * 1024];
+            int read;
+            while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+            return true;
+        } catch (java.io.IOException e) {
+            return false;
         } finally {
             try {
-                in.close();
+                if (out != null) out.close();
             } catch (java.io.IOException ignored) {
-                // Nothing to do about a stream that will not close.
+                // The write already happened or already failed.
             }
         }
+    }
+
+    /** Takes his picture away; the start screen goes back to بسم الله only. */
+    public static void clear(DataStore data) {
+        java.io.File target = file(data);
+        if (target.isFile() && !target.delete()) {
+            android.util.Log.w("GymCode", "could not delete " + target);
+        }
+    }
+
+    private static Bitmap picture(DataStore data) {
+        java.io.File target = file(data);
+        if (!target.isFile()) return null;
+        Bitmap bitmap = BitmapFactory.decodeFile(target.getAbsolutePath());
+        return bitmap != null && bitmap.getWidth() > 0 ? bitmap : null;
     }
 }

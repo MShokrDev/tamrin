@@ -17,8 +17,9 @@ import java.util.List;
 /**
  * The reminder for a plan.
  *
- * <p>One lead time, one channel, one place that schedules and one that cancels.
- * A plan is reminded {@link #LEAD_MINUTES} before its time. If the app could not
+ * <p>One channel, one place that schedules and one that cancels. A plan is
+ * reminded by his own lead time (settings.json, {@code lead}, default
+ * {@link #DEFAULT_LEAD_MINUTES}). If the app could not
  * remind him in time (it was closed, the phone was off, or it opens inside the
  * plan's window), the reminder is shown as soon as the app runs, so a missed
  * alarm is never silent.</p>
@@ -27,8 +28,8 @@ public final class PlanAlarms {
 
     private static final String TAG = "PlanAlarms";
 
-    /** How long before a plan's time the reminder fires. The only place it is set. */
-    public static final int LEAD_MINUTES = 15;
+    /** The lead used until he picks another in الإعدادات. */
+    public static final int DEFAULT_LEAD_MINUTES = Models.Settings.DEFAULT_LEAD_MINUTES;
     /** How long after its time opening the app still counts as arriving at the plan. */
     public static final int DUE_WINDOW_MINUTES = 120;
 
@@ -58,10 +59,12 @@ public final class PlanAlarms {
      * again, and any reminder whose moment already passed is shown now.
      */
     public static void syncAll(Context context, List<Models.Plan> plans) {
+        int lead = leadMinutes(context);
         long now = System.currentTimeMillis();
         for (Models.Plan plan : plans) {
             cancel(context, plan.id);
-            Calendar notifyAt = PlanTime.notifyAt(plan, now);
+            if (PlanTime.dismissedToday(plan, now)) continue;
+            Calendar notifyAt = PlanTime.notifyAt(plan, now, lead);
             if (notifyAt == null) continue;
             if (notifyAt.getTimeInMillis() > now) {
                 set(context, plan, notifyAt.getTimeInMillis());
@@ -72,13 +75,19 @@ public final class PlanAlarms {
     }
 
     public static void schedule(Context context, Models.Plan plan) {
+        int lead = leadMinutes(context);
         long now = System.currentTimeMillis();
-        Calendar notifyAt = PlanTime.notifyAt(plan, now);
+        Calendar notifyAt = PlanTime.notifyAt(plan, now, lead);
         if (notifyAt == null) return;
         cancel(context, plan.id);
         if (notifyAt.getTimeInMillis() > now) {
             set(context, plan, notifyAt.getTimeInMillis());
         }
+    }
+
+    /** His chosen lead, from the same settings file everything else reads. */
+    public static int leadMinutes(Context context) {
+        return new DataStore(context).settings().leadMinutes;
     }
 
     public static void cancel(Context context, String planId) {
@@ -123,7 +132,7 @@ public final class PlanAlarms {
     /** Shows the plan's reminder now and remembers that this due time was told. */
     public static void notifyNow(Context context, Models.Plan plan) {
         long now = System.currentTimeMillis();
-        Calendar due = PlanTime.currentOrNextDue(plan, now);
+        Calendar due = PlanTime.currentOrNextDue(plan, now, leadMinutes(context));
         if (due == null) return;
 
         boolean late = now >= due.getTimeInMillis();

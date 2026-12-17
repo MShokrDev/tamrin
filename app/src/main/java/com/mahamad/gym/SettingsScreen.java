@@ -61,6 +61,35 @@ public final class SettingsScreen {
                     }
                 }));
         screen.body.addView(UiKit.divider(activity));
+        screen.body.addView(editableRow(activity,
+                ArabicText.format(activity, R.string.settings_lead),
+                leadLabel(activity, data.settings().leadMinutes),
+                new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        ChoiceDialog.show(activity,
+                                ArabicText.format(activity, R.string.settings_lead),
+                                leadOptions(activity), new ChoiceDialog.Listener() {
+                                    @Override public void onChoice(int index) {
+                                        data.settings().leadMinutes = LEAD_CHOICES[index];
+                                        data.saveSettings();
+                                        PlanAlarms.syncAll(activity, data.plans());
+                                        navigation.openTab(Navigation.TAB_ACCOUNT);
+                                    }
+                                });
+                    }
+                }));
+        screen.body.addView(UiKit.divider(activity));
+        screen.body.addView(editableRow(activity,
+                ArabicText.format(activity, R.string.settings_gym_code),
+                GymCode.hasPicture(data)
+                        ? ArabicText.format(activity, R.string.gym_code_set)
+                        : ArabicText.format(activity, R.string.gym_code_none),
+                new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        pickGymCode(activity, data);
+                    }
+                }));
+        screen.body.addView(UiKit.divider(activity));
 
         addSectionLabel(activity, screen.body, R.string.plans_title,
                 Dimens.SETTINGS_GENERAL_SECTION_TOP, Dimens.SETTINGS_GENERAL_SECTION_BOTTOM);
@@ -91,6 +120,44 @@ public final class SettingsScreen {
                 }));
         screen.body.addView(UiKit.divider(activity));
         return screen.root;
+    }
+
+    /** The leads he can choose, in minutes; 0 is "at its time". */
+    private static final int[] LEAD_CHOICES = {0, 5, 10, 15, 30, 60};
+
+    private static String[] leadOptions(Activity activity) {
+        String[] labels = new String[LEAD_CHOICES.length];
+        for (int i = 0; i < LEAD_CHOICES.length; i++) labels[i] = leadLabel(activity, LEAD_CHOICES[i]);
+        return labels;
+    }
+
+    private static String leadLabel(Activity activity, int minutes) {
+        return minutes <= 0
+                ? ArabicText.format(activity, R.string.lead_exact)
+                : ArabicText.format(activity, R.string.lead_minutes, ArabicText.digits(minutes));
+    }
+
+    /** With a picture already set he can change it or take it away. */
+    private static void pickGymCode(final Activity activity, final DataStore data) {
+        if (!GymCode.hasPicture(data)) {
+            PlanTransfer.start(activity, PlanTransfer.gymCodeIntent(), PlanTransfer.REQUEST_GYM_CODE);
+            return;
+        }
+        ChoiceDialog.show(activity, ArabicText.format(activity, R.string.settings_gym_code),
+                new String[]{ArabicText.format(activity, R.string.gym_code_change),
+                        ArabicText.format(activity, R.string.gym_code_remove),
+                        ArabicText.format(activity, R.string.plan_cancel)},
+                new ChoiceDialog.Listener() {
+                    @Override public void onChoice(int index) {
+                        if (index == 0) {
+                            PlanTransfer.start(activity, PlanTransfer.gymCodeIntent(),
+                                    PlanTransfer.REQUEST_GYM_CODE);
+                        } else if (index == 1) {
+                            GymCode.clear(data);
+                            ((Navigation) activity).openTab(Navigation.TAB_ACCOUNT);
+                        }
+                    }
+                }, 1);
     }
 
     /** The two drawings, in the order the chooser lists them. */

@@ -25,9 +25,11 @@ public final class PlanStartScreen {
         screen.body.addView(centered(activity, ArabicText.format(activity,
                         R.string.plan_start_bismillah), Dimens.PLAN_BISMILLAH_SIZE,
                 Design.TEXT_PRIMARY, Design.BOLD));
-        screen.body.addView(GymCode.create(activity, data),
-                UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT, Dimens.PLAN_START_GAP));
+        if (GymCode.hasPicture(data)) {
+            screen.body.addView(GymCode.create(activity, data),
+                    UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT, Dimens.PLAN_START_GAP));
+        }
 
         screen.body.addView(centered(activity, plan.name, Dimens.PLAN_START_NAME_SIZE,
                         Design.TEXT_PRIMARY, Design.BOLD),
@@ -63,7 +65,7 @@ public final class PlanStartScreen {
         later.setFocusable(true);
         later.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
-                navigation.openPlans();
+                navigation.dismissPlanStart(plan);
             }
         });
         screen.footer.addView(UiKit.space(activity, Dimens.PLAN_FOOTER_GAP));

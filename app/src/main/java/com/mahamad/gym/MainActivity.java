@@ -111,6 +111,7 @@ public class MainActivity extends Activity implements Navigation {
         if (showingWorkout || showingEditor || showingPlanStart) return;
         long now = System.currentTimeMillis();
         for (Models.Plan plan : data.plans()) {
+            if (PlanTime.dismissedToday(plan, now)) continue;
             if (PlanTime.isDueNow(plan, now)) {
                 openPlanStart(plan);
                 return;
@@ -264,6 +265,16 @@ public class MainActivity extends Activity implements Navigation {
         highlightTab(TAB_PLANS);
     }
 
+    @Override public void dismissPlanStart(Models.Plan plan) {
+        java.util.Calendar today = PlanTime.todayOccurrence(plan, System.currentTimeMillis());
+        if (today != null) {
+            plan.dismissedOn = PlanTime.isoDay(today);
+            data.updatePlan(plan);
+        }
+        PlanAlarms.cancel(this, plan.id);
+        openPlans();
+    }
+
     @Override public void openPlanStart(Models.Plan plan) {
         showingPlanDetails = false;
         showingPlanStart = true;
@@ -343,6 +354,8 @@ public class MainActivity extends Activity implements Navigation {
             note(exportPlansTo(uri));
         } else if (requestCode == PlanTransfer.REQUEST_IMPORT) {
             note(importPlansFrom(uri));
+        } else if (requestCode == PlanTransfer.REQUEST_GYM_CODE) {
+            storeGymCode(uri);
         }
     }
 
@@ -350,6 +363,22 @@ public class MainActivity extends Activity implements Navigation {
                                                      int[] granted) {
         super.onRequestPermissionsResult(requestCode, permissions, granted);
         Notifications.rememberAsked(this);
+        showTab(TAB_ACCOUNT);
+    }
+
+    /** Keeps the picture he picked as his gym code, and redraws the settings page. */
+    private void storeGymCode(android.net.Uri uri) {
+        java.io.InputStream in = null;
+        try {
+            in = getContentResolver().openInputStream(uri);
+            if (in == null || !GymCode.store(data, in)) {
+                note(ArabicText.format(this, R.string.plan_transfer_failed));
+            }
+        } catch (java.io.IOException e) {
+            note(ArabicText.format(this, R.string.plan_transfer_failed));
+        } finally {
+            closeQuietly(in);
+        }
         showTab(TAB_ACCOUNT);
     }
 
