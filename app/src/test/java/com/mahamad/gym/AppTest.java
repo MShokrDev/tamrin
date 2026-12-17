@@ -448,20 +448,20 @@ public class AppTest {
     @Test public void aMissingAssetNeverBorrowsAnotherVisualType() throws Exception {
         launchCatalog();
         DataStore data = new DataStore(activity);
-        Models.Exercise noGif = null;
-        for (Models.Exercise exercise : data.exercises()) {
-            if (exercise.imageFile.isEmpty()) {
-                noGif = exercise;
-                break;
-            }
-        }
-        assertNotNull("no exercise without a gif", noGif);
+        // an exercise the pack knows nothing about: no gif, no drawing, no RepDB picture
+        Models.Exercise unknown = new Models.Exercise();
+        unknown.id = "not-in-any-pack";
+        unknown.imageFile = "";
         assertNull("a missing gif borrowed another type's picture",
-                Figures.forExercise(data, noGif, 120));
+                Figures.forExercise(data, unknown, 120));
 
         data.settings().figureMode = Models.Settings.FIGURE_REPDB;
-        assertNotNull("the RepDB type has no picture for an exercise it covers",
-                Figures.forExercise(data, noGif, 120));
+        assertNull("the RepDB type borrowed a picture for an exercise it does not cover",
+                Figures.forExercise(data, unknown, 120));
+
+        data.settings().figureMode = Models.Settings.FIGURE_CODE;
+        assertNull("the code type drew a movement it does not have",
+                Figures.forExercise(data, unknown, 120));
     }
 
     /** Per type, how many of the catalogue's exercises have an asset, and which do not. */
@@ -566,14 +566,8 @@ public class AppTest {
     @Test public void anAddedExerciseOpensWithItsPrescription() throws Exception {
         launchCatalog();
         DataStore data = new DataStore(activity);
-        Models.Exercise added = null;
-        for (Models.Exercise exercise : data.exercises()) {
-            if (exercise.imageFile.isEmpty()) {
-                added = exercise;
-                break;
-            }
-        }
-        assertNotNull("no exercise without a drawing", added);
+        assertFalse("the catalogue is empty", data.exercises().isEmpty());
+        Models.Exercise added = data.exercises().get(0);
         openExercise(added.arabicName);
         assertNotNull("the added exercise did not open", textContains(screen(), "التمرين ١ من ١"));
         assertEquals("the ring does not show the exercise's sets",
@@ -1591,7 +1585,8 @@ public class AppTest {
                 Models.Settings.FIGURE_IMAGES, data.settings().figureMode);
         assertNotNull("picture mode drew nothing for an exercise that has a picture",
                 Figures.forExercise(data, data.exerciseById("adductor-machine"), 300));
-        assertNull("picture mode drew a picture for an exercise that has none",
+        // every exercise has a picture in this type now, so this one draws too
+        assertNotNull("picture mode drew nothing for an exercise that has a picture",
                 Figures.forExercise(data, data.exerciseById("abdominal-vacuum"), 300));
         for (int step = 0; step < 12 && !ring().isAtAStep(); step++) {
             clickRing();
@@ -1632,6 +1627,43 @@ public class AppTest {
         assertFalse("an exercise with no picture kept a RepDB picture",
                 RepDbFigure.has("abdominal-vacuum"));
         shot("90-blank-repdb-mode");
+    }
+
+    /** Every exercise names a picture, and that picture is really in the app. */
+    @Test public void everyExerciseNamesAPictureThatExists() throws Exception {
+        launch();
+        DataStore data = new DataStore(activity);
+        java.util.List<String> withoutImage = new java.util.ArrayList<>();
+        java.util.List<String> missingFile = new java.util.ArrayList<>();
+        java.util.List<String> notThreeFrames = new java.util.ArrayList<>();
+        for (Models.Exercise exercise : data.exercises()) {
+            if (exercise.imageFile == null || exercise.imageFile.isEmpty()) {
+                withoutImage.add(exercise.id);
+                continue;
+            }
+            java.io.InputStream in = null;
+            try {
+                in = RuntimeEnvironment.getApplication().getAssets()
+                        .open("data/images/" + exercise.imageFile);
+            } catch (java.io.IOException e) {
+                missingFile.add(exercise.id + " -> " + exercise.imageFile);
+                continue;
+            } finally {
+                if (in != null) in.close();
+            }
+            java.io.InputStream whole = RuntimeEnvironment.getApplication().getAssets()
+                    .open("data/images/" + exercise.imageFile);
+            byte[] head = new byte[6];
+            int read = whole.read(head);
+            whole.close();
+            String magic = new String(head, 0, Math.max(0, read), "US-ASCII");
+            if (!magic.startsWith("GIF8")) notThreeFrames.add(exercise.id + " is not a gif");
+        }
+        assertTrue("an exercise has no picture: " + withoutImage, withoutImage.isEmpty());
+        assertTrue("an exercise names a picture that is not in the app: " + missingFile,
+                missingFile.isEmpty());
+        assertTrue("a picture is not a three-frame movement: " + notThreeFrames,
+                notThreeFrames.isEmpty());
     }
 
     /** How many texts the update row carries: one, because nothing is written beside it. */

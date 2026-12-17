@@ -740,7 +740,7 @@
       "id": "standing-cable-fly",
       "name": "Standing cable fly",
       "ar": "فلاي واقف بالكابل",
-      "img": "",
+      "img": "standing-cable-fly.gif",
       "equip": "cable",
       "sets": 4,
       "reps": "10-12"
@@ -749,7 +749,7 @@
       "id": "assisted-chest-dip",
       "name": "Assisted chest dip",
       "ar": "غطس صدر مساعد",
-      "img": "",
+      "img": "assisted-chest-dip.gif",
       "equip": "machine",
       "sets": 4,
       "reps": "10-12"
@@ -758,7 +758,7 @@
       "id": "push-up-plus",
       "name": "Push-up plus",
       "ar": "بوش أب بلس",
-      "img": "",
+      "img": "push-up-plus.gif",
       "equip": "bodyweight",
       "sets": 4,
       "reps": "10-12"
@@ -824,7 +824,7 @@
       "id": "prone-y-raise",
       "name": "Prone Y raise",
       "ar": "رفعة Y على البطن",
-      "img": "",
+      "img": "prone-y-raise.gif",
       "equip": "dumbbell",
       "sets": 4,
       "reps": "10-12"
@@ -854,7 +854,7 @@
       "id": "back-extension-machine",
       "name": "Back extension machine",
       "ar": "تمديد الظهر على الجهاز",
-      "img": "",
+      "img": "back-extension-machine.gif",
       "equip": "machine",
       "sets": 4,
       "reps": "10-12"
@@ -911,7 +911,7 @@
       "id": "upright-row",
       "name": "Upright row",
       "ar": "تجديف عالي بالبار",
-      "img": "",
+      "img": "upright-row.gif",
       "equip": "barbell",
       "sets": 4,
       "reps": "10-12"
@@ -944,7 +944,7 @@
       "id": "full-can-raise",
       "name": "Full can lateral raise",
       "ar": "رف جانبي فُل كان",
-      "img": "",
+      "img": "full-can-raise.gif",
       "equip": "dumbbell",
       "sets": 4,
       "reps": "10-12"
@@ -953,7 +953,7 @@
       "id": "cable-external-rotation",
       "name": "Cable shoulder external rotation",
       "ar": "دوران الكتف للخارج بالكابل",
-      "img": "",
+      "img": "cable-external-rotation.gif",
       "equip": "cable",
       "sets": 4,
       "reps": "10-12"
@@ -962,7 +962,7 @@
       "id": "cable-internal-rotation",
       "name": "Cable shoulder internal rotation",
       "ar": "دوران الكتف للداخل بالكابل",
-      "img": "",
+      "img": "cable-internal-rotation.gif",
       "equip": "cable",
       "sets": 4,
       "reps": "10-12"
@@ -989,7 +989,7 @@
       "id": "barbell-curl",
       "name": "Barbell curl",
       "ar": "بايسبس بالبار",
-      "img": "",
+      "img": "barbell-curl.gif",
       "equip": "barbell",
       "sets": 4,
       "reps": "10-12"
@@ -1070,7 +1070,7 @@
       "id": "cable-wrist-curl",
       "name": "Cable wrist curl",
       "ar": "كيرل رسغ بالكابل",
-      "img": "",
+      "img": "cable-wrist-curl.gif",
       "equip": "cable",
       "sets": 4,
       "reps": "10-12"
@@ -1079,7 +1079,7 @@
       "id": "cable-reverse-wrist-curl",
       "name": "Cable reverse wrist curl",
       "ar": "كيرل رسغ عكسي بالكابل",
-      "img": "",
+      "img": "cable-reverse-wrist-curl.gif",
       "equip": "cable",
       "sets": 4,
       "reps": "10-12"
@@ -1088,7 +1088,7 @@
       "id": "dumbbell-pronation",
       "name": "Dumbbell pronation",
       "ar": "برونيشن بالدمبلة",
-      "img": "",
+      "img": "dumbbell-pronation.gif",
       "equip": "dumbbell",
       "sets": 4,
       "reps": "10-12"
@@ -1097,7 +1097,7 @@
       "id": "dumbbell-supination",
       "name": "Dumbbell supination",
       "ar": "سوبينيشن بالدمبلة",
-      "img": "",
+      "img": "dumbbell-supination.gif",
       "equip": "dumbbell",
       "sets": 4,
       "reps": "10-12"
@@ -1115,7 +1115,7 @@
       "id": "incline-leg-press",
       "name": "Incline leg press",
       "ar": "دفع الأرجل المائل (ليج برس ٤٥)",
-      "img": "",
+      "img": "incline-leg-press.gif",
       "equip": "machine",
       "sets": 4,
       "reps": "10-12"
@@ -1124,7 +1124,7 @@
       "id": "single-leg-press",
       "name": "Single-leg press",
       "ar": "دفع الرجل الواحدة (ليج برس)",
-      "img": "",
+      "img": "single-leg-press.gif",
       "equip": "machine",
       "sets": 3,
       "reps": "6-12"
@@ -1178,7 +1178,7 @@
       "id": "stiff-leg-deadlift",
       "name": "Stiff-leg deadlift",
       "ar": "رفعة ميتة برجل مستقيمة",
-      "img": "",
+      "img": "stiff-leg-deadlift.gif",
       "equip": "barbell",
       "sets": 4,
       "reps": "10-12"
@@ -1235,7 +1235,7 @@
       "id": "hanging-leg-raise",
       "name": "Hanging leg raise",
       "ar": "رفع الأرجل معلّق",
-      "img": "",
+      "img": "hanging-leg-raise.gif",
       "equip": "bodyweight",
       "sets": 4,
       "reps": "10-12"
@@ -1262,7 +1262,7 @@
       "id": "seated-calf-raise",
       "name": "Seated calf raise",
       "ar": "رفع السمانة قاعد",
-      "img": "",
+      "img": "seated-calf-raise.gif",
       "equip": "machine",
       "sets": 4,
       "reps": "10-12"
@@ -1271,7 +1271,7 @@
       "id": "reverse-calf-raise",
       "name": "Reverse calf raise",
       "ar": "رفع السمانة عكسي",
-      "img": "",
+      "img": "reverse-calf-raise.gif",
       "equip": "machine",
       "sets": 4,
       "reps": "10-12"
@@ -1280,7 +1280,7 @@
       "id": "cable-hip-external-rotation",
       "name": "Cable hip external rotation",
       "ar": "دوران الورك للخارج بالكابل",
-      "img": "",
+      "img": "cable-hip-external-rotation.gif",
       "equip": "cable",
       "sets": 4,
       "reps": "10-12"
@@ -1325,7 +1325,7 @@
       "id": "side-plank",
       "name": "Side plank",
       "ar": "بلانك جانبي",
-      "img": "",
+      "img": "side-plank.gif",
       "equip": "bodyweight",
       "sets": 2,
       "reps": "30-40 ثانية"
@@ -1334,7 +1334,7 @@
       "id": "cable-seated-twist",
       "name": "Cable seated twist",
       "ar": "لف الجذع قاعد بالكابل",
-      "img": "",
+      "img": "cable-seated-twist.gif",
       "equip": "cable",
       "sets": 4,
       "reps": "10-12"
@@ -1343,7 +1343,7 @@
       "id": "abdominal-vacuum",
       "name": "Abdominal vacuum",
       "ar": "شفط البطن",
-      "img": "",
+      "img": "abdominal-vacuum.gif",
       "equip": "bodyweight",
       "sets": 2,
       "reps": "30-40 ثانية"
@@ -1352,7 +1352,7 @@
       "id": "dumbbell-side-bend",
       "name": "Dumbbell side bend",
       "ar": "ميل جانبي بالدمبلة",
-      "img": "",
+      "img": "dumbbell-side-bend.gif",
       "equip": "dumbbell",
       "sets": 4,
       "reps": "10-12"
@@ -1361,7 +1361,7 @@
       "id": "machine-neck-flexion",
       "name": "Machine neck flexion",
       "ar": "ثني الرقبة على الجهاز",
-      "img": "",
+      "img": "machine-neck-flexion.gif",
       "equip": "machine",
       "sets": 4,
       "reps": "10-12"
@@ -1370,7 +1370,7 @@
       "id": "machine-neck-extension",
       "name": "Machine neck extension",
       "ar": "تمدد الرقبة على الجهاز",
-      "img": "",
+      "img": "machine-neck-extension.gif",
       "equip": "machine",
       "sets": 4,
       "reps": "10-12"
