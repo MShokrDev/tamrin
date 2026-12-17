@@ -42,7 +42,7 @@ public final class PlansScreen {
         for (final Models.Plan plan : data.plans()) {
             screen.body.addView(planRow(activity, data, plan, new View.OnClickListener() {
                 @Override public void onClick(View view) {
-                    navigation.editPlan(PlanDraft.from(plan), 0);
+                    navigation.openPlan(plan);
                 }
             }));
             screen.body.addView(UiKit.divider(activity));

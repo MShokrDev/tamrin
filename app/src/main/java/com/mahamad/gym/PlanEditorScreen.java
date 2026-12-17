@@ -3,8 +3,6 @@ package com.mahamad.gym;
 import android.app.Activity;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
-import android.content.pm.PackageManager;
-import android.os.Build;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
@@ -25,9 +23,6 @@ import java.util.List;
  * deletes it from the last step.
  */
 public final class PlanEditorScreen {
-
-    /** Where the notification permission is asked for, the moment a plan needs one. */
-    private static final int REQUEST_NOTIFICATIONS = 7001;
 
     private static final int STEP_NAME = 0;
     private static final int STEP_EXERCISES = 1;
@@ -341,17 +336,8 @@ public final class PlanEditorScreen {
         }
         PlanAlarms.ensureChannel(activity);
         PlanAlarms.syncAll(activity, data.plans());
-        askForNotifications(activity);
+        if (!Notifications.allowed(activity)) Notifications.request(activity);
         navigation.openPlans();
-    }
-
-    /** Android 13 and later will not post anything until he says yes. */
-    private static void askForNotifications(Activity activity) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
-        if (activity.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
-                == PackageManager.PERMISSION_GRANTED) return;
-        activity.requestPermissions(
-                new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, REQUEST_NOTIFICATIONS);
     }
 
     // -------------------------------------------------------------- pieces

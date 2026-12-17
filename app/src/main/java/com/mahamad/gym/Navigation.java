@@ -15,7 +15,10 @@ public interface Navigation {
     /** One step of a plan being written or edited; the draft carries what is typed so far. */
     void editPlan(PlanDraft draft, int step);
 
-    /** بسم الله and the QR code, then the plan's exercises, when its time comes. */
+    /** One plan's own page: its exercises, its reminder and its delete button. */
+    void openPlan(Models.Plan plan);
+
+    /** بسم الله and the gym code, then the plan's exercises, when its time comes. */
     void openPlanStart(Models.Plan plan);
 
     void openWorkout(WorkoutSession session);

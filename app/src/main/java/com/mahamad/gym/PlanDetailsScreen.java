@@ -1,0 +1,114 @@
+package com.mahamad.gym;
+
+import android.app.Activity;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+/**
+ * One plan on its own: what it is called, when it is due, whether it will remind
+ * him, and the exercises in the order he set. The red button at the bottom
+ * deletes it after one question.
+ */
+public final class PlanDetailsScreen {
+
+    private PlanDetailsScreen() {}
+
+    public static View create(final Activity activity, final DataStore data,
+                              final Navigation navigation, final Models.Plan plan) {
+        UiKit.Screen screen = UiKit.scrollingScreen(activity, Dimens.PLANS_TOP_PADDING);
+        screen.body.addView(UiKit.header(activity,
+                ArabicText.format(activity, R.string.plan_details_label),
+                plan.name,
+                PlanTime.dueText(activity, plan)));
+        screen.body.addView(UiKit.space(activity, Dimens.PLANS_LIST_TOP_GAP));
+
+        screen.body.addView(reminderRow(activity, plan));
+        screen.body.addView(UiKit.divider(activity));
+        screen.body.addView(UiKit.space(activity, Dimens.PLANS_LIST_TOP_GAP));
+
+        for (int i = 0; i < plan.exerciseIds.size(); i++) {
+            Models.Exercise exercise = data.exerciseById(plan.exerciseIds.get(i));
+            if (exercise == null) continue;
+            screen.body.addView(UiKit.listRow(activity, data, exercise,
+                            ArabicText.digits(i + 1) + ". " + exercise.arabicName,
+                            prescription(activity, exercise), UiKit.RowStyle.COMPACT, false));
+            screen.body.addView(UiKit.divider(activity));
+        }
+
+        TextView edit = UiKit.text(activity, ArabicText.format(activity, R.string.plan_edit),
+                Dimens.PLANS_ADD_TEXT_SIZE, Design.TEXT_PRIMARY, Design.MEDIUM);
+        edit.setGravity(Gravity.CENTER);
+        edit.setBackground(UiKit.roundedBackground(activity, Dimens.PLANS_ADD_RADIUS,
+                Design.SURFACE_CARD));
+        edit.setClickable(true);
+        edit.setFocusable(true);
+        edit.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                navigation.editPlan(PlanDraft.from(plan), 0);
+            }
+        });
+
+        TextView delete = UiKit.text(activity, ArabicText.format(activity, R.string.plan_delete),
+                Dimens.PLANS_ADD_TEXT_SIZE, Design.TEXT_PRIMARY, Design.BOLD);
+        delete.setGravity(Gravity.CENTER);
+        delete.setBackground(UiKit.roundedBackground(activity, Dimens.PLAN_DELETE_RADIUS,
+                Design.DANGER));
+        delete.setClickable(true);
+        delete.setFocusable(true);
+        delete.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                confirmDelete(activity, data, navigation, plan);
+            }
+        });
+
+        screen.footer.addView(UiKit.space(activity, Dimens.PLAN_DETAILS_GAP));
+        screen.footer.addView(edit, UiKit.layoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                Design.dp(activity, Dimens.PLANS_ADD_HEIGHT)));
+        screen.footer.addView(delete, UiKit.layoutParamsWithTopMargin(activity,
+                ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.PLAN_DELETE_HEIGHT),
+                Dimens.PLAN_DETAILS_GAP));
+        return screen.root;
+    }
+
+    /** When the reminder comes, or why it will not. */
+    private static View reminderRow(Activity activity, Models.Plan plan) {
+        LinearLayout row = UiKit.valueRow(activity,
+                ArabicText.format(activity, R.string.plan_reminder_row),
+                Notifications.allowed(activity)
+                        ? ArabicText.format(activity, R.string.plan_reminder_lead,
+                                ArabicText.digits(PlanAlarms.LEAD_MINUTES))
+                        : ArabicText.format(activity, R.string.plan_reminder_off),
+                false);
+        return row;
+    }
+
+    /** حذف / إلغاء: either one closes the question, and only حذف removes the plan. */
+    private static void confirmDelete(final Activity activity, final DataStore data,
+                                      final Navigation navigation, final Models.Plan plan) {
+        ChoiceDialog.show(activity,
+                ArabicText.format(activity, R.string.plan_delete_confirm, plan.name),
+                new String[]{ArabicText.format(activity, R.string.plan_delete_yes),
+                        ArabicText.format(activity, R.string.plan_cancel)},
+                new ChoiceDialog.Listener() {
+                    @Override public void onChoice(int index) {
+                        if (index != 0) return;
+                        data.deletePlan(plan.id);
+                        PlanAlarms.cancel(activity, plan.id);
+                        PlanAlarms.syncAll(activity, data.plans());
+                        navigation.openPlans();
+                    }
+                });
+    }
+
+    private static CharSequence prescription(Activity activity, Models.Exercise exercise) {
+        if (exercise.defaultSets <= 0 || exercise.defaultReps.isEmpty()) {
+            return ArabicText.format(activity, R.string.value_unknown);
+        }
+        return ArabicText.format(activity, R.string.row_sets_reps,
+                ArabicText.digits(exercise.defaultSets),
+                ArabicText.leftToRight(exercise.defaultReps));
+    }
+}

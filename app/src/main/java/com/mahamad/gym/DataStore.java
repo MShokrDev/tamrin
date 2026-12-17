@@ -411,6 +411,127 @@ public final class DataStore {
         }
     }
 
+    /**
+     * Writes every plan as the same JSON the app reads, so the file can come back
+     * in unchanged. Returns false when the stream could not be written.
+     */
+    public boolean exportPlans(OutputStream out) {
+        try {
+            JSONObject root = new JSONObject();
+            root.put(PLANS_KEY, plansArray());
+            out.write(root.toString(JSON_INDENT).getBytes(UTF_8));
+            out.flush();
+            return true;
+        } catch (JSONException e) {
+            Log.w(TAG, "could not build the plans file", e);
+            return false;
+        } catch (IOException e) {
+            Log.w(TAG, "could not write the plans file", e);
+            return false;
+        }
+    }
+
+    /**
+     * Reads plans from a file and keeps them: a plan whose id is already here is
+     * updated, the rest are added. Returns {added, already there} or null when the
+     * file cannot be read as plans at all, in which case nothing changes.
+     */
+    public int[] importPlans(InputStream in) {
+        List<Models.Plan> incoming;
+        try {
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+            copyStream(in, buffer);
+            incoming = readPlansFrom(buffer.toString(UTF_8.name()));
+        } catch (IOException e) {
+            Log.w(TAG, "could not read the plans file", e);
+            return null;
+        }
+        if (incoming == null) return null;
+        int added = 0;
+        int updated = 0;
+        for (Models.Plan plan : incoming) {
+            Models.Plan existing = planById(plan.id);
+            if (existing == null) {
+                plans.add(plan);
+                added++;
+            } else {
+                existing.name = plan.name;
+                existing.date = plan.date;
+                existing.hour = plan.hour;
+                existing.minute = plan.minute;
+                existing.exerciseIds.clear();
+                existing.exerciseIds.addAll(plan.exerciseIds);
+                existing.notifiedAt = "";
+                updated++;
+            }
+        }
+        savePlans();
+        return new int[]{added, updated};
+    }
+
+    private JSONArray plansArray() throws JSONException {
+        JSONArray array = new JSONArray();
+        for (Models.Plan plan : plans) {
+            JSONObject json = new JSONObject();
+            json.put("id", plan.id);
+            json.put("name", plan.name);
+            json.put("date", plan.date);
+            json.put("hour", plan.hour);
+            json.put("minute", plan.minute);
+            if (!plan.notifiedAt.isEmpty()) json.put("notifiedAt", plan.notifiedAt);
+            JSONArray ids = new JSONArray();
+            for (String id : plan.exerciseIds) ids.put(id);
+            json.put("exercises", ids);
+            array.put(json);
+        }
+        return array;
+    }
+
+    /** The plans in a JSON file, or null when the text is not plans at all. */
+    private List<Models.Plan> readPlansFrom(String json) {
+        if (json == null) return null;
+        try {
+            String trimmed = json.trim();
+            JSONArray array;
+            if (trimmed.startsWith("[")) {
+                array = new JSONArray(trimmed);
+            } else {
+                JSONObject root = new JSONObject(trimmed);
+                array = root.optJSONArray(PLANS_KEY);
+                if (array == null) array = root.optJSONArray("data");
+            }
+            if (array == null) return null;
+            List<Models.Plan> result = new ArrayList<>();
+            for (int i = 0; i < array.length(); i++) {
+                Models.Plan plan = readPlan(array.optJSONObject(i));
+                if (plan != null) result.add(plan);
+            }
+            return result;
+        } catch (JSONException e) {
+            Log.w(TAG, "not a plans file", e);
+            return null;
+        }
+    }
+
+    private Models.Plan readPlan(JSONObject json) {
+        if (json == null) return null;
+        Models.Plan plan = new Models.Plan();
+        plan.id = json.optString("id", "");
+        plan.name = json.optString("name", "");
+        plan.date = json.optString("date", "");
+        plan.hour = json.optInt("hour", 0);
+        plan.minute = json.optInt("minute", 0);
+        JSONArray ids = json.optJSONArray("exercises");
+        if (ids != null) {
+            for (int j = 0; j < ids.length(); j++) {
+                String id = ids.optString(j, "");
+                if (!id.isEmpty()) plan.exerciseIds.add(id);
+            }
+        }
+        if (plan.id.isEmpty()) plan.id = nextPlanId();
+        return plan;
+    }
+
     /** "plan-1", "plan-2", ... one past the highest number in the file. */
     private String nextPlanId() {
         int highest = 0;

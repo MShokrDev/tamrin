@@ -52,6 +52,39 @@ public final class SettingsScreen {
                     }
                 }));
         screen.body.addView(UiKit.divider(activity));
+        screen.body.addView(editableRow(activity,
+                ArabicText.format(activity, R.string.settings_notifications),
+                Notifications.stateLabel(activity),
+                new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        Notifications.request(activity);
+                    }
+                }));
+        screen.body.addView(UiKit.divider(activity));
+
+        addSectionLabel(activity, screen.body, R.string.plans_title,
+                Dimens.SETTINGS_GENERAL_SECTION_TOP, Dimens.SETTINGS_GENERAL_SECTION_BOTTOM);
+        screen.body.addView(editableRow(activity,
+                ArabicText.format(activity, R.string.plan_export),
+                ArabicText.format(activity, R.string.plan_file_value),
+                new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        PlanTransfer.start(activity,
+                                PlanTransfer.exportIntent(PlanTransfer.DEFAULT_FILE_NAME),
+                                PlanTransfer.REQUEST_EXPORT);
+                    }
+                }));
+        screen.body.addView(UiKit.divider(activity));
+        screen.body.addView(editableRow(activity,
+                ArabicText.format(activity, R.string.plan_import),
+                ArabicText.format(activity, R.string.plan_file_value),
+                new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        PlanTransfer.start(activity, PlanTransfer.importIntent(),
+                                PlanTransfer.REQUEST_IMPORT);
+                    }
+                }));
+        screen.body.addView(UiKit.divider(activity));
         return screen.root;
     }
 

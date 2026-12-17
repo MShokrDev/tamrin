@@ -6,7 +6,7 @@
     <!-- Bottom navigation -->
     <string name="nav_plans">خططي</string>
     <string name="nav_home">التمارين</string>
-    <string name="nav_account">حسابي</string>
+    <string name="nav_account">الإعدادات</string>
 
     <!-- Home -->
     <string name="home_label">كل التمارين</string>
@@ -78,7 +78,7 @@
     <string name="plan_save">حفظ الخطة</string>
     <string name="plan_delete">حذف الخطة</string>
     <string name="plan_delete_confirm">تحذف «%1$s»؟ مش هينفع ترجعها.</string>
-    <string name="plan_delete_yes">احذف</string>
+    <string name="plan_delete_yes">حذف</string>
     <string name="plan_cancel">إلغاء</string>
     <string name="plan_pick_group">اختار عضلة</string>
     <string name="plan_pick_part">اختار جزء</string>
@@ -95,8 +95,30 @@
     <string name="plan_notify_text">فاضل %1$s دقيقة على «%2$s»</string>
     <string name="plan_notify_late_text">ميعاد «%1$s» جه</string>
 
+    <!-- Notifications control -->
+    <string name="settings_notifications">الإشعارات</string>
+    <string name="notifications_on">شغالة</string>
+    <string name="notifications_off">مقفولة — دوس تشغّلها</string>
+    <string name="notifications_blocked">مقفولة من إعدادات الموبايل</string>
+
+    <!-- Plan file -->
+    <string name="plan_export">تصدير الخطط</string>
+    <string name="plan_import">استيراد الخطط</string>
+    <string name="plan_file_value">ملف JSON</string>
+    <string name="plan_export_done">الخطط اتصدرت في الملف اللي اخترته</string>
+    <string name="plan_import_done">اتضافت %1$s خطة، و%2$s كانت موجودة أصلاً</string>
+    <string name="plan_transfer_failed">الملف مش مقروء، مفيش حاجة اتغيرت</string>
+    <string name="dialog_ok">تمام</string>
+
+    <!-- Plan details -->
+    <string name="plan_details_label">خطة</string>
+    <string name="plan_edit">تعديل الخطة</string>
+    <string name="plan_reminder_row">التنبيه</string>
+    <string name="plan_reminder_lead">قبل الميعاد بـ%1$s دقيقة</string>
+    <string name="plan_reminder_off">مش هينبهك، الإشعارات مقفولة</string>
+
     <!-- Settings -->
-    <string name="settings_label">حسابك</string>
+    <string name="settings_label">التطبيق</string>
     <string name="settings_title">الإعدادات</string>
     <string name="settings_subtitle">بياناتك وخطة التمرين</string>
     <string name="settings_general">عام</string>

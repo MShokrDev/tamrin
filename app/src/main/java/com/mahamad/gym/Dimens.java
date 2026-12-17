@@ -178,6 +178,12 @@ public final class Dimens {
     public static final float PLAN_START_COUNT_SIZE = 13f;
     public static final float PLAN_LATER_SIZE = 13f;
 
+    // Plan details
+    public static final int PLAN_DELETE_HEIGHT = 52;
+    public static final float PLAN_DELETE_RADIUS = 16f;
+    public static final float PLAN_DETAILS_GAP = 14f;
+    public static final float PLAN_REMINDER_SIZE = 13f;
+
     // Icons
     public static final float ICON_STROKE = 1.6f;
     public static final float CHEVRON_STROKE = 1.6f;

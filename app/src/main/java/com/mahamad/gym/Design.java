@@ -23,6 +23,9 @@ public final class Design {
     public static final int TEXT_ON_LIGHT = 0xFF0E1116;
     public static final int CHEVRON = 0xFF4A525F;
 
+    /** The one destructive control in the app: deleting a plan. */
+    public static final int DANGER = 0xFFE5484D;
+
     // Line-art accent, matching the colour of the exercise gifs.
     public static final int ART_TINT = 0x00F2F5F9;
 

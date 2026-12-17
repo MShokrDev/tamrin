@@ -31,6 +31,7 @@ public class MainActivity extends Activity implements Navigation {
     private boolean showingWorkout;
     private boolean showingLibrary;
     private boolean showingPlanStart;
+    private boolean showingPlanDetails;
     private boolean showingEditor;
     /** The plan being written or edited, and which of its three steps is on screen. */
     private PlanDraft planDraft;
@@ -200,6 +201,7 @@ public class MainActivity extends Activity implements Navigation {
         planDraft = draft;
         planStep = step;
         showingEditor = true;
+        showingPlanDetails = false;
         showingWorkout = false;
         showingLibrary = false;
         showingPlanStart = false;
@@ -207,7 +209,18 @@ public class MainActivity extends Activity implements Navigation {
         highlightTab(TAB_PLANS);
     }
 
+    @Override public void openPlan(Models.Plan plan) {
+        showingPlanDetails = true;
+        showingPlanStart = false;
+        showingEditor = false;
+        showingWorkout = false;
+        showingLibrary = false;
+        setContent(PlanDetailsScreen.create(this, data, this, plan));
+        highlightTab(TAB_PLANS);
+    }
+
     @Override public void openPlanStart(Models.Plan plan) {
+        showingPlanDetails = false;
         showingPlanStart = true;
         showingEditor = false;
         showingWorkout = false;
@@ -281,6 +294,7 @@ public class MainActivity extends Activity implements Navigation {
         showingLibrary = false;
         showingEditor = false;
         showingPlanStart = false;
+        showingPlanDetails = false;
         switch (tab) {
             case TAB_PLANS:
                 setContent(PlansScreen.create(this, data, this));
@@ -296,6 +310,78 @@ public class MainActivity extends Activity implements Navigation {
                 break;
         }
         highlightTab(tab);
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode,
+                                              android.content.Intent result) {
+        super.onActivityResult(requestCode, resultCode, result);
+        if (resultCode != RESULT_OK || result == null || result.getData() == null) return;
+        android.net.Uri uri = result.getData();
+        if (requestCode == PlanTransfer.REQUEST_EXPORT) {
+            note(exportPlansTo(uri));
+        } else if (requestCode == PlanTransfer.REQUEST_IMPORT) {
+            note(importPlansFrom(uri));
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                                     int[] granted) {
+        super.onRequestPermissionsResult(requestCode, permissions, granted);
+        Notifications.rememberAsked(this);
+        showTab(TAB_ACCOUNT);
+    }
+
+    /** Writes every plan into the file he picked. */
+    private CharSequence exportPlansTo(android.net.Uri uri) {
+        java.io.OutputStream out = null;
+        try {
+            out = getContentResolver().openOutputStream(uri);
+            if (out == null || !data.exportPlans(out)) {
+                return ArabicText.format(this, R.string.plan_transfer_failed);
+            }
+            return ArabicText.format(this, R.string.plan_export_done);
+        } catch (java.io.IOException e) {
+            return ArabicText.format(this, R.string.plan_transfer_failed);
+        } finally {
+            closeQuietly(out);
+        }
+    }
+
+    /** Reads the plans out of the file he picked, and says what changed. */
+    private CharSequence importPlansFrom(android.net.Uri uri) {
+        java.io.InputStream in = null;
+        try {
+            in = getContentResolver().openInputStream(uri);
+            int[] counts = in == null ? null : data.importPlans(in);
+            if (counts == null) return ArabicText.format(this, R.string.plan_transfer_failed);
+            PlanAlarms.syncAll(this, data.plans());
+            return ArabicText.format(this, R.string.plan_import_done,
+                    ArabicText.digits(counts[0]), ArabicText.digits(counts[1]));
+        } catch (java.io.IOException e) {
+            return ArabicText.format(this, R.string.plan_transfer_failed);
+        } finally {
+            closeQuietly(in);
+        }
+    }
+
+    private static void closeQuietly(java.io.Closeable stream) {
+        if (stream == null) return;
+        try {
+            stream.close();
+        } catch (java.io.IOException ignored) {
+            // The write already happened or already failed; closing changes neither.
+        }
+    }
+
+    /** Says what the file operation did, in one line he can dismiss. */
+    private void note(CharSequence message) {
+        ChoiceDialog.show(this, message,
+                new String[]{ArabicText.format(this, R.string.dialog_ok)},
+                new ChoiceDialog.Listener() {
+                    @Override public void onChoice(int index) {
+                        showTab(TAB_ACCOUNT);
+                    }
+                });
     }
 
     private void setContent(View screen) {
@@ -314,6 +400,10 @@ public class MainActivity extends Activity implements Navigation {
     }
 
     @Override public void onBackPressed() {
+        if (showingPlanDetails) {
+            openPlans();
+            return;
+        }
         if (showingPlanStart) {
             openPlans();
             return;
