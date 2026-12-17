@@ -10,7 +10,5 @@ public interface Navigation {
 
     void openWorkout(WorkoutSession session);
 
-    void openLibrary();
-
     void goHome();
 }

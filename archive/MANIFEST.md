@@ -24,6 +24,7 @@ removed can be put back later instead of being rebuilt from memory.
 | Progress numbers: sessions, exercises, minutes, best weight | 2026-12-17 | `ProgressScreen.create` stat card and best-weight list | `progress-numbers/` (notes only) |
 | Settings rows: weight, height, goal, day chips, language, units | 2026-12-17 | `SettingsScreen.create` | `settings-rows/` (notes only) |
 | Progress screen: the per-muscle chart and its tab | 2026-12-17 | `MainActivity.showTab` / `Navigation.TAB_PROGRESS` | `progress-screen/` |
+| Library screen: the catalog on its own, opened from the home header | 2026-12-17 | `Navigation.openLibrary`, `MainActivity.openLibrary`, the "المكتبة" action in the home header | `library-screen/` |
 | Seed files for the session log and the remembered weights | 2026-12-17 | `DataStore` seed and load | `unused-data-files/` |
 
 ## Putting one back

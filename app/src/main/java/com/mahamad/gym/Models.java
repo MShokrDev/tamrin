@@ -31,15 +31,9 @@ public final class Models {
         public String arabicName = "";
         /** The exercises whose row is under this part. */
         public final List<Exercise> exercises = new ArrayList<>();
-        /** Exercises that train this part too, listed under another part of the same muscle. */
-        public final List<Exercise> alsoTrains = new ArrayList<>();
-
-        /** How many exercises this part names, each one once. */
+        /** How many exercises this part names. */
         public int exerciseCount() {
-            List<String> seen = new ArrayList<>();
-            for (Exercise exercise : exercises) seen.add(exercise.id);
-            for (Exercise exercise : alsoTrains) if (!seen.contains(exercise.id)) seen.add(exercise.id);
-            return seen.size();
+            return exercises.size();
         }
     }
 
@@ -54,7 +48,6 @@ public final class Models {
             List<String> seen = new ArrayList<>();
             for (MusclePart part : parts) {
                 for (Exercise exercise : part.exercises) if (!seen.contains(exercise.id)) seen.add(exercise.id);
-                for (Exercise exercise : part.alsoTrains) if (!seen.contains(exercise.id)) seen.add(exercise.id);
             }
             return seen.size();
         }

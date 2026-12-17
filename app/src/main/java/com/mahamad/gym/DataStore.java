@@ -227,8 +227,7 @@ public final class DataStore {
 
     /**
      * The muscle tree: each muscle, its parts, and the exercises of each part by
-     * id. A part may also name exercises that train it but have their row under
-     * another part of the same muscle; those are listed, not repeated as rows.
+     * id.
      */
     private List<Models.Muscle> readMuscles(JSONObject root) {
         List<Models.Muscle> result = new ArrayList<>();
@@ -258,11 +257,7 @@ public final class DataStore {
                 part.exercises.add(exercise);
                 nameMuscle(exercise, muscle.arabicName);
             }
-            for (Models.Exercise exercise : exercisesIn(json.optJSONArray("also"))) {
-                part.alsoTrains.add(exercise);
-                nameMuscle(exercise, muscle.arabicName);
-            }
-            if (!part.exercises.isEmpty() || !part.alsoTrains.isEmpty()) muscle.parts.add(part);
+            if (!part.exercises.isEmpty()) muscle.parts.add(part);
         }
     }
 

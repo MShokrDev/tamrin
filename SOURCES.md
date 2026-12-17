@@ -20,6 +20,13 @@ differ the note says which one the tree follows.
 | `exrx-hips` | https://exrx.net/Lists/ExList/HipsWt | Hip exercise lists by muscle: Gluteus Maximus, Hip Abductors, Hip Flexors, Deep Hip External Rotators |
 | `exrx-calves` | https://exrx.net/Lists/ExList/CalfWt | Calf exercise lists by muscle: Gastrocnemius, Soleus, Tibialis Anterior |
 | `exrx-waist` | https://exrx.net/Lists/ExList/WaistWt | Waist exercise lists by muscle: Rectus Abdominis, Transverse Abdominis, Obliques, Erector Spinae |
+| `exrx-trapezius-middle` | https://exrx.net/Muscles/TrapeziusMiddle | Middle fibres of the trapezius: scapular adduction and upward rotation, the movement the rowing exercises train |
+| `exrx-trapezius-lower` | https://exrx.net/Muscles/TrapeziusLower | Lower fibres of the trapezius: upward rotation and depression, and the page names prone horizontal abduction with external rotation as the exercise that loads it |
+| `exrx-levator` | https://exrx.net/Muscles/LevatorScapulae | Levator scapulae: scapular elevation and downward rotation, the movement a shrug trains |
+| `exrx-rhomboids-muscle` | https://exrx.net/Muscles/Rhomboids | Rhomboids major and minor: scapular adduction and downward rotation, trained by the rowing exercises |
+| `exrx-ql` | https://exrx.net/Muscles/QuadratusLumborum | Quadratus lumborum: lumbar lateral flexion and pelvic stabilisation |
+| `exrx-subscap` | https://exrx.net/Muscles/Subscapularis | Subscapularis: shoulder internal rotation |
+| `exrx-supraspinatus` | https://exrx.net/Muscles/Supraspinatus | Supraspinatus: the first part of shoulder abduction, trained by the full can raise |
 | `exrx-neck` | https://exrx.net/Lists/ExList/NeckWt | Neck exercise lists by muscle: Sternocleidomastoid, Splenius |
 | `wiki-pecmajor` | https://en.wikipedia.org/wiki/Pectoralis_major | Pectoralis major has a clavicular head and a sternocostal head |
 | `wiki-pecminor` | https://en.wikipedia.org/wiki/Pectoralis_minor | Pectoralis minor is a separate muscle of the chest |

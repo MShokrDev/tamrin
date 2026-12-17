@@ -8,13 +8,8 @@
     <string name="nav_account">حسابي</string>
 
     <!-- Home -->
-    <string name="home_label_today">تمرين اليوم</string>
-    <string name="home_label_next">تمرينك القادم</string>
-    <string name="home_title_empty">لا توجد خطة</string>
-    <string name="home_subtitle_empty">أضف أيام التمرين في plan.json</string>
-    <string name="home_subtitle">%1$s · %2$s تمارين · %3$s دقيقة</string>
-    <string name="home_subtitle_without_duration">%1$s · %2$s تمارين</string>
-    <string name="button_start_workout">ابدأ التمرين</string>
+    <string name="home_label">كل التمارين</string>
+    <string name="button_start_workout">ابدأ تمرين النهارده</string>
 
     <!-- Shared row text -->
     <string name="row_sets_reps">%1$s مجموعات × %2$s</string>
@@ -39,7 +34,6 @@
     <!-- History -->
 
     <!-- Exercise library -->
-    <string name="library_label">المكتبة</string>
     <string name="library_title">التمارين</string>
     <string name="library_subtitle">%1$s تمرين</string>
     <string name="library_note">تحت كل عضلة اختيارات: تختار واحد منها في الجلسة</string>
@@ -47,7 +41,6 @@
     <string name="library_count_two">تمرينين</string>
     <string name="library_count_few">%1$s تمارين</string>
     <string name="library_count_many">%1$s تمرين</string>
-    <string name="library_also">بيشتغل عليها كمان: %1$s</string>
 
     <!-- Settings -->
     <string name="settings_label">حسابك</string>

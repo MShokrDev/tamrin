@@ -171,13 +171,6 @@ public class MainActivity extends Activity implements Navigation {
         highlightTab(TAB_HOME);
     }
 
-    @Override public void openLibrary() {
-        showingLibrary = true;
-        showingWorkout = false;
-        setContent(ExercisesScreen.create(this, data, this));
-        highlightTab(TAB_HOME);
-    }
-
     private void showTab(int tab) {
         showingWorkout = false;
         showingLibrary = false;
