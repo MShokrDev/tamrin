@@ -50,9 +50,7 @@ public final class SettingsScreen {
                                 ArabicText.format(activity, R.string.settings_figure_dialog),
                                 figureModeOptions(activity), new ChoiceDialog.Listener() {
                                     @Override public void onChoice(int index) {
-                                        settings.figureMode = index == 0
-                                                ? Models.Settings.FIGURE_IMAGES
-                                                : Models.Settings.FIGURE_CODE;
+                                        settings.figureMode = MODES[index];
                                         data.saveSettings();
                                         navigation.openTab(Navigation.TAB_ACCOUNT);
                                     }
@@ -186,16 +184,24 @@ public final class SettingsScreen {
     }
 
     /** The two drawings, in the order the chooser lists them. */
+    /** The three visuals, in the order the dialog lists them. */
+    private static final String[] MODES = {
+            Models.Settings.FIGURE_IMAGES,
+            Models.Settings.FIGURE_CODE,
+            Models.Settings.FIGURE_REPDB};
+
     private static String[] figureModeOptions(Activity activity) {
         return new String[]{
                 ArabicText.format(activity, R.string.figure_images),
-                ArabicText.format(activity, R.string.figure_code)};
+                ArabicText.format(activity, R.string.figure_code),
+                ArabicText.format(activity, R.string.figure_repdb)};
     }
 
     private static String figureModeLabel(Activity activity, String mode) {
-        return ArabicText.format(activity, Models.Settings.FIGURE_CODE.equals(mode)
-                ? R.string.figure_code
-                : R.string.figure_images);
+        int label = R.string.figure_images;
+        if (Models.Settings.FIGURE_CODE.equals(mode)) label = R.string.figure_code;
+        if (Models.Settings.FIGURE_REPDB.equals(mode)) label = R.string.figure_repdb;
+        return ArabicText.format(activity, label);
     }
 
     /** One line he can dismiss, for the things that need no decision. */

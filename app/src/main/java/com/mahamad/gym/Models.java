@@ -104,6 +104,8 @@ public final class Models {
         public static final String FIGURE_IMAGES = "images";
         /** Draw the code stick figure where the pack has one. */
         public static final String FIGURE_CODE = "code";
+        /** Draw the RepDB flat illustration where the dataset has one. */
+        public static final String FIGURE_REPDB = "repdb";
 
         /** How long before a plan the reminder comes, in minutes; 0 means at its time. */
         public static final int DEFAULT_LEAD_MINUTES = 15;

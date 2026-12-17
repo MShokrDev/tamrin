@@ -13,6 +13,11 @@ final class Figures {
 
     static ExerciseFigure forExercise(DataStore data, Models.Exercise exercise, int sizePx) {
         if (exercise == null) return null;
+        if (usesRepDb(data)) {
+            android.graphics.Bitmap picture = RepDbFigure.picture(data.context(), exercise.id);
+            if (picture != null) return new BitmapFigure(picture);
+            // The dataset has no equivalent: this exercise keeps the visual it had.
+        }
         if (usesCodeDrawing(data) && CanvasExerciseFigure.supports(exercise.id)) {
             return new CanvasExerciseFigure(exercise.id, TILE_COLOR);
         }
@@ -26,6 +31,10 @@ final class Figures {
 
     static boolean usesCodeDrawing(DataStore data) {
         return Models.Settings.FIGURE_CODE.equals(data.settings().figureMode);
+    }
+
+    static boolean usesRepDb(DataStore data) {
+        return Models.Settings.FIGURE_REPDB.equals(data.settings().figureMode);
     }
 
     /**

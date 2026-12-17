@@ -90,6 +90,11 @@ public final class DataStore {
         return settings;
     }
 
+    /** The app context, for the bundled pictures the figures are drawn from. */
+    public Context context() {
+        return context;
+    }
+
     public Models.Exercise exerciseById(String id) {
         return exerciseById.get(id);
     }

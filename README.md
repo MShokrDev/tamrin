@@ -80,3 +80,10 @@ app/src/main/res/                    strings (Arabic), styles, launcher icon
 app/src/main/assets/data/            the editable content: exercises, plan, settings, log
 archive/                             source of anything removed, with a manifest line each
 ```
+
+## Credits
+
+Exercise data by RepDB (repdb.co): [https://repdb.co](https://repdb.co). The third visual in
+«رسم الحركة» draws the RepDB flat illustration for the exercises the dataset covers; only those
+pictures are bundled, in `app/src/main/assets/repdb/`. `tools/repdb-map.py` holds the mapping and
+fetches exactly those files. Used under the RepDB free-tier licence (in-app use, attribution).

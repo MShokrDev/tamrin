@@ -14,6 +14,9 @@ import android.widget.TextView;
 /** What this build is, and where its editable data lives. */
 public final class AboutDialog {
 
+    /** Where the credit line goes when he taps it. */
+    static final String REPDB_URL = "https://repdb.co";
+
     private AboutDialog() {}
 
     public static void show(final Activity activity, DataStore data) {
@@ -36,6 +39,7 @@ public final class AboutDialog {
         content.addView(info(activity, ArabicText.format(activity, R.string.about_counts,
                 ArabicText.digits(data.exerciseCount()))));
         content.addView(info(activity, ArabicText.format(activity, R.string.about_purpose)));
+        content.addView(credit(activity));
 
         TextView close = UiKit.text(activity, ArabicText.format(activity, R.string.dialog_close),
                 Dimens.BUTTON_TEXT_SIZE, Design.TEXT_ON_LIGHT, Design.BOLD);
@@ -60,6 +64,27 @@ public final class AboutDialog {
             window.setLayout(Design.dp(activity, Dimens.DIALOG_WIDTH), ViewGroup.LayoutParams.WRAP_CONTENT);
         }
         dialog.show();
+    }
+
+    /**
+     * The credit the RepDB licence requires, on screen and openable: the dataset's
+     * pictures are used inside this app under its free tier.
+     */
+    private static TextView credit(final Activity activity) {
+        TextView view = info(activity, ArabicText.format(activity, R.string.about_repdb));
+        view.setTextColor(Design.TEXT_PRIMARY);
+        view.setPaintFlags(view.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+        view.setClickable(true);
+        view.setFocusable(true);
+        view.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View clicked) {
+                android.content.Intent intent = new android.content.Intent(
+                        android.content.Intent.ACTION_VIEW, android.net.Uri.parse(REPDB_URL));
+                intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                activity.startActivity(intent);
+            }
+        });
+        return view;
     }
 
     private static TextView info(Activity activity, CharSequence text) {
