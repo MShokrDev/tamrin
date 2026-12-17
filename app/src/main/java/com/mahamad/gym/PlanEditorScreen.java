@@ -201,7 +201,7 @@ public final class PlanEditorScreen {
                 Design.dp(activity, Dimens.PLAN_THUMB_SIZE),
                 Design.dp(activity, Dimens.PLAN_THUMB_SIZE));
         thumbParams.setMarginEnd(Design.dp(activity, Dimens.PLAN_ROW_GAP));
-        row.addView(thumbnail(activity, exercise), thumbParams);
+        row.addView(thumbnail(activity, data, exercise), thumbParams);
 
         row.addView(UiKit.text(activity, name, Dimens.PLAN_EXERCISE_NAME_SIZE,
                         Design.TEXT_PRIMARY, Design.REGULAR),
@@ -219,27 +219,16 @@ public final class PlanEditorScreen {
     }
 
     /**
-     * The exercise's own picture, from the dataset that covers every exercise, so the
-     * row always has one. When there is no picture the tile stays empty rather than
-     * borrowing another exercise's.
+     * The exercise's picture in the visual type he chose — the same call the big tile
+     * makes, so this row, the plan's own list and the plan's card always agree, and no
+     * thumbnail can be blank while all three types cover every exercise.
      */
-    private static View thumbnail(Activity activity, Models.Exercise exercise) {
-        FrameLayout tile = new FrameLayout(activity);
-        tile.setBackground(UiKit.roundedBackground(activity, Dimens.PLAN_THUMB_RADIUS,
-                Design.SURFACE_CARD));
-        android.graphics.Bitmap picture = exercise == null
-                ? null : RepDbFigure.picture(activity, exercise.id);
-        if (picture != null) {
-            ImageView image = new ImageView(activity);
-            image.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            image.setImageBitmap(picture);
-            int inset = Design.dp(activity, Dimens.PLAN_THUMB_INSET);
-            FrameLayout.LayoutParams imageParams = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            imageParams.setMargins(inset, inset, inset, inset);
-            tile.addView(image, imageParams);
+    private static View thumbnail(Activity activity, DataStore data, Models.Exercise exercise) {
+        if (exercise == null) {
+            return new FrameLayout(activity);
         }
-        return tile;
+        return UiKit.artTile(activity, data, exercise, Dimens.PLAN_THUMB_SIZE,
+                Dimens.PLAN_THUMB_RADIUS, Dimens.PLAN_THUMB_INSET);
     }
 
     /**

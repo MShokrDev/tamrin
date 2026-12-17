@@ -62,6 +62,19 @@ public final class Celebration {
         animator.start();
     }
 
+    /**
+     * Puts the confetti on the page and holds it at {@code progress} without animating,
+     * so a test can photograph a frame. Nothing in the app calls this.
+     */
+    static void showFrameForTest(Activity activity, float progress) {
+        ViewGroup root = activity.findViewById(android.R.id.content);
+        if (root == null) return;
+        ConfettiView confetti = new ConfettiView(activity);
+        root.addView(confetti, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        confetti.setProgress(progress);
+    }
+
     /** One piece of confetti: where it started, how fast it falls and how it spins. */
     private static final class Piece {
         final float startX;

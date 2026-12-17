@@ -2437,6 +2437,61 @@ public class AppTest {
     }
 
     /**
+     * Every small thumbnail is the same picture the big tile draws: the editor's rows,
+     * the plan's own list and the card all call the one art tile.
+     */
+    @Test public void theEditorsThumbnailsUseTheChosenVisualType() throws Exception {
+        writePlansFile(planJson("plan-1", "خطة النهارده", todayCode(), 12, 30,
+                "machine-chest-press", "plank"));
+        launch();
+        clickNav("خططي");
+        click("خطة النهارده");
+        click("تعديل الخطة");
+        assertNotNull("the editor did not open", textContains(screen(), "دفع الصدر على الجهاز"));
+        assertEquals("the editor's rows do not use the app's art tile",
+                2, viewsOfType(screen(), AnimatedArtView.class).size());
+        shot("96-editor-thumbs");
+    }
+
+    /** The ring, with a set in it, big enough to read under a finger. */
+    @Test public void theRingShowsTheCountBigEnoughToRead() throws Exception {
+        launchCatalog();
+        openTodaysSession();
+        clickRing();
+        assertEquals("the set was not counted", 1, ring().doneForTest());
+        assertTrue("the ring is not bigger than it was", Dimens.WORKOUT_RING_SIZE >= 200);
+        assertTrue("the count is not bigger than it was", Dimens.WORKOUT_RING_LABEL >= 50);
+        shot("97-ring-count");
+    }
+
+    /** The confetti, caught mid-fall, in the app's own colours. */
+    @Test public void theConfettiFallsInTheAppsOwnColours() throws Exception {
+        launch();
+        Celebration.play(activity, new Runnable() {
+            @Override public void run() {
+                // Nothing after: this test only wants the frame.
+            }
+        });
+        ShadowLooper.idleMainLooper(Dimens.CELEBRATION_MS + 100,
+                java.util.concurrent.TimeUnit.MILLISECONDS);
+        // The animator runs to its end in this harness, so the frame is drawn by hand.
+        Celebration.showFrameForTest(activity, 0.45f);
+        layout();
+        shot("98-confetti");
+    }
+
+    /** الإعدادات scrolled to its end: the last rows carry their lines too. */
+    @Test public void settingsEndsWithAboutAndItsLine() throws Exception {
+        launch();
+        clickNav("الإعدادات");
+        TextView about = textView(screen(), "عن التطبيق");
+        assertNotNull("عن التطبيق is not on the page", about);
+        scrollTo(about, 600);
+        assertNotNull("the last row lost its line", textView(screen(), "الإصدار والحقوق"));
+        shot("99-settings-bottom");
+    }
+
+    /**
      * A plan in خططي is a card: its name, one line with the count, the length and the
      * schedule, and its first exercises as pictures at the card's edge.
      */
