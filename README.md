@@ -54,8 +54,9 @@ With Gradle, add a `signingConfigs` block in `app/build.gradle` reading the same
 
 Nothing is deleted. When a screen, a control or a feature is removed, its source is moved into
 `archive/` and gets one line in `archive/MANIFEST.md` saying what it was, when it went and the
-one place it was wired in. That folder is never compiled; putting something back is moving the
-files home and re-adding that single line. The git history covers everything else.
+one place it was wired in; where a removal also touched files that stayed, a `NOTES.md` next to
+it names exactly what came out. That folder is never compiled, and putting something back is
+moving the files home and re-adding the wiring. The git history covers everything else.
 
 ## Layout
 
