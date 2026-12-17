@@ -733,7 +733,10 @@ public class AppTest {
                 textContains(screen(), "التمرين ٢ من ٢"));
     }
 
-    /** The last exercise has no next block, and its التالي becomes إنهاء, which ends the day. */
+    /**
+     * The last exercise has no next block and no word in the ring: the ring fills, the
+     * effects play, and the workout ends by itself.
+     */
     @Test public void theLastExerciseEndsTheWorkoutWithFinish() throws Exception {
         launchCatalog();
         openTodaysSession();
@@ -747,14 +750,22 @@ public class AppTest {
         }
         assertNull("the last exercise still offers a next exercise",
                 textView(screen(), "التالي"));
+        assertNull("the ring still says إنهاء", textContains(screen(), "إنهاء"));
         assertNull("the last exercise still says it is the last", textContains(screen(), "آخر تمرين في اليوم"));
-        assertTrue("the last exercise does not offer إنهاء", ring().isAtAStep());
-        assertNotNull("the last exercise does not say إنهاء", textContains(screen(), "إنهاء"));
+        assertTrue("the last exercise's ring never filled", ring().isAtAStep());
         assertNotNull("the last exercise lost السابق", textView(screen(), "السابق"));
         assertNull("the skip link is still there", textView(screen(), "تخطّى التمرين"));
         shot("54-workout-last-exercise");
-        click("إنهاء");
-        assertNotNull("إنهاء did not leave the workout", textView(screen(), "الصدر"));
+        // The beat after the last set, then the confetti, then out of the workout.
+        int playedBefore = Celebration.playsForTest;
+        ShadowLooper.idleMainLooper(SetRingView.STEP_BEAT_MS + 50,
+                java.util.concurrent.TimeUnit.MILLISECONDS);
+        assertTrue("the confetti never played for the finished workout",
+                Celebration.playsForTest > playedBefore);
+        ShadowLooper.idleMainLooper(Dimens.CELEBRATION_MS + 200,
+                java.util.concurrent.TimeUnit.MILLISECONDS);
+        layout();
+        assertNotNull("the finished workout did not leave by itself", textView(screen(), "الصدر"));
         assertNull("the missing-workout row must not be on the page",
                 textView(screen(), "عندك تمرين ناقص"));
     }
@@ -786,8 +797,9 @@ public class AppTest {
         layout();
 
         clickNav("الإعدادات");
-        assertNotNull("the settings row does not say a code is set",
-                textContains(screen(), "متغيّر"));
+        assertNotNull("the gym code row does not say what it is",
+                textView(screen(), "صورة الكود اللي بتدخل بيه الجيم"));
+        assertNull("the gym code row carries a status word", textContains(screen(), "متغيّر"));
         assertTrue("the picture was not kept on the phone",
                 GymCode.file(new DataStore(activity)).isFile());
         shot("76-gym-code-set");
@@ -806,7 +818,9 @@ public class AppTest {
         clickInDialog(latestDialog(), "شيلها");
         assertFalse("the picture is still on the phone",
                 GymCode.hasPicture(new DataStore(activity)));
-        assertNotNull("the row still claims a code is set", textContains(screen(), "مش محدد"));
+        assertNotNull("the gym code row left the page", textView(screen(), "كود الجيم"));
+        assertNull("the gym code row still carries a status word", textContains(screen(), "مش محدد"));
+        assertNull("the gym code row still carries a status word", textContains(screen(), "متغيّر"));
     }
 
     /** The row that offered an unfinished workout is gone, and nothing is written for one. */
@@ -1667,13 +1681,16 @@ public class AppTest {
     }
 
     /** How many texts the update row carries: one, because nothing is written beside it. */
+    /** Texts in the update row other than its title and the line under the title. */
     private int updateRowTexts() {
         TextView label = textView(screen(), "تحديث التطبيق");
         assertNotNull("the update row is missing", label);
+        String note = activity.getString(R.string.settings_note_update);
         int count = 0;
         for (View view : all((View) label.getParent())) {
-            if (view instanceof TextView
-                    && ((TextView) view).getText().length() > 0) count++;
+            if (!(view instanceof TextView)) continue;
+            String text = ((TextView) view).getText().toString();
+            if (text.length() > 0 && !text.equals(note)) count++;
         }
         return count;
     }
@@ -2294,12 +2311,16 @@ public class AppTest {
         click("يلا نبدأ");
         assertNotNull("the workout did not open", ring());
 
-        for (int step = 0; step < 60 && textContains(screen(), "إنهاء") == null; step++) {
+        for (int step = 0; step < 60 && textView(screen(), "الصدر") == null; step++) {
             clickRing();
+            ShadowLooper.idleMainLooper(SetRingView.STEP_BEAT_MS + 50,
+                    java.util.concurrent.TimeUnit.MILLISECONDS);
+            ShadowLooper.idleMainLooper(Dimens.CELEBRATION_MS + 200,
+                    java.util.concurrent.TimeUnit.MILLISECONDS);
+            layout();
         }
-        assertNotNull("the last set of the last exercise never says إنهاء",
-                textContains(screen(), "إنهاء"));
-        clickRing();
+        assertNotNull("the last set of the last exercise never ended the workout",
+                textView(screen(), "الصدر"));
         assertNull("ending a plan workout landed inside the library part he browsed",
                 textView(screen(), "دفع الصدر على الجهاز"));
         assertNotNull("ending a plan workout did not land on التمارين",
@@ -2345,6 +2366,95 @@ public class AppTest {
         assertNotNull("the gesture from the seven groups did not leave the page",
                 textView(screen(), "إضافة خطة"));
         shot("72-library-back");
+    }
+
+    /**
+     * Every settings row says what it does in one muted line under its title, smaller
+     * than the title, and never more than one line.
+     */
+    @Test public void everySettingsRowSaysWhatItDoes() throws Exception {
+        launch();
+        clickNav("الإعدادات");
+        String[] notes = {
+                "شكل صورة التمرين في المكتبة",
+                "صورة الكود اللي بتدخل بيه الجيم",
+                "تنبيه بمواعيد التمارين",
+                "قبل الموعد بكام دقيقة",
+                "تحفظ خططك في ملف",
+                "ترجّع خططك من ملف",
+                "يشوف لو في نسخة جديدة",
+                "الإصدار والحقوق",
+        };
+        for (String note : notes) {
+            TextView view = textView(screen(), note);
+            assertNotNull("a settings row has no line under its title: " + note, view);
+            assertEquals("the line under a title wraps: " + note, 1, view.getMaxLines());
+            assertEquals("the line under a title is not muted: " + note,
+                    Design.TEXT_MUTED, view.getCurrentTextColor());
+            assertTrue("the line under a title is not smaller than the title: " + note,
+                    view.getTextSize() < textView(screen(), "رسم الحركة").getTextSize());
+        }
+        shot("91-settings-notes");
+    }
+
+    /**
+     * One count of time for everything: an exercise's length, and the plan's total, are
+     * the same number on the exercise page, on the plan's page and on its card.
+     */
+    @Test public void everyScreenTellsTheSameTime() throws Exception {
+        writePlansFile(planJson("plan-1", "خطة النهارده", todayCode(), 12, 30,
+                "machine-chest-press", "plank"));
+        launch();
+        Models.Exercise press = new DataStore(activity).exerciseById("machine-chest-press");
+        Models.Exercise plank = new DataStore(activity).exerciseById("plank");
+        // The catalogue says a set of the press is 33 seconds and a set of the plank is 35.
+        assertEquals("the press's set is not the catalogue's", 33, press.setSeconds);
+        assertEquals("the plank's set is not the catalogue's", 35, plank.setSeconds);
+        // 4 sets of 33 seconds, and a minute of rest between the four sets.
+        assertEquals("the press does not add up", 312, ExerciseTime.seconds(press));
+        // 2 sets of 35 seconds, and one minute between them.
+        assertEquals("the plank does not add up", 130, ExerciseTime.seconds(plank));
+        clickNav("خططي");
+        // 312 + 130 seconds is a little over seven minutes.
+        assertNotNull("the card does not give the plan's total",
+                textContains(screen(), "حوالي ٧ دقايق"));
+        shot("93-plans-time");
+
+        click("خطة النهارده");
+        assertNotNull("the plan's page does not give the exercise's time",
+                textContains(screen(), "حوالي ٥ دقايق"));
+        assertNotNull("the plan's page does not give the hold's time",
+                textContains(screen(), "حوالي دقيقتين"));
+        assertNotNull("the plan's page does not add the plan up",
+                textContains(screen(), "حوالي ٧ دقايق"));
+        shot("94-plan-time");
+
+        click("ابدأ");
+        click("يلا نبدأ");
+        assertNotNull("the exercise page does not say how long the exercise takes",
+                textContains(screen(), "حوالي ٥ دقايق"));
+        shot("95-exercise-time");
+    }
+
+    /**
+     * A plan in خططي is a card: its name, one line with the count, the length and the
+     * schedule, and its first exercises as pictures at the card's edge.
+     */
+    @Test public void aPlanIsACardWithItsPicturesAndOneLine() throws Exception {
+        writePlansFile(planJson("plan-1", "خطة النهارده", todayCode(), 12, 30,
+                "machine-chest-press", "lat-pulldown", "plank")
+                + ", " + planJson("plan-2", "خطة تانية", todayCode(), 18, 0, "plank"));
+        launch();
+        clickNav("خططي");
+        assertNotNull("the plan is not on the page", textView(screen(), "خطة النهارده"));
+        assertNotNull("the card does not count its exercises",
+                textContains(screen(), "٣ تمارين"));
+        assertNotNull("the card does not say how long it takes",
+                textContains(screen(), "حوالي"));
+        assertNotNull("the card does not say when it is due", textContains(screen(), "١٢:٣٠"));
+        assertEquals("the cards do not show one picture per exercise, up to three",
+                4, viewsOfType(screen(), AnimatedArtView.class).size());
+        shot("92-plans-cards");
     }
 
     /** A plan with no day and no time never asks and never reminds: ابدأ is the only way in. */
@@ -2741,9 +2851,13 @@ public class AppTest {
 
     /** A reminder whose moment passed while the app was closed is shown, not swallowed. */
     @Test public void aMissedReminderIsShownWhenTheAppComesBack() throws Exception {
+        // Due in ten minutes, on the day it actually falls: the reminder's moment is
+        // then five minutes behind the app, whichever side of midnight that is.
         Calendar soon = Calendar.getInstance();
         soon.add(Calendar.MINUTE, 10);
-        writePlansFile(planJson("plan-1", "خطة قريبة", todayCode(), soon.get(Calendar.HOUR_OF_DAY),
+        String dueDay = ArabicText.DAY_CODES[ArabicText.dayIndexForCalendar(
+                soon.get(Calendar.DAY_OF_WEEK))];
+        writePlansFile(planJson("plan-1", "خطة قريبة", dueDay, soon.get(Calendar.HOUR_OF_DAY),
                 soon.get(Calendar.MINUTE), "plank"));
         Shadows.shadowOf(RuntimeEnvironment.getApplication())
                 .grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);

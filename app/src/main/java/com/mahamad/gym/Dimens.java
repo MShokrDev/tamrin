@@ -109,10 +109,19 @@ public final class Dimens {
     public static final int WORKOUT_CLOSE_SIZE = 14;
     /** The round chip the page's two corner buttons sit in, X and back alike. */
     public static final int WORKOUT_CORNER_CHIP = 40;
-    /** The set ring: its size, its stroke and the size of what sits in the middle. */
-    public static final int WORKOUT_RING_SIZE = 172;
-    public static final int WORKOUT_RING_STROKE = 11;
-    public static final int WORKOUT_RING_LABEL = 38;
+    /**
+     * The set ring: its size, its stroke and the size of what sits in the middle. Big
+     * enough that his finger on it does not cover the count, and the count itself is
+     * large enough to read around the finger.
+     */
+    public static final int WORKOUT_RING_SIZE = 208;
+    public static final int WORKOUT_RING_STROKE = 13;
+    public static final int WORKOUT_RING_LABEL = 54;
+    /** The confetti at the end of a workout: how long, how many pieces, and their sizes. */
+    public static final int CELEBRATION_MS = 1400;
+    public static final int CELEBRATION_PIECES = 44;
+    public static final int CELEBRATION_PIECE_MIN = 5;
+    public static final int CELEBRATION_PIECE_SPREAD = 6;
     /** The rep range line and the set count line. */
     public static final int WORKOUT_REPS_SIZE = 15;
     public static final int WORKOUT_REPS_TOP_GAP = 6;
@@ -136,6 +145,10 @@ public final class Dimens {
     public static final int SETTINGS_ROW_HEIGHT = 65;
     public static final float SETTINGS_LABEL_SIZE = 17f;
     public static final float SETTINGS_VALUE_SIZE = 15f;
+    /** The one line under a row's title: smaller than the title, and muted. */
+    public static final float SETTINGS_NOTE_SIZE = 12f;
+    /** The gap between a row's title and its note, small enough to stay inside the row. */
+    public static final float SETTINGS_NOTE_GAP = 2f;
     public static final float SETTINGS_SECTION_SIZE = 13f;
     public static final float SETTINGS_GENERAL_SECTION_TOP = 13f;
     public static final float SETTINGS_GENERAL_SECTION_BOTTOM = 10f;
@@ -161,9 +174,25 @@ public final class Dimens {
     // Plans
     public static final float PLANS_TOP_PADDING = 33f;
     public static final float PLANS_HEADER_ACTION_GAP = 18f;
-    public static final int PLANS_ADD_HEIGHT = 50;
-    public static final float PLANS_ADD_RADIUS = 16f;
-    public static final float PLANS_ADD_TEXT_SIZE = 16f;
+    /** The add button in the header: small, blue, and out of the list's way. */
+    public static final int PLANS_ADD_HEIGHT = 40;
+    public static final float PLANS_ADD_RADIUS = 13f;
+    public static final float PLANS_ADD_TEXT_SIZE = 14f;
+    /** How far the add button's text stops from its ends. */
+    public static final float PLANS_ADD_SIDE_PADDING = 20f;
+    /** A plan is a card: its corner, its padding, and the gap to the next card. */
+    public static final float PLANS_CARD_RADIUS = 24f;
+    public static final float PLANS_CARD_PADDING = 14f;
+    public static final float PLANS_CARD_GAP = 12f;
+    /** The plan's exercises, as overlapping tiles at the card's edge. */
+    public static final int PLANS_THUMB_SIZE = 46;
+    public static final float PLANS_THUMB_RADIUS = 13f;
+    public static final float PLANS_THUMB_OVERLAP = 16f;
+    public static final int PLANS_THUMB_COUNT = 3;
+    /** The one line under a plan's name: count, length and schedule. */
+    public static final float PLANS_META_SIZE = 13f;
+    /** The gap between a plan's exercises and the line that adds them up. */
+    public static final float PLAN_TOTAL_TOP_GAP = 12f;
     public static final int PLANS_ROW_HEIGHT = 78;
     public static final float PLANS_ROW_TITLE_SIZE = 17f;
     public static final float PLANS_ROW_DUE_SIZE = 13f;

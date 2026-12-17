@@ -43,6 +43,13 @@ public final class PlanDetailsScreen {
                             prescription(activity, exercise), UiKit.RowStyle.COMPACT, false));
             screen.body.addView(UiKit.divider(activity));
         }
+        TextView total = UiKit.text(activity, ArabicText.format(activity,
+                        R.string.plan_total_time,
+                        ExerciseTime.text(activity, ExerciseTime.planSeconds(data, plan))),
+                Dimens.PLANS_META_SIZE, Design.TEXT_MUTED, Design.REGULAR);
+        screen.body.addView(total, UiKit.layoutParamsWithTopMargin(activity,
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Dimens.PLAN_TOTAL_TOP_GAP));
 
         TextView edit = UiKit.text(activity, ArabicText.format(activity, R.string.plan_edit),
                 Dimens.PLANS_ADD_TEXT_SIZE, Design.TEXT_PRIMARY, Design.MEDIUM);
@@ -132,12 +139,15 @@ public final class PlanDetailsScreen {
                 }, 0);
     }
 
+    /** «٤ مجموعات × ١٠-١٢ · حوالي ٦ دقايق»: what he does, and how long it takes. */
     private static CharSequence prescription(Activity activity, Models.Exercise exercise) {
         if (exercise.defaultSets <= 0 || exercise.defaultReps.isEmpty()) {
             return ArabicText.format(activity, R.string.value_unknown);
         }
         return ArabicText.format(activity, R.string.row_sets_reps,
                 ArabicText.digits(exercise.defaultSets),
-                ArabicText.leftToRight(exercise.defaultReps));
+                ArabicText.leftToRight(exercise.defaultReps))
+                + ArabicText.format(activity, R.string.plans_meta_separator).toString()
+                + ExerciseTime.text(activity, ExerciseTime.seconds(exercise));
     }
 }

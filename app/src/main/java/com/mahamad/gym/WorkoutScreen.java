@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.view.Gravity;
-import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -117,6 +116,15 @@ public final class WorkoutScreen {
         screen.body.addView(repsLine(activity, session),
                 UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT, Dimens.WORKOUT_REPS_TOP_GAP));
+
+        // How long this exercise takes, from the same count every other screen reads.
+        TextView timeLine = UiKit.text(activity,
+                ExerciseTime.text(activity, ExerciseTime.seconds(exercise)),
+                Dimens.WORKOUT_REPS_SIZE, Design.TEXT_MUTED, Design.REGULAR);
+        timeLine.setGravity(Gravity.CENTER);
+        screen.body.addView(timeLine, UiKit.layoutParamsWithTopMargin(activity,
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Dimens.WORKOUT_REPS_TOP_GAP));
 
         // The set counter is the ring: a segment per set, filled as he records them.
         LinearLayout ringRow = UiKit.horizontalRow(activity);
@@ -245,10 +253,11 @@ public final class WorkoutScreen {
                 } else {
                     session.setRingFromSets(before);
                     session.recordSet();
-                    // The arc fills on the next screen; the finger gets its answer now.
-                    view.performHapticFeedback(session.setsComplete()
-                            ? HapticFeedbackConstants.CONFIRM
-                            : HapticFeedbackConstants.VIRTUAL_KEY);
+                    // The arc fills on the next screen; the finger gets its answer now:
+                    // a longer broken pattern when that was the last set, because the
+                    // ring is about to move on by itself.
+                    if (session.setsComplete()) ring.hapticLastSet();
+                    else ring.hapticSetDone();
                 }
                 navigation.openWorkout(session);
             }
@@ -272,17 +281,13 @@ public final class WorkoutScreen {
         return ring;
     }
 
-    /** What the ring says now: the count, or the step it is offering. */
+    /**
+     * What the ring says now: the count of sets in, full ring or not. No word replaces
+     * it when the sets are done — the full ring says that, and the screen moves on by
+     * itself after the beat.
+     */
     private static void showRing(Activity activity, SetRingView ring, WorkoutSession session) {
-        if (!session.setsComplete()) {
-            ring.showCount(session.completedSets(), session.targetSets(),
-                    session.ringFromSets());
-            return;
-        }
-        ring.showStep(session.completedSets(), session.targetSets(),
-                ArabicText.format(activity, session.hasNext()
-                        ? R.string.workout_next : R.string.workout_finish),
-                session.ringFromSets());
+        ring.showCount(session.completedSets(), session.targetSets(), session.ringFromSets());
     }
 
     /** The design's two stats: how many sets of how many, and the reps or hold. */

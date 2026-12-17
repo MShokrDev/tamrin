@@ -48,7 +48,8 @@ public final class DataStore {
      * an older catalogue takes the new one on the next start, keeping its old file as
      * a copy, so a shipped exercise actually reaches the phone.
      */
-    private static final int CATALOG_VERSION = 3;
+    /** Bumped when the catalogue gains a field, so a phone on the old one re-reads it. */
+    private static final int CATALOG_VERSION = 4;
     private static final Charset UTF_8 = Charset.forName("UTF-8");
     private static final int JSON_INDENT = 2;
 
@@ -215,6 +216,7 @@ public final class DataStore {
             exercise.equipment = json.optString("equip", "");
             exercise.defaultSets = json.optInt("sets", 0);
             exercise.defaultReps = json.optString("reps", "");
+            exercise.setSeconds = json.optInt("set_seconds", 0);
             JSONArray also = json.optJSONArray("also_ids");
             if (also != null) {
                 for (int other = 0; other < also.length(); other++) {

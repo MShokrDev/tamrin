@@ -337,12 +337,40 @@ public final class UiKit {
 
     public static LinearLayout valueRow(Context context, CharSequence label, CharSequence value,
                                         boolean withChevron) {
+        return valueRow(context, label, null, value, withChevron);
+    }
+
+    /**
+     * The same row, with one muted line under the title that says what the row does. The
+     * note never wraps: a second line would turn the page into a wall of text, so it is
+     * cut with an ellipsis instead, and the row keeps its height by tightening its own
+     * padding rather than by shrinking either line.
+     */
+    public static LinearLayout valueRow(Context context, CharSequence label, CharSequence note,
+                                        CharSequence value, boolean withChevron) {
         LinearLayout row = horizontalRow(context);
         row.setLayoutParams(layoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 Design.dp(context, Dimens.SETTINGS_ROW_HEIGHT)));
 
-        row.addView(text(context, label, Dimens.SETTINGS_LABEL_SIZE, Design.TEXT_PRIMARY, Design.BOLD),
-                layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView title = text(context, label, Dimens.SETTINGS_LABEL_SIZE, Design.TEXT_PRIMARY,
+                Design.BOLD);
+        if (note == null) {
+            row.addView(title, layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        } else {
+            LinearLayout titles = new LinearLayout(context);
+            titles.setOrientation(LinearLayout.VERTICAL);
+            titles.addView(title, layoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+            TextView noteView = text(context, note, Dimens.SETTINGS_NOTE_SIZE, Design.TEXT_MUTED,
+                    Design.REGULAR);
+            noteView.setMaxLines(1);
+            noteView.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            LinearLayout.LayoutParams noteParams = layoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            noteParams.topMargin = Design.dp(context, Dimens.SETTINGS_NOTE_GAP);
+            titles.addView(noteView, noteParams);
+            row.addView(titles, layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
 
         TextView valueView = text(context, value, Dimens.SETTINGS_VALUE_SIZE, Design.TEXT_MUTED,
                 Design.REGULAR);

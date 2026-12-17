@@ -42,8 +42,8 @@ public final class SettingsScreen {
         // الجيم: the two things that change what the app draws and what it shows him.
         addSectionLabel(activity, screen.body, R.string.settings_group_gym,
                 Dimens.SETTINGS_GENERAL_SECTION_TOP, Dimens.SETTINGS_GENERAL_SECTION_BOTTOM);
-        screen.body.addView(editableRow(activity,
-                ArabicText.format(activity, R.string.settings_figure_mode),
+        screen.body.addView(noteRow(activity,
+                R.string.settings_figure_mode, R.string.settings_note_figure,
                 figureModeLabel(activity, settings.figureMode),
                 new View.OnClickListener() {
                     @Override public void onClick(View view) {
@@ -59,11 +59,8 @@ public final class SettingsScreen {
                     }
                 }));
         screen.body.addView(UiKit.divider(activity));
-        screen.body.addView(editableRow(activity,
-                ArabicText.format(activity, R.string.settings_gym_code),
-                GymCode.hasPicture(data)
-                        ? ArabicText.format(activity, R.string.gym_code_set)
-                        : ArabicText.format(activity, R.string.gym_code_none),
+        screen.body.addView(noteRow(activity,
+                R.string.settings_gym_code, R.string.settings_note_gym_code, "",
                 new View.OnClickListener() {
                     @Override public void onClick(View view) {
                         pickGymCode(activity, data);
@@ -74,8 +71,8 @@ public final class SettingsScreen {
         // التنبيهات: the switch first, because it is the one he flips.
         addSectionLabel(activity, screen.body, R.string.settings_group_alerts,
                 Dimens.SETTINGS_SECTION_TOP, Dimens.SETTINGS_GENERAL_SECTION_BOTTOM);
-        screen.body.addView(editableRow(activity,
-                ArabicText.format(activity, R.string.settings_notifications),
+        screen.body.addView(noteRow(activity,
+                R.string.settings_notifications, R.string.settings_note_notifications,
                 Notifications.stateLabel(activity),
                 new View.OnClickListener() {
                     @Override public void onClick(View view) {
@@ -83,8 +80,8 @@ public final class SettingsScreen {
                     }
                 }));
         screen.body.addView(UiKit.divider(activity));
-        screen.body.addView(editableRow(activity,
-                ArabicText.format(activity, R.string.settings_lead),
+        screen.body.addView(noteRow(activity,
+                R.string.settings_lead, R.string.settings_note_lead,
                 leadLabel(activity, data.settings().leadMinutes),
                 new View.OnClickListener() {
                     @Override public void onClick(View view) {
@@ -105,8 +102,8 @@ public final class SettingsScreen {
         // الخطط: taking them out of the phone and putting them back.
         addSectionLabel(activity, screen.body, R.string.settings_group_plans,
                 Dimens.SETTINGS_SECTION_TOP, Dimens.SETTINGS_GENERAL_SECTION_BOTTOM);
-        screen.body.addView(editableRow(activity,
-                ArabicText.format(activity, R.string.plan_export),
+        screen.body.addView(noteRow(activity,
+                R.string.plan_export, R.string.settings_note_export,
                 ArabicText.format(activity, R.string.plan_file_value),
                 new View.OnClickListener() {
                     @Override public void onClick(View view) {
@@ -121,8 +118,8 @@ public final class SettingsScreen {
                     }
                 }));
         screen.body.addView(UiKit.divider(activity));
-        screen.body.addView(editableRow(activity,
-                ArabicText.format(activity, R.string.plan_import),
+        screen.body.addView(noteRow(activity,
+                R.string.plan_import, R.string.settings_note_import,
                 ArabicText.format(activity, R.string.plan_file_value),
                 new View.OnClickListener() {
                     @Override public void onClick(View view) {
@@ -136,16 +133,16 @@ public final class SettingsScreen {
         // says nothing beside it: no version, no date, no "you are on ...".
         addSectionLabel(activity, screen.body, R.string.settings_group_app,
                 Dimens.SETTINGS_SECTION_TOP, Dimens.SETTINGS_GENERAL_SECTION_BOTTOM);
-        screen.body.addView(plainRow(activity,
-                ArabicText.format(activity, R.string.settings_update),
+        screen.body.addView(noteRow(activity,
+                R.string.settings_update, R.string.settings_note_update, "",
                 new View.OnClickListener() {
                     @Override public void onClick(View view) {
                         UpdateDialog.show(activity, data);
                     }
                 }));
         screen.body.addView(UiKit.divider(activity));
-        screen.body.addView(editableRow(activity,
-                ArabicText.format(activity, R.string.settings_about),
+        screen.body.addView(noteRow(activity,
+                R.string.settings_about, R.string.settings_note_about,
                 ArabicText.digits(AppVersion.name(activity)),
                 new View.OnClickListener() {
                     @Override public void onClick(View view) {
@@ -225,10 +222,15 @@ public final class SettingsScreen {
                 });
     }
 
-    /** A row that is only a name and a way in, with nothing written beside it. */
-    private static View plainRow(Activity activity, CharSequence label,
-                                 View.OnClickListener listener) {
-        android.widget.LinearLayout row = UiKit.valueRow(activity, label, "");
+    /**
+     * A row that says what it does: the title, one muted line under it, and whatever it
+     * shows on the left. The note is his own wording, kept short enough for one line.
+     */
+    private static View noteRow(Activity activity, int labelRes, int noteRes, CharSequence value,
+                                View.OnClickListener listener) {
+        android.widget.LinearLayout row = UiKit.valueRow(activity,
+                ArabicText.format(activity, labelRes), ArabicText.format(activity, noteRes),
+                value, true);
         row.setClickable(true);
         row.setFocusable(true);
         row.setOnClickListener(listener);

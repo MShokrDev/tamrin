@@ -431,7 +431,13 @@ public class MainActivity extends Activity implements Navigation {
         showingPlanStart = false;
         workoutSession = session;
         if (session.isFinished()) {
-            leaveWorkout();
+            // The last set of the last exercise: the confetti plays over the page and
+            // then the workout leaves, so finishing reads as an end and not a jump.
+            Celebration.play(this, new Runnable() {
+                @Override public void run() {
+                    leaveWorkout();
+                }
+            });
             return;
         }
         // The exercise screen is the whole screen, whether the workout came from a plan

@@ -21,6 +21,12 @@ public final class Models {
         public String equipment = "";
         public int defaultSets;
         public String defaultReps = "";
+        /**
+         * Seconds one set of this exercise takes, from the catalogue's own
+         * {@code set_seconds}: a rep at three seconds, or a hold at its own seconds.
+         * Zero when the catalogue on the phone is older than the field.
+         */
+        public int setSeconds;
         /** Other ids the pack gives the same exercise; each one resolves to this entry. */
         public final List<String> alsoIds = new ArrayList<>();
     }

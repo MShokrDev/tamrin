@@ -13,6 +13,11 @@
 
     <!-- Shared row text -->
     <string name="row_sets_reps">%1$s مجموعات × %2$s</string>
+    <string name="exercise_time_one">حوالي دقيقة</string>
+    <string name="exercise_time_two">حوالي دقيقتين</string>
+    <string name="exercise_time_few">حوالي %1$s دقايق</string>
+    <string name="exercise_time_many">حوالي %1$s دقيقة</string>
+    <string name="plan_total_time">الخطة كلها · %1$s</string>
     <string name="value_unknown">—</string>
 
     <!-- Workout -->
@@ -48,6 +53,9 @@
     <string name="plans_label">خططك</string>
     <string name="plans_title">خططي</string>
     <string name="plans_add">إضافة خطة</string>
+    <string name="plans_meta_exercises">%1$s تمارين</string>
+    <string name="plans_meta_exercise_one">تمرين واحد</string>
+    <string name="plans_meta_separator"> · </string>
     <string name="plans_empty">مفيش خطط لسه — دوس «إضافة خطة» وابدأ</string>
     <string name="plans_count_one">خطة واحدة</string>
     <string name="plans_count_two">خطتين</string>
@@ -98,8 +106,14 @@
     <string name="lead_exact">في الميعاد بالظبط</string>
     <string name="lead_minutes">قبل الميعاد بـ%1$s دقيقة</string>
     <string name="settings_gym_code">كود الجيم</string>
-    <string name="gym_code_none">مش محدد</string>
-    <string name="gym_code_set">متغيّر</string>
+    <string name="settings_note_figure">شكل صورة التمرين في المكتبة</string>
+    <string name="settings_note_gym_code">صورة الكود اللي بتدخل بيه الجيم</string>
+    <string name="settings_note_notifications">تنبيه بمواعيد التمارين</string>
+    <string name="settings_note_lead">قبل الموعد بكام دقيقة</string>
+    <string name="settings_note_export">تحفظ خططك في ملف</string>
+    <string name="settings_note_import">ترجّع خططك من ملف</string>
+    <string name="settings_note_update">يشوف لو في نسخة جديدة</string>
+    <string name="settings_note_about">الإصدار والحقوق</string>
     <string name="gym_code_change">غيّر الصورة</string>
     <string name="gym_code_remove">شيلها</string>
     <string name="plan_code_missing">كود الجيم مش موجود في مجلد البيانات</string>

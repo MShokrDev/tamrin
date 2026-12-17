@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "sources": {
     "exrx-chest": {
       "url": "https://exrx.net/Lists/ExList/ChestWt",
@@ -702,6 +702,7 @@
       "equip": "machine",
       "sets": 4,
       "reps": "10-12",
+      "set_seconds": 33,
       "also_ids": [
         "incline-dumbbell-press-alt-inclinepressm"
       ]
@@ -713,7 +714,8 @@
       "img": "machine-chest-press.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "pec-deck",
@@ -723,6 +725,7 @@
       "equip": "machine",
       "sets": 4,
       "reps": "10-12",
+      "set_seconds": 33,
       "also_ids": [
         "machine-chest-press-alt-pecdeck"
       ]
@@ -734,7 +737,8 @@
       "img": "dumbbell-bench-press-alt-chestpressm.gif",
       "equip": "dumbbell",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "standing-cable-fly",
@@ -743,7 +747,8 @@
       "img": "standing-cable-fly.gif",
       "equip": "cable",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "assisted-chest-dip",
@@ -752,7 +757,8 @@
       "img": "assisted-chest-dip.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "push-up-plus",
@@ -761,7 +767,8 @@
       "img": "push-up-plus.gif",
       "equip": "bodyweight",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "lat-pulldown",
@@ -771,6 +778,7 @@
       "equip": "machine",
       "sets": 4,
       "reps": "10-12",
+      "set_seconds": 33,
       "also_ids": [
         "assisted-pull-up-alt-latpulldown"
       ]
@@ -783,6 +791,7 @@
       "equip": "machine",
       "sets": 4,
       "reps": "10-12",
+      "set_seconds": 33,
       "also_ids": [
         "lat-pulldown-alt-asst"
       ]
@@ -794,7 +803,8 @@
       "img": "machine-shrug.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "seated-cable-row",
@@ -804,6 +814,7 @@
       "equip": "cable",
       "sets": 4,
       "reps": "10-12",
+      "set_seconds": 33,
       "also_ids": [
         "chest-supported-row-alt-cablerow"
       ]
@@ -816,6 +827,7 @@
       "equip": "cable",
       "sets": 4,
       "reps": "10-12",
+      "set_seconds": 33,
       "also_ids": [
         "seated-cable-row-alt-onearmrow"
       ]
@@ -827,7 +839,8 @@
       "img": "prone-y-raise.gif",
       "equip": "dumbbell",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "dumbbell-shrug-alt-machineshrug",
@@ -836,7 +849,8 @@
       "img": "dumbbell-shrug-alt-machineshrug.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "chest-supported-machine-row",
@@ -846,6 +860,7 @@
       "equip": "machine",
       "sets": 4,
       "reps": "10-12",
+      "set_seconds": 33,
       "also_ids": [
         "one-arm-dumbbell-row-alt-chestsupportedrow"
       ]
@@ -857,7 +872,8 @@
       "img": "back-extension-machine.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "cable-pull-through",
@@ -867,6 +883,7 @@
       "equip": "cable",
       "sets": 4,
       "reps": "10-12",
+      "set_seconds": 33,
       "also_ids": [
         "back-extension-alt-pullthrough"
       ]
@@ -878,7 +895,8 @@
       "img": "machine-shoulder-press.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "seated-dumbbell-press-alt-shoulderpressm",
@@ -887,7 +905,8 @@
       "img": "seated-dumbbell-press-alt-shoulderpressm.gif",
       "equip": "dumbbell",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "cable-lateral-raise",
@@ -896,7 +915,8 @@
       "img": "cable-lateral-raise.gif",
       "equip": "cable",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "lateral-raise-machine-alt-cablelateral",
@@ -905,7 +925,8 @@
       "img": "lateral-raise-machine-alt-cablelateral.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "upright-row",
@@ -914,7 +935,8 @@
       "img": "upright-row.gif",
       "equip": "barbell",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "face-pull",
@@ -924,6 +946,7 @@
       "equip": "cable",
       "sets": 4,
       "reps": "10-12",
+      "set_seconds": 33,
       "also_ids": [
         "reverse-pec-deck-alt-facepull"
       ]
@@ -936,6 +959,7 @@
       "equip": "machine",
       "sets": 4,
       "reps": "10-12",
+      "set_seconds": 33,
       "also_ids": [
         "face-pull-alt-reversefly"
       ]
@@ -947,7 +971,8 @@
       "img": "full-can-raise.gif",
       "equip": "dumbbell",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "cable-external-rotation",
@@ -956,7 +981,8 @@
       "img": "cable-external-rotation.gif",
       "equip": "cable",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "cable-internal-rotation",
@@ -965,7 +991,8 @@
       "img": "cable-internal-rotation.gif",
       "equip": "cable",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "cable-curl",
@@ -974,7 +1001,8 @@
       "img": "cable-curl.gif",
       "equip": "cable",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "machine-preacher-curl-alt-cablecurl",
@@ -983,7 +1011,8 @@
       "img": "machine-preacher-curl-alt-cablecurl.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "barbell-curl",
@@ -992,7 +1021,8 @@
       "img": "barbell-curl.gif",
       "equip": "barbell",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "machine-preacher-curl",
@@ -1002,6 +1032,7 @@
       "equip": "machine",
       "sets": 4,
       "reps": "10-12",
+      "set_seconds": 33,
       "also_ids": [
         "cable-curl-alt-preachercurl"
       ]
@@ -1014,6 +1045,7 @@
       "equip": "cable",
       "sets": 4,
       "reps": "10-12",
+      "set_seconds": 33,
       "also_ids": [
         "rope-pushdown-day-4"
       ]
@@ -1026,6 +1058,7 @@
       "equip": "cable",
       "sets": 4,
       "reps": "10-12",
+      "set_seconds": 33,
       "also_ids": [
         "bar-pushdown-alt-ropepushdownd4"
       ]
@@ -1038,6 +1071,7 @@
       "equip": "cable",
       "sets": 4,
       "reps": "10-12",
+      "set_seconds": 33,
       "also_ids": [
         "dumbbell-overhead-extension-alt-overheadtri"
       ]
@@ -1050,6 +1084,7 @@
       "equip": "cable",
       "sets": 4,
       "reps": "10-12",
+      "set_seconds": 33,
       "also_ids": [
         "rope-hammer-curl-day-2"
       ]
@@ -1062,6 +1097,7 @@
       "equip": "dumbbell",
       "sets": 4,
       "reps": "10-12",
+      "set_seconds": 33,
       "also_ids": [
         "dumbbell-hammer-curl-alt-ropehammercurl"
       ]
@@ -1073,7 +1109,8 @@
       "img": "cable-wrist-curl.gif",
       "equip": "cable",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "cable-reverse-wrist-curl",
@@ -1082,7 +1119,8 @@
       "img": "cable-reverse-wrist-curl.gif",
       "equip": "cable",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "dumbbell-pronation",
@@ -1091,7 +1129,8 @@
       "img": "dumbbell-pronation.gif",
       "equip": "dumbbell",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "dumbbell-supination",
@@ -1100,7 +1139,8 @@
       "img": "dumbbell-supination.gif",
       "equip": "dumbbell",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "leg-press",
@@ -1109,7 +1149,8 @@
       "img": "leg-press.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "incline-leg-press",
@@ -1118,7 +1159,8 @@
       "img": "incline-leg-press.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "single-leg-press",
@@ -1127,7 +1169,8 @@
       "img": "single-leg-press.gif",
       "equip": "machine",
       "sets": 3,
-      "reps": "6-12"
+      "reps": "6-12",
+      "set_seconds": 27
     },
     {
       "id": "hack-squat-alt-legpress",
@@ -1136,7 +1179,8 @@
       "img": "hack-squat-alt-legpress.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "leg-extension",
@@ -1145,7 +1189,8 @@
       "img": "leg-extension.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "light-full-range-squat-alt-legextension",
@@ -1154,7 +1199,8 @@
       "img": "light-full-range-squat-alt-legextension.gif",
       "equip": "bodyweight",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "seated-leg-curl",
@@ -1163,7 +1209,8 @@
       "img": "seated-leg-curl.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "lying-leg-curl-alt-seatedlegcurl",
@@ -1172,7 +1219,8 @@
       "img": "lying-leg-curl-alt-seatedlegcurl.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "stiff-leg-deadlift",
@@ -1181,7 +1229,8 @@
       "img": "stiff-leg-deadlift.gif",
       "equip": "barbell",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "hip-thrust-machine",
@@ -1191,6 +1240,7 @@
       "equip": "machine",
       "sets": 4,
       "reps": "10-12",
+      "set_seconds": 33,
       "also_ids": [
         "barbell-hip-thrust-alt-hipthrustm"
       ]
@@ -1202,7 +1252,8 @@
       "img": "abductor-machine.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "band-lateral-walk-alt-abductor",
@@ -1211,7 +1262,8 @@
       "img": "band-lateral-walk-alt-abductor.gif",
       "equip": "bodyweight",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "adductor-machine",
@@ -1220,7 +1272,8 @@
       "img": "adductor-machine.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "sumo-squat-alt-adductor",
@@ -1229,7 +1282,8 @@
       "img": "sumo-squat-alt-adductor.gif",
       "equip": "dumbbell",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "hanging-leg-raise",
@@ -1238,7 +1292,8 @@
       "img": "hanging-leg-raise.gif",
       "equip": "bodyweight",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "standing-calf-raise",
@@ -1247,7 +1302,8 @@
       "img": "standing-calf-raise.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "leg-press-calf-raise-alt-calfraise",
@@ -1256,7 +1312,8 @@
       "img": "leg-press-calf-raise-alt-calfraise.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "seated-calf-raise",
@@ -1265,7 +1322,8 @@
       "img": "seated-calf-raise.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "reverse-calf-raise",
@@ -1274,7 +1332,8 @@
       "img": "reverse-calf-raise.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "cable-hip-external-rotation",
@@ -1283,7 +1342,8 @@
       "img": "cable-hip-external-rotation.gif",
       "equip": "cable",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "cable-crunch",
@@ -1292,7 +1352,8 @@
       "img": "cable-crunch.gif",
       "equip": "cable",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "machine-crunch-alt-cablecrunch",
@@ -1301,7 +1362,8 @@
       "img": "machine-crunch-alt-cablecrunch.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "plank",
@@ -1310,7 +1372,8 @@
       "img": "plank.gif",
       "equip": "bodyweight",
       "sets": 2,
-      "reps": "30-40 ثانية"
+      "reps": "30-40 ثانية",
+      "set_seconds": 35
     },
     {
       "id": "dead-bug-alt-plank",
@@ -1319,7 +1382,8 @@
       "img": "dead-bug-alt-plank.gif",
       "equip": "bodyweight",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "side-plank",
@@ -1328,7 +1392,8 @@
       "img": "side-plank.gif",
       "equip": "bodyweight",
       "sets": 2,
-      "reps": "30-40 ثانية"
+      "reps": "30-40 ثانية",
+      "set_seconds": 35
     },
     {
       "id": "cable-seated-twist",
@@ -1337,7 +1402,8 @@
       "img": "cable-seated-twist.gif",
       "equip": "cable",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "abdominal-vacuum",
@@ -1346,7 +1412,8 @@
       "img": "abdominal-vacuum.gif",
       "equip": "bodyweight",
       "sets": 2,
-      "reps": "30-40 ثانية"
+      "reps": "30-40 ثانية",
+      "set_seconds": 35
     },
     {
       "id": "dumbbell-side-bend",
@@ -1355,7 +1422,8 @@
       "img": "dumbbell-side-bend.gif",
       "equip": "dumbbell",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "machine-neck-flexion",
@@ -1364,7 +1432,8 @@
       "img": "machine-neck-flexion.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     },
     {
       "id": "machine-neck-extension",
@@ -1373,7 +1442,8 @@
       "img": "machine-neck-extension.gif",
       "equip": "machine",
       "sets": 4,
-      "reps": "10-12"
+      "reps": "10-12",
+      "set_seconds": 33
     }
   ]
 }

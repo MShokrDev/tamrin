@@ -4,21 +4,29 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
 
 /**
  * The set counter as a ring: one segment per set, filled as he records them, with the
- * count in the middle. When every set is in, the middle becomes the next step — the
- * next exercise, or إنهاء on the last one — and the next tap takes it.
+ * count in the middle. When every set is in the ring is full and the page moves on by
+ * itself after a beat; the middle stays the count, so no word ever covers the number.
  */
 public final class SetRingView extends FrameLayout {
 
     private static final float START_ANGLE = -90f;
-    /** The word in the middle is drawn smaller than the count so it fits the ring. */
-    private static final float WORD_SIZE_RATIO = 0.45f;
+    /** The ripple spreads to the far corner of the ring, fading as it goes. */
+    private static final long RIPPLE_MS = 320L;
+    private static final int RIPPLE_ALPHA = 40;
+    /** The count lands slightly large and settles, so a new number is felt as well as read. */
+    private static final float COUNT_POP_SCALE = 1.14f;
+    private static final long COUNT_POP_MS = 160L;
+    /** The gap between the two pulses that say a set is in. */
+    private static final int PULSE_GAP_MS = 90;
+    /** The last set: two pulses, a pause, then two more, so it reads longer than the rest. */
+    private static final int[] LAST_SET_PATTERN_MS = {0, 90, 300, 390};
+
     private static final float SEGMENT_GAP_DEGREES = 6f;
     /** How long the arc takes to reach a new value. */
     private static final int FILL_MS = 220;
@@ -33,9 +41,16 @@ public final class SetRingView extends FrameLayout {
     private final android.widget.TextView centre;
 
     private final float countSizePx;
-    private final float wordSizePx;
 
     private Runnable pendingStep;
+
+    /** The ripple the finger starts, drawn from the point it touched. */
+    private final Paint ripplePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private float rippleX;
+    private float rippleY;
+    /** 0 at the touch, 1 when the ripple has grown to the ring and faded out. */
+    private float rippleProgress = 1f;
+    private boolean rippleRunning;
 
     private int done;
     private int total;
@@ -51,7 +66,6 @@ public final class SetRingView extends FrameLayout {
         ringPaint.setStrokeCap(Paint.Cap.BUTT);
 
         countSizePx = labelSizePx;
-        wordSizePx = Math.round(labelSizePx * WORD_SIZE_RATIO);
 
         centre = new android.widget.TextView(context);
         centre.setGravity(Gravity.CENTER);
@@ -63,6 +77,8 @@ public final class SetRingView extends FrameLayout {
         addView(centre, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT,
                 LayoutParams.MATCH_PARENT));
         setLayoutParams(new android.widget.LinearLayout.LayoutParams(sizePx, sizePx));
+        ripplePaint.setStyle(Paint.Style.FILL);
+        ripplePaint.setColor(Design.TEXT_PRIMARY);
         setClickable(true);
         setFocusable(true);
     }
@@ -81,16 +97,7 @@ public final class SetRingView extends FrameLayout {
         centre.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, countSizePx);
         centre.setText(centreLabel);
         fillFrom(fromSets);
-    }
-
-    /** The step the full ring offers: the next exercise, or إنهاء on the last one. */
-    public void showStep(int doneSets, int totalSets, CharSequence label, int fromSets) {
-        done = Math.max(0, doneSets);
-        total = Math.max(1, totalSets);
-        centreLabel = label == null ? "" : label.toString();
-        centre.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, wordSizePx);
-        centre.setText(centreLabel);
-        fillFrom(fromSets);
+        if (fromSets >= 0 && fromSets != done) popCount();
     }
 
     /**
@@ -153,6 +160,24 @@ public final class SetRingView extends FrameLayout {
                 }).start();
     }
 
+    /** True while the ripple the finger started is still spreading, for the tests. */
+    boolean rippleRunningForTest() {
+        return rippleRunning;
+    }
+
+    float rippleXForTest() {
+        return rippleX;
+    }
+
+    float rippleYForTest() {
+        return rippleY;
+    }
+
+    /** How many pulses the last-set pattern is made of, for the tests. */
+    int lastSetPulseCountForTest() {
+        return LAST_SET_PATTERN_MS.length;
+    }
+
     /** The arc as currently drawn, for the tests to read while it fills. */
     float shownForTest() {
         return shownDone;
@@ -173,7 +198,73 @@ public final class SetRingView extends FrameLayout {
         return done >= total;
     }
 
+    /**
+     * The ring answers the finger where it landed: a ripple from the touch point and a
+     * short vibration, both before the screen changes. Called for every touch on the
+     * ring, so a tap he aborts still feels handled.
+     */
+    private void touchDown(float x, float y) {
+        performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+        if (Motion.off(getContext())) return;
+        rippleX = x;
+        rippleY = y;
+        rippleRunning = true;
+        android.animation.ValueAnimator animator = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        animator.setDuration(RIPPLE_MS);
+        animator.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() {
+            @Override public void onAnimationUpdate(android.animation.ValueAnimator running) {
+                rippleProgress = (Float) running.getAnimatedValue();
+                if (rippleProgress >= 1f) rippleRunning = false;
+                invalidate();
+            }
+        });
+        animator.start();
+    }
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        if (event.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) {
+            touchDown(event.getX(), event.getY());
+        }
+        return super.dispatchTouchEvent(event);
+    }
+
+    /**
+     * Two quick pulses: a set is in. Posted rather than chained, because the platform
+     * plays each haptic on its own.
+     */
+    public void hapticSetDone() {
+        performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM);
+        postDelayed(new Runnable() {
+            @Override public void run() {
+                performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM);
+            }
+        }, PULSE_GAP_MS);
+    }
+
+    /**
+     * A longer broken pattern: the last set is in, so the ring is about to move on by
+     * itself and the finger should know before the screen changes under it.
+     */
+    public void hapticLastSet() {
+        for (int delay : LAST_SET_PATTERN_MS) {
+            postDelayed(new Runnable() {
+                @Override public void run() {
+                    performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM);
+                }
+            }, delay);
+        }
+    }
+
+    /** Grows the count in the middle once, for the count that just arrived. */
+    private void popCount() {
+        if (Motion.off(getContext())) return;
+        centre.setScaleX(COUNT_POP_SCALE);
+        centre.setScaleY(COUNT_POP_SCALE);
+        centre.animate().scaleX(1f).scaleY(1f).setDuration(COUNT_POP_MS).start();
+    }
+
     @Override protected void onDraw(Canvas canvas) {
+        if (rippleRunning) drawRipple(canvas);
         super.onDraw(canvas);
         float inset = ringPaint.getStrokeWidth() / 2f;
         ringBounds.set(inset, inset, getWidth() - inset, getHeight() - inset);
@@ -193,8 +284,13 @@ public final class SetRingView extends FrameLayout {
         }
     }
 
-    /** The face the screens use: the count, or the next step when every set is in. */
-    static Typeface unused() {
-        return Design.BOLD;
+    /** A soft disc from the touch point, spreading to the ring and fading as it goes. */
+    private void drawRipple(Canvas canvas) {
+        float radius = (float) Math.hypot(getWidth(), getHeight()) / 2f * rippleProgress;
+        if (radius <= 0f) return;
+        ripplePaint.setAlpha(Math.round(RIPPLE_ALPHA * (1f - rippleProgress)));
+        canvas.drawCircle(rippleX, rippleY, radius, ripplePaint);
+        ripplePaint.setAlpha(255);
     }
+
 }
