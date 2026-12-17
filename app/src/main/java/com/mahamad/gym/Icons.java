@@ -40,6 +40,15 @@ public final class Icons {
         canvas.drawPath(path, paint);
     }
 
+    /** The same chevron mirrored: the way back on a right-to-left page. */
+    public static void chevronRight(Canvas canvas, float centerX, float centerY, float size,
+                                    float strokeWidthDp, int color, Context context) {
+        canvas.save();
+        canvas.scale(-1f, 1f, centerX, centerY);
+        chevronLeft(canvas, centerX, centerY, size, strokeWidthDp, color, context);
+        canvas.restore();
+    }
+
     /** A calendar page: the plans tab. */
     public static void calendar(Canvas canvas, RectF bounds, Paint paint) {
         float width = bounds.width();

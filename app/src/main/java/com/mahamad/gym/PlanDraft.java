@@ -20,6 +20,8 @@ public final class PlanDraft {
     public boolean appointment = true;
     /** False when this plan keeps its time but never sends a notification. */
     public boolean reminder = true;
+    /** Where the form was scrolled to, so a sub-screen can come back to the same place. */
+    public int scrollY;
 
     public static PlanDraft forNew() {
         return new PlanDraft();

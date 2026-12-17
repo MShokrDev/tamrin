@@ -107,6 +107,8 @@ public final class Dimens {
     public static final int PLAN_DRAG_HANDLE_SIZE = 48;
     /** The grey X on a single exercise page, and the box it sits in. */
     public static final int WORKOUT_CLOSE_SIZE = 14;
+    /** The round chip the page's two corner buttons sit in, X and back alike. */
+    public static final int WORKOUT_CORNER_CHIP = 40;
     /** The set ring: its size, its stroke and the size of what sits in the middle. */
     public static final int WORKOUT_RING_SIZE = 150;
     public static final int WORKOUT_RING_STROKE = 10;

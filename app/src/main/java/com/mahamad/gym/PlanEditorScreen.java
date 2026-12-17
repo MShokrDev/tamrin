@@ -83,13 +83,7 @@ public final class PlanEditorScreen {
                         }
                     }));
             screen.body.addView(UiKit.divider(activity));
-            screen.body.addView(stepRow(activity, R.string.plan_reminder_row,
-                    reminderText(activity, draft), new View.OnClickListener() {
-                        @Override public void onClick(View view) {
-                            draft.reminder = !draft.reminder;
-                            navigation.editPlan(draft);
-                        }
-                    }));
+            screen.body.addView(reminderSwitch(activity, draft));
             screen.body.addView(UiKit.divider(activity));
         }
 
@@ -111,7 +105,41 @@ public final class PlanEditorScreen {
         });
         screen.footer.addView(UiKit.space(activity, Dimens.PLAN_FOOTER_GAP));
         screen.footer.addView(save);
+        keepScrollPosition(activity, screen, draft);
         return screen.root;
+    }
+
+    /**
+     * The form is rebuilt whenever a sub-screen changes something, so its scroll
+     * position is kept in the draft and put back once the page has laid out. Opening
+     * or closing the keyboard does not move it: the position is only read back from
+     * the page itself, never recomputed.
+     */
+    private static void keepScrollPosition(Activity activity, UiKit.Screen screen,
+                                           final PlanDraft draft) {
+        final android.widget.ScrollView scroller = scrollViewIn(screen.root);
+        if (scroller == null) return;
+        scroller.post(new Runnable() {
+            @Override public void run() {
+                scroller.scrollTo(0, draft.scrollY);
+            }
+        });
+        scroller.setOnScrollChangeListener(new View.OnScrollChangeListener() {
+            @Override public void onScrollChange(View view, int x, int y, int oldX, int oldY) {
+                draft.scrollY = y;
+            }
+        });
+    }
+
+    private static android.widget.ScrollView scrollViewIn(View root) {
+        if (root instanceof android.widget.ScrollView) return (android.widget.ScrollView) root;
+        if (!(root instanceof ViewGroup)) return null;
+        ViewGroup group = (ViewGroup) root;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            android.widget.ScrollView found = scrollViewIn(group.getChildAt(i));
+            if (found != null) return found;
+        }
+        return null;
     }
 
     // -------------------------------------------------------------- the page
@@ -261,11 +289,59 @@ public final class PlanEditorScreen {
                 : R.string.plan_no_appointment);
     }
 
-    /** «مفتوح» or «مقفول للخطة دي», as the reminder row writes it. */
-    private static CharSequence reminderText(Activity activity, PlanDraft draft) {
-        return ArabicText.format(activity, draft.reminder
-                ? R.string.plan_reminder_on
-                : R.string.plan_reminder_plan_off);
+    /**
+     * The reminder as a switch: the state is visible at a glance instead of being a
+     * word he has to tap through. The value underneath is the same plan field.
+     */
+    private static View reminderSwitch(final Activity activity, final PlanDraft draft) {
+        LinearLayout row = UiKit.horizontalRow(activity);
+        row.setLayoutParams(UiKit.layoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                Design.dp(activity, Dimens.SETTINGS_ROW_HEIGHT)));
+        row.addView(UiKit.text(activity, ArabicText.format(activity, R.string.plan_reminder_row),
+                        Dimens.SETTINGS_LABEL_SIZE, Design.TEXT_PRIMARY, Design.BOLD),
+                UiKit.layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        final android.widget.Switch toggle = new android.widget.Switch(activity);
+        toggle.setChecked(draft.reminder);
+        toggle.setText("");
+        toggle.setContentDescription(ArabicText.format(activity, R.string.plan_reminder_row));
+        toggle.setPadding(0, 0, Design.dp(activity, Dimens.PAGE_PADDING), 0);
+        styleSwitch(activity, toggle);
+        toggle.setClickable(true);
+        toggle.setFocusable(true);
+        toggle.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                // The switch has already flipped itself by the time this runs, so its
+                // own state is the new value.
+                draft.reminder = toggle.isChecked();
+            }
+        });
+        row.addView(toggle);
+        // The whole row is the target: tapping the word flips the same switch.
+        row.setClickable(true);
+        row.setFocusable(true);
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                toggle.setChecked(!toggle.isChecked());
+                draft.reminder = toggle.isChecked();
+            }
+        });
+        return row;
+    }
+
+    /** The switch wears the app's colours and reads right-to-left like the page. */
+    private static void styleSwitch(Activity activity,
+                                    android.widget.Switch toggle) {
+        int[][] states = {{android.R.attr.state_checked}, {}};
+        int[] trackColours = {Design.ACTION, Design.SURFACE_CHIP};
+        int[] thumbColours = {Design.TEXT_ON_LIGHT, Design.TEXT_MUTED};
+        android.content.res.ColorStateList track =
+                new android.content.res.ColorStateList(states, trackColours);
+        android.content.res.ColorStateList thumb =
+                new android.content.res.ColorStateList(states, thumbColours);
+        toggle.setTrackTintList(track);
+        toggle.setThumbTintList(thumb);
+        toggle.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
     }
 
     /** Timed or not: the choice covers the day and the time together. */

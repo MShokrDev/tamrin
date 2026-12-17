@@ -17,11 +17,16 @@ import android.widget.FrameLayout;
 public final class SetRingView extends FrameLayout {
 
     private static final float START_ANGLE = -90f;
+    /** The word in the middle is drawn smaller than the count so it fits the ring. */
+    private static final float WORD_SIZE_RATIO = 0.45f;
     private static final float SEGMENT_GAP_DEGREES = 6f;
 
     private final Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF ringBounds = new RectF();
     private final android.widget.TextView centre;
+
+    private final float countSizePx;
+    private final float wordSizePx;
 
     private int done;
     private int total;
@@ -34,11 +39,16 @@ public final class SetRingView extends FrameLayout {
         ringPaint.setStrokeWidth(strokePx);
         ringPaint.setStrokeCap(Paint.Cap.BUTT);
 
+        countSizePx = labelSizePx;
+        wordSizePx = Math.round(labelSizePx * WORD_SIZE_RATIO);
+
         centre = new android.widget.TextView(context);
         centre.setGravity(Gravity.CENTER);
         centre.setTextColor(Design.TEXT_PRIMARY);
         centre.setTypeface(Design.BOLD);
-        centre.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, labelSizePx);
+        centre.setTextDirection(View.TEXT_DIRECTION_RTL);
+        centre.setIncludeFontPadding(false);
+        centre.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, countSizePx);
         addView(centre, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT,
                 LayoutParams.MATCH_PARENT));
         setLayoutParams(new android.widget.LinearLayout.LayoutParams(sizePx, sizePx));
@@ -46,11 +56,25 @@ public final class SetRingView extends FrameLayout {
         setFocusable(true);
     }
 
-    /** What the ring is counting now: sets done, sets in total, and what the middle says. */
-    public void show(int doneSets, int totalSets, CharSequence label) {
+    /**
+     * The count: sets done of the sets in total, written as «٠/٤» so a single zero is
+     * never mistaken for a dot, and large enough to read at a glance.
+     */
+    public void showCount(int doneSets, int totalSets) {
+        done = Math.max(0, doneSets);
+        total = Math.max(1, totalSets);
+        centreLabel = ArabicText.digits(done) + "/" + ArabicText.digits(total);
+        centre.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, countSizePx);
+        centre.setText(centreLabel);
+        invalidate();
+    }
+
+    /** The step the full ring offers: the next exercise, or إنهاء on the last one. */
+    public void showStep(int doneSets, int totalSets, CharSequence label) {
         done = Math.max(0, doneSets);
         total = Math.max(1, totalSets);
         centreLabel = label == null ? "" : label.toString();
+        centre.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, wordSizePx);
         centre.setText(centreLabel);
         invalidate();
     }

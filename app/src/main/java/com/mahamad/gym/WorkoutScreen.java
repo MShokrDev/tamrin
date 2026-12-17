@@ -1,9 +1,12 @@
 package com.mahamad.gym;
 
 import android.app.Activity;
+import android.content.Context;
+import android.graphics.Canvas;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -13,6 +16,10 @@ import android.widget.TextView;
  * workout and clears the saved progress.
  */
 public final class WorkoutScreen {
+
+    /** How much of the chip the back chevron fills, and how far it sits inside it. */
+    private static final float BACK_ARROW_SIZE_RATIO = 0.5f;
+    private static final float BACK_ARROW_INSET_RATIO = 0.22f;
 
     /** The word plan.json uses for a hold counted in seconds. */
     private static final String SECONDS_WORD = "ثانية";
@@ -49,7 +56,7 @@ public final class WorkoutScreen {
                 Dimens.WORKOUT_COUNTER_SIZE, Design.TEXT_MUTED, Design.REGULAR,
                 Dimens.WORKOUT_COUNTER_BOX));
 
-        screen.body.addView(titleRow(activity, session.title(), exercise, closeToLibrary,
+        screen.body.addView(titleRow(activity, session, exercise, closeToLibrary,
                         navigation),
                 UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT, Dimens.WORKOUT_TITLE_GAP));
@@ -125,19 +132,24 @@ public final class WorkoutScreen {
 
         screen.body.addView(UiKit.space(activity, Dimens.WORKOUT_BOTTOM_SPACE));
 
-        attachFooter(activity, screen, navigation, session, closeToLibrary);
         return screen.root;
     }
 
     /**
-     * The page's top line: its title, and on the other side either the muscle it belongs
-     * to or, for a single exercise, the X that closes it. The muscle is still named in
-     * the meta line under the drawing, so nothing is lost with the X in its place.
+     * The page's top line: the way back on one side, the title, and on the other side
+     * either the muscle it belongs to or, for a single exercise, the X that closes it.
+     * The two ways out sit opposite each other, and the first exercise has no back at
+     * all, the same as before. The muscle is still named in the meta line under the
+     * drawing, so nothing is lost with the X in its place.
      */
-    private static LinearLayout titleRow(Activity activity, String title, Models.Exercise exercise,
+    private static LinearLayout titleRow(Activity activity, final WorkoutSession session,
+                                         Models.Exercise exercise,
                                          boolean closeToLibrary, final Navigation navigation) {
         LinearLayout row = UiKit.horizontalRow(activity);
-        TextView titleView = UiKit.text(activity, title, Dimens.WORKOUT_TITLE_SIZE,
+        if (session.hasPrevious()) {
+            row.addView(backButton(activity, session, navigation));
+        }
+        TextView titleView = UiKit.text(activity, session.title(), Dimens.WORKOUT_TITLE_SIZE,
                 Design.TEXT_PRIMARY, Design.BOLD);
         row.addView(titleView, UiKit.layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         if (closeToLibrary) {
@@ -151,13 +163,55 @@ public final class WorkoutScreen {
         return row;
     }
 
+    /**
+     * The way back: a chevron in the same round chip as the X, so the page has one
+     * quiet exit on each side and the ring stays the only big thing on it.
+     */
+    private static View backButton(Activity activity, final WorkoutSession session,
+                                   final Navigation navigation) {
+        int chip = Design.dp(activity, Dimens.WORKOUT_CORNER_CHIP);
+        FrameLayout button = new FrameLayout(activity);
+        button.setBackground(UiKit.roundedBackground(activity, Dimens.WORKOUT_CORNER_CHIP / 2,
+                Design.SURFACE_CHIP));
+        button.setClickable(true);
+        button.setFocusable(true);
+        button.setContentDescription(ArabicText.format(activity, R.string.workout_previous));
+        BackArrowView arrow = new BackArrowView(activity);
+        int inset = Math.round(chip * BACK_ARROW_INSET_RATIO);
+        button.addView(arrow, UiKit.layoutParams(chip - inset * 2, chip - inset * 2));
+        ((FrameLayout.LayoutParams) arrow.getLayoutParams()).gravity = Gravity.CENTER;
+        button.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                session.moveToPrevious();
+                navigation.openWorkout(session);
+            }
+        });
+        LinearLayout.LayoutParams params = UiKit.layoutParams(chip, chip);
+        params.setMarginEnd(Design.dp(activity, Dimens.WORKOUT_STEP_GAP));
+        button.setLayoutParams(params);
+        return button;
+    }
+
+    /** The back chevron, drawn rather than shipped as an asset. */
+    private static final class BackArrowView extends View {
+        BackArrowView(Context context) {
+            super(context);
+        }
+
+        @Override protected void onDraw(Canvas canvas) {
+            Icons.chevronRight(canvas, getWidth() / 2f, getHeight() / 2f,
+                    getHeight() * BACK_ARROW_SIZE_RATIO, Dimens.CHEVRON_STROKE,
+                    Design.TEXT_PRIMARY, getContext());
+        }
+    }
+
     /** The grey X: closes a single exercise and lands back on its muscle's list. */
     private static TextView closeButton(final Activity activity, final Navigation navigation) {
         TextView close = UiKit.text(activity, "\u2715", Dimens.WORKOUT_CLOSE_SIZE,
                 Design.TEXT_MUTED, Design.REGULAR);
         close.setContentDescription(ArabicText.format(activity, R.string.workout_close));
         close.setGravity(Gravity.CENTER);
-        close.setBackground(UiKit.roundedBackground(activity, Dimens.WORKOUT_CLOSE_SIZE,
+        close.setBackground(UiKit.roundedBackground(activity, Dimens.WORKOUT_CORNER_CHIP / 2,
                 Design.SURFACE_CHIP));
         close.setClickable(true);
         close.setFocusable(true);
@@ -166,8 +220,8 @@ public final class WorkoutScreen {
                 navigation.closeWorkout();
             }
         });
-        close.setLayoutParams(UiKit.layoutParams(Design.dp(activity, Dimens.WORKOUT_CLOSE_SIZE * 2),
-                Design.dp(activity, Dimens.WORKOUT_CLOSE_SIZE * 2)));
+        close.setLayoutParams(UiKit.layoutParams(Design.dp(activity, Dimens.WORKOUT_CORNER_CHIP),
+                Design.dp(activity, Dimens.WORKOUT_CORNER_CHIP)));
         return close;
     }
 
@@ -230,11 +284,10 @@ public final class WorkoutScreen {
     /** What the ring says now: the count, or the step it is offering. */
     private static void showRing(Activity activity, SetRingView ring, WorkoutSession session) {
         if (!session.setsComplete()) {
-            ring.show(session.completedSets(), session.targetSets(),
-                    ArabicText.digits(session.completedSets()));
+            ring.showCount(session.completedSets(), session.targetSets());
             return;
         }
-        ring.show(session.completedSets(), session.targetSets(),
+        ring.showStep(session.completedSets(), session.targetSets(),
                 ArabicText.format(activity, session.hasNext()
                         ? R.string.workout_next : R.string.workout_finish));
     }
@@ -326,36 +379,4 @@ public final class WorkoutScreen {
                         * Dimens.STAT_SEPARATOR_HEIGHT_RATIO));
     }
 
-    private static void attachFooter(final Activity activity, UiKit.Screen screen,
-                                     final Navigation navigation, final WorkoutSession session,
-                                     final boolean closeToLibrary) {
-
-        // A single exercise on its own has nothing to step to and nothing to finish:
-        // the X at the top is its way out.
-        if (closeToLibrary) return;
-
-        // السابق and التالي side by side; the first exercise has no السابق at all,
-        // and the last one's التالي becomes إنهاء.
-        LinearLayout steps = UiKit.horizontalRow(activity);
-        LinearLayout.LayoutParams stepsParams = UiKit.layoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.PLANS_ADD_HEIGHT));
-        stepsParams.topMargin = Design.dp(activity, Dimens.WORKOUT_SKIP_TOP_GAP);
-        stepsParams.bottomMargin = Design.dp(activity, Dimens.WORKOUT_SKIP_BOTTOM_GAP);
-
-        if (session.hasPrevious()) {
-            TextView previous = stepButton(activity, R.string.workout_previous, Design.ACTION);
-            previous.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View view) {
-                    session.moveToPrevious();
-                    navigation.openWorkout(session);
-                }
-            });
-            LinearLayout.LayoutParams previousParams = UiKit.layoutParams(0,
-                    ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-            previousParams.setMarginEnd(Design.dp(activity, Dimens.WORKOUT_STEP_GAP));
-            steps.addView(previous, previousParams);
-        }
-
-        screen.footer.addView(steps, stepsParams);
-    }
 }
