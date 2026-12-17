@@ -1427,6 +1427,56 @@ public class AppTest {
         assertEquals("a tone played with the sound off", quiet, RingSound.playsForTest);
     }
 
+    /**
+     * The frame he cares about: his phone's own state — the newest catalogue version
+     * already recorded, and a catalogue written before شفط البطن had a picture — then one
+     * launch, then that exercise's page in «الصور». The picture has to be there.
+     */
+    @Test public void theStaleCatalogueIsRepairedOnLaunchAndThePictureShows() throws Exception {
+        // The catalogue as 1.9.13 wrote it: every exercise, none of them naming a picture.
+        String bundled = new String(readAllAssets("data/exercises.json"), "UTF-8");
+        org.json.JSONObject root = new org.json.JSONObject(bundled);
+        org.json.JSONArray exercises = root.getJSONArray("exercises");
+        for (int i = 0; i < exercises.length(); i++) {
+            exercises.getJSONObject(i).put("img", "");
+        }
+        writeDataFile("exercises.json", root.toString());
+        writeDataFile("settings.json", "{\"dataVersion\": 4, \"figure\": \"images\"}");
+
+        launch();
+        openExercise("شفط البطن");
+        assertNotNull("the exercise page did not open", textView(screen(), "شفط البطن"));
+        AnimatedArtView tile = viewOfType(screen(), AnimatedArtView.class);
+        assertNotNull("the page has no picture tile", tile);
+        assertTrue("the picture is still missing after the repair", tile.hasFigure());
+        assertFalse("the tile still carries the missing marker", tile.hasMarker());
+        shot("A1-repaired-picture");
+
+        // And the honest empty one, for the same exercise, in the RepDB type.
+        DataStore data = new DataStore(activity);
+        data.settings().figureMode = Models.Settings.FIGURE_REPDB;
+        data.saveSettings();
+        launch();
+        openExercise("شفط البطن");
+        AnimatedArtView empty = viewOfType(screen(), AnimatedArtView.class);
+        assertNotNull("the page has no picture tile", empty);
+        assertFalse("the RepDB type drew a picture for an exercise the dataset lacks",
+                empty.hasFigure());
+        assertTrue("the empty tile does not say why it is empty", empty.hasMarker());
+        shot("A2-repdb-empty");
+    }
+
+    /** One bundled asset as bytes, for a test that has to rebuild a file from it. */
+    private byte[] readAllAssets(String path) throws Exception {
+        java.io.InputStream in = RuntimeEnvironment.getApplication().getAssets().open(path);
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        byte[] buffer = new byte[16384];
+        int read;
+        while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+        in.close();
+        return out.toByteArray();
+    }
+
     @Test public void theAppOpensOnPlansAndThePageStartsEmpty() throws Exception {
         launch();
         assertNotNull("the app must open on خططي", textView(screen(), "خططي"));

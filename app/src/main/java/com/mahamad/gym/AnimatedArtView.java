@@ -78,6 +78,16 @@ public final class AnimatedArtView extends ImageView {
     }
 
     /** True when there is more than one frame to play, so a replay control makes sense. */
+    /** True when this tile has a picture to draw, for the tests to read. */
+    boolean hasFigure() {
+        return figure != null;
+    }
+
+    /** True when the tile is showing the quiet "nothing in this type" marker. */
+    boolean hasMarker() {
+        return markerText != null && markerText.length() > 0;
+    }
+
     public boolean canPlay() {
         return figure != null && figure.frameCount() > 1;
     }
