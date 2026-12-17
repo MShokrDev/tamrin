@@ -29,6 +29,10 @@ public class MainActivity extends Activity implements Navigation {
     private int activeTab = TAB_HOME;
     private boolean showingWorkout;
     private boolean showingLibrary;
+    /** 0 home (groups), 1 a group's parts, 2 a part's exercises. */
+    private int level;
+    private Models.Muscle levelGroup;
+    private Models.MusclePart levelPart;
     private WorkoutSession workoutSession;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -142,6 +146,24 @@ public class MainActivity extends Activity implements Navigation {
         showTab(TAB_HOME);
     }
 
+    @Override public void openGroup(Models.Muscle muscle) {
+        showingWorkout = false;
+        level = 1;
+        levelGroup = muscle;
+        levelPart = null;
+        setContent(CatalogScreen.parts(this, data, this, muscle));
+        highlightTab(TAB_HOME);
+    }
+
+    @Override public void openPart(Models.Muscle muscle, Models.MusclePart part) {
+        showingWorkout = false;
+        level = 2;
+        levelGroup = muscle;
+        levelPart = part;
+        setContent(CatalogScreen.exercises(this, data, this, muscle, part));
+        highlightTab(TAB_HOME);
+    }
+
     /**
      * Shows the workout, or its closing screen once it is finished. A finished
      * session is written to history.json exactly once, here.
@@ -186,6 +208,9 @@ public class MainActivity extends Activity implements Navigation {
                 setContent(SettingsScreen.create(this, data, this));
                 break;
             default:
+                level = 0;
+                levelGroup = null;
+                levelPart = null;
                 setContent(HomeScreen.create(this, data, this, ArabicText.todayDayIndex()));
                 break;
         }
@@ -208,6 +233,18 @@ public class MainActivity extends Activity implements Navigation {
     }
 
     @Override public void onBackPressed() {
+        if (showingWorkout) {
+            goHome();
+            return;
+        }
+        if (level == 2 && levelGroup != null) {
+            openGroup(levelGroup);
+            return;
+        }
+        if (level == 1) {
+            goHome();
+            return;
+        }
         if (showingWorkout || showingLibrary || activeTab != TAB_HOME) {
             showTab(TAB_HOME);
             return;

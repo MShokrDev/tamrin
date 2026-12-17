@@ -24,11 +24,9 @@
     <string name="workout_meta">%1$s · %2$s · %3$s مجموعات</string>
     <string name="workout_meta_without_sets">%1$s · %2$s</string>
     <string name="workout_next">التالي</string>
-    <string name="workout_last">آخر تمرين</string>
-    <string name="workout_no_next">ده آخر تمرين في اليوم</string>
     <string name="workout_empty_title">لا توجد تمارين</string>
     <string name="button_finish_set">أنهِ المجموعة</string>
-    <string name="action_skip_exercise">تخطّى التمرين</string>
+    <string name="action_back_home">رجوع</string>
     <string name="stat_set">المجموعة</string>
     <string name="stat_reps">التكرارات</string>
     <string name="stat_seconds">ثانية</string>
@@ -38,6 +36,8 @@
     <!-- Exercise library -->
     <string name="library_title">التمارين</string>
     <string name="library_subtitle">%1$s تمرين</string>
+    <string name="library_part_count">%1$s</string>
+    <string name="action_back">رجوع</string>
     <string name="library_note">تحت كل عضلة اختيارات: تختار واحد منها في الجلسة</string>
     <string name="library_count_one">تمرين واحد</string>
     <string name="library_count_two">تمرينين</string>

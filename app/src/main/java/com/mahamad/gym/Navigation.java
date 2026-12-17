@@ -13,5 +13,11 @@ public interface Navigation {
     /** Opens the workout the app was closed in the middle of, if there is one. */
     void openSavedWorkout();
 
+    /** Opens one muscle group: its parts. */
+    void openGroup(Models.Muscle muscle);
+
+    /** Opens one part of a group: its exercises. */
+    void openPart(Models.Muscle muscle, Models.MusclePart part);
+
     void goHome();
 }

@@ -87,9 +87,11 @@ public final class WorkoutScreen {
                         Design.dp(activity, Dimens.STAT_CARD_HEIGHT_WORKOUT),
                         Dimens.WORKOUT_STATS_TOP_GAP));
 
-        screen.body.addView(nextBlock(activity, navigation, session),
-                UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT, Dimens.WORKOUT_NEXT_TOP_GAP));
+        if (session.hasNext()) {
+            screen.body.addView(nextBlock(activity, navigation, session),
+                    UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT, Dimens.WORKOUT_NEXT_TOP_GAP));
+        }
         screen.body.addView(UiKit.space(activity, Dimens.WORKOUT_BOTTOM_SPACE));
 
         attachFooter(activity, screen, navigation, session);
@@ -216,14 +218,12 @@ public final class WorkoutScreen {
         LinearLayout block = UiKit.horizontalRow(activity);
         LinearLayout column = UiKit.verticalColumn(activity);
 
-        boolean hasNext = session.hasNext();
         column.addView(UiKit.fixedText(activity,
-                ArabicText.format(activity, hasNext ? R.string.workout_next : R.string.workout_last),
+                ArabicText.format(activity, R.string.workout_next),
                 Dimens.WORKOUT_NEXT_LABEL_SIZE, Design.TEXT_MUTED, Design.REGULAR,
                 Dimens.WORKOUT_NEXT_LABEL_BOX));
         column.addView(UiKit.fixedText(activity,
-                hasNext ? ArabicText.withoutAlternativePrefix(session.next().exercise.arabicName)
-                        : ArabicText.format(activity, R.string.workout_no_next),
+                ArabicText.withoutAlternativePrefix(session.next().exercise.arabicName),
                 Dimens.WORKOUT_NEXT_NAME_SIZE, Design.TEXT_PRIMARY, Design.BOLD,
                 Dimens.WORKOUT_NEXT_NAME_BOX),
                 UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
@@ -233,14 +233,12 @@ public final class WorkoutScreen {
         block.addView(new UiKit.ChevronView(activity), UiKit.layoutParams(
                 Design.dp(activity, Dimens.ROW_CHEVRON_SIZE), Design.dp(activity, Dimens.ROW_CHEVRON_SIZE)));
 
-        if (hasNext) {
-            block.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View view) {
-                    session.skipCurrent();
-                    navigation.openWorkout(session);
-                }
-            });
-        }
+        block.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                session.skipCurrent();
+                navigation.openWorkout(session);
+            }
+        });
         return block;
     }
 
@@ -256,19 +254,18 @@ public final class WorkoutScreen {
         });
         screen.footer.addView(finishButton);
 
-        TextView skip = UiKit.text(activity, ArabicText.format(activity, R.string.action_skip_exercise),
+        TextView back = UiKit.text(activity, ArabicText.format(activity, R.string.action_back_home),
                 Dimens.WORKOUT_SKIP_SIZE, Design.TEXT_MUTED, Design.REGULAR);
-        skip.setGravity(Gravity.CENTER);
-        skip.setOnClickListener(new View.OnClickListener() {
+        back.setGravity(Gravity.CENTER);
+        back.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
-                session.skipCurrent();
-                navigation.openWorkout(session);
+                navigation.goHome();
             }
         });
         LinearLayout.LayoutParams skipParams = UiKit.layoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 Design.dp(activity, Dimens.WORKOUT_SKIP_BOX));
         skipParams.topMargin = Design.dp(activity, Dimens.WORKOUT_SKIP_TOP_GAP);
         skipParams.bottomMargin = Design.dp(activity, Dimens.WORKOUT_SKIP_BOTTOM_GAP);
-        screen.footer.addView(skip, skipParams);
+        screen.footer.addView(back, skipParams);
     }
 }

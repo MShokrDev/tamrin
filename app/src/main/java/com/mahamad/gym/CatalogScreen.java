@@ -4,11 +4,11 @@ import android.app.Activity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 
 /**
- * The catalog from exercises.json, muscle by muscle: every muscle, the parts it is
- * made of, and under each part the exercises that train it. It is the home screen.
+ * The catalog from exercises.json, in three steps: the muscle groups, then the
+ * parts of the group he picked, then the exercises of that part. Tapping an
+ * exercise opens it.
  *
  * <p>The lists are choices, not a checklist: one exercise per part is what a
  * session uses, which is what the note under the title says.</p>
@@ -18,11 +18,13 @@ public final class CatalogScreen {
     private CatalogScreen() {}
 
     /**
+     * Home: the groups only, with the way back into an unfinished workout.
+     *
      * @param day the training day whose session the header can start, or null when
      *            the plan has none, in which case the header carries no action
      */
-    public static View create(final Activity activity, final DataStore data,
-                              final Navigation navigation, final Models.TrainingDay day) {
+    public static View home(final Activity activity, final DataStore data,
+                            final Navigation navigation, final Models.TrainingDay day) {
         UiKit.Screen screen = UiKit.scrollingScreen(activity, Dimens.LIBRARY_TOP_PADDING);
 
         boolean startable = day != null && !day.items.isEmpty();
@@ -45,6 +47,7 @@ public final class CatalogScreen {
                 UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
                         Design.dp(activity, Dimens.LIBRARY_NOTE_HEIGHT),
                         Dimens.LIBRARY_NOTE_TOP_GAP));
+
         if (data.hasSavedWorkout()) {
             screen.body.addView(continueRow(activity, navigation),
                     UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
@@ -53,11 +56,101 @@ public final class CatalogScreen {
         }
         screen.body.addView(UiKit.space(activity, Dimens.LIBRARY_HEADER_LIST_GAP));
 
-        for (Models.Muscle muscle : data.muscles()) {
-            addMuscle(activity, data, navigation, screen.body, muscle);
+        for (final Models.Muscle muscle : data.muscles()) {
+            screen.body.addView(linkRow(activity, data, muscle.parts.get(0).exercises.get(0),
+                            muscle.arabicName, muscle.exerciseCount(),
+                            new View.OnClickListener() {
+                                @Override public void onClick(View view) {
+                                    navigation.openGroup(muscle);
+                                }
+                            }));
+            screen.body.addView(UiKit.divider(activity));
         }
-
         return screen.root;
+    }
+
+    /** The parts of one group. */
+    public static View parts(final Activity activity, final DataStore data,
+                             final Navigation navigation, final Models.Muscle muscle) {
+        UiKit.Screen screen = UiKit.scrollingScreen(activity, Dimens.LIBRARY_TOP_PADDING);
+        screen.body.addView(UiKit.header(activity,
+                ArabicText.format(activity, R.string.library_title),
+                muscle.arabicName,
+                ArabicText.format(activity, R.string.library_part_count,
+                        ArabicText.exerciseCount(activity, muscle.exerciseCount())),
+                ArabicText.format(activity, R.string.action_back),
+                new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        navigation.goHome();
+                    }
+                }));
+        screen.body.addView(UiKit.space(activity, Dimens.LIBRARY_HEADER_LIST_GAP));
+
+        for (final Models.MusclePart part : muscle.parts) {
+            screen.body.addView(linkRow(activity, data, part.exercises.get(0), part.arabicName,
+                            part.exerciseCount(),
+                            new View.OnClickListener() {
+                                @Override public void onClick(View view) {
+                                    navigation.openPart(muscle, part);
+                                }
+                            }));
+            screen.body.addView(UiKit.divider(activity));
+        }
+        return screen.root;
+    }
+
+    /** The exercises of one part; tapping one opens it. */
+    public static View exercises(final Activity activity, final DataStore data,
+                                 final Navigation navigation, final Models.Muscle muscle,
+                                 final Models.MusclePart part) {
+        UiKit.Screen screen = UiKit.scrollingScreen(activity, Dimens.LIBRARY_TOP_PADDING);
+        screen.body.addView(UiKit.header(activity,
+                muscle.arabicName,
+                part.arabicName,
+                ArabicText.format(activity, R.string.library_part_count,
+                        ArabicText.exerciseCount(activity, part.exerciseCount())),
+                ArabicText.format(activity, R.string.action_back),
+                new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        navigation.openGroup(muscle);
+                    }
+                }));
+        screen.body.addView(UiKit.space(activity, Dimens.LIBRARY_HEADER_LIST_GAP));
+
+        for (final Models.Exercise exercise : part.exercises) {
+            View row = UiKit.listRow(activity, data, exercise, exercise.arabicName,
+                    prescription(activity, exercise), UiKit.RowStyle.COMPACT);
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View view) {
+                    navigation.openWorkout(WorkoutSession.single(exercise,
+                            ArabicText.format(activity, R.string.library_title)));
+                }
+            });
+            screen.body.addView(row);
+            screen.body.addView(UiKit.divider(activity));
+        }
+        return screen.root;
+    }
+
+    /** A row that opens another list: a drawing from the list it opens, a name, a count. */
+    private static View linkRow(Activity activity, DataStore data, Models.Exercise drawing,
+                                String name, int count, View.OnClickListener listener) {
+        View row = UiKit.listRow(activity, data, drawing, name,
+                ArabicText.exerciseCount(activity, count), UiKit.RowStyle.COMPACT);
+        clickEverywhere(row, listener);
+        return row;
+    }
+
+    /** The whole row answers a tap, wherever inside it the finger lands. */
+    private static void clickEverywhere(View view, View.OnClickListener listener) {
+        view.setOnClickListener(listener);
+        view.setClickable(true);
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                clickEverywhere(group.getChildAt(i), listener);
+            }
+        }
     }
 
     /** The way back into a workout the app was closed in the middle of. */
@@ -82,46 +175,6 @@ public final class CatalogScreen {
         return row;
     }
 
-    private static void addMuscle(final Activity activity, final DataStore data,
-                                  final Navigation navigation, LinearLayout body,
-                                  Models.Muscle muscle) {
-        body.addView(headingRow(activity, muscle.arabicName, muscle.exerciseCount(),
-                        Dimens.LIBRARY_MUSCLE_SIZE, Design.TEXT_PRIMARY, Design.BOLD,
-                        Dimens.LIBRARY_MUSCLE_SIZE - 3f),
-                UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
-                        Design.dp(activity, Dimens.LIBRARY_MUSCLE_HEIGHT),
-                        Dimens.LIBRARY_MUSCLE_TOP_GAP));
-
-        for (Models.MusclePart part : muscle.parts) {
-            addPart(activity, data, navigation, body, part);
-        }
-    }
-
-    private static void addPart(final Activity activity, final DataStore data,
-                                final Navigation navigation, LinearLayout body,
-                                Models.MusclePart part) {
-        body.addView(headingRow(activity, part.arabicName, part.exerciseCount(),
-                        Dimens.LIBRARY_PART_SIZE, Design.TEXT_MUTED, Design.MEDIUM,
-                        Dimens.LIBRARY_PART_SIZE - 1f),
-                UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
-                        Design.dp(activity, Dimens.LIBRARY_PART_HEIGHT),
-                        Dimens.LIBRARY_PART_TOP_GAP));
-
-        for (final Models.Exercise exercise : part.exercises) {
-            View row = UiKit.listRow(activity, data, exercise, exercise.arabicName,
-                    prescription(activity, exercise), UiKit.RowStyle.COMPACT);
-            row.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View view) {
-                    navigation.openWorkout(WorkoutSession.single(exercise,
-                            ArabicText.format(activity, R.string.library_title)));
-                }
-            });
-            body.addView(row);
-            body.addView(UiKit.divider(activity));
-        }
-
-    }
-
     /** "٤ مجموعات × ١٠-١٢", or a dash when the data gives no numbers for the exercise. */
     private static CharSequence prescription(Activity activity, Models.Exercise exercise) {
         if (exercise.defaultSets <= 0 || exercise.defaultReps.isEmpty()) {
@@ -131,20 +184,4 @@ public final class CatalogScreen {
                 ArabicText.digits(exercise.defaultSets),
                 ArabicText.leftToRight(ArabicText.digits(exercise.defaultReps)));
     }
-
-    /**
-     * A heading line: the name at the right, and at the far end how many exercises
-     * train it, written as "٦ تمارين" so it can never be read as a bigger number.
-     */
-    private static LinearLayout headingRow(Activity activity, String name, int count,
-                                           float nameSize, int nameColor,
-                                           android.graphics.Typeface nameType, float countSize) {
-        LinearLayout row = UiKit.horizontalRow(activity);
-        row.addView(UiKit.text(activity, name, nameSize, nameColor, nameType),
-                UiKit.layoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
-        row.addView(UiKit.text(activity, ArabicText.exerciseCount(activity, count),
-                countSize, Design.TEXT_MUTED, Design.REGULAR));
-        return row;
-    }
-
 }

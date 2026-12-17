@@ -4,8 +4,8 @@ import android.app.Activity;
 import android.view.View;
 
 /**
- * Home: every exercise in the catalog, grouped by muscle and part. Tapping one
- * opens it, the same way a row does everywhere else.
+ * Home: the muscle groups, one row each. A group opens its parts, a part opens
+ * its exercises.
  */
 public final class HomeScreen {
 
@@ -17,6 +17,6 @@ public final class HomeScreen {
      */
     public static View create(Activity activity, DataStore data, Navigation navigation,
                               int todayIndex) {
-        return CatalogScreen.create(activity, data, navigation, data.todayOrNextDay(todayIndex));
+        return CatalogScreen.home(activity, data, navigation, data.todayOrNextDay(todayIndex));
     }
 }
