@@ -20,6 +20,9 @@ import java.util.List;
  */
 public final class PlanEditorScreen {
 
+    /** How solid the row looks while he is dragging it. */
+    private static final float DIM_WHILE_DRAGGING = 0.6f;
+
     private PlanEditorScreen() {}
 
     public static View create(final Activity activity, final DataStore data,
@@ -166,6 +169,7 @@ public final class PlanEditorScreen {
                         Dimens.PLAN_EXERCISE_NAME_SIZE, Design.TEXT_PRIMARY, Design.REGULAR),
                 UiKit.layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
+        row.addView(dragHandle(activity, navigation, draft, row, index));
         row.addView(smallButton(activity, "\u2715", R.string.plan_remove, Design.DANGER,
                 Design.TEXT_PRIMARY, new View.OnClickListener() {
                     @Override public void onClick(View view) {
@@ -173,21 +177,6 @@ public final class PlanEditorScreen {
                         navigation.editPlan(draft);
                     }
                 }));
-        row.addView(smallButton(activity, "\u2191", R.string.plan_move_up, Design.SURFACE_CHIP,
-                Design.TEXT_PRIMARY, new View.OnClickListener() {
-                    @Override public void onClick(View view) {
-                        swap(draft.exerciseIds, index, index - 1);
-                        navigation.editPlan(draft);
-                    }
-                }));
-        row.addView(smallButton(activity, "\u2193", R.string.plan_move_down, Design.SURFACE_CHIP,
-                Design.TEXT_PRIMARY, new View.OnClickListener() {
-                    @Override public void onClick(View view) {
-                        swap(draft.exerciseIds, index, index + 1);
-                        navigation.editPlan(draft);
-                    }
-                }));
-        row.addView(dragHandle(activity, navigation, draft, row, index));
         return row;
     }
 
@@ -209,6 +198,7 @@ public final class PlanEditorScreen {
             private float startY;
             private int from;
             private int target;
+            private boolean dragging;
 
             @Override public boolean onTouch(View view, android.view.MotionEvent event) {
                 switch (event.getActionMasked()) {
@@ -216,18 +206,29 @@ public final class PlanEditorScreen {
                         startY = event.getRawY();
                         from = index;
                         target = index;
+                        dragging = true;
+                        // Without this the page's ScrollView takes the gesture away as soon
+                        // as the finger moves, which is why the row never moved on a phone.
+                        view.getParent().requestDisallowInterceptTouchEvent(true);
                         return true;
                     case android.view.MotionEvent.ACTION_MOVE:
+                        if (!dragging) return true;
                         float moved = event.getRawY() - startY;
                         row.setTranslationY(moved);
+                        row.setAlpha(DIM_WHILE_DRAGGING);
                         int rows = Math.round(moved / rowHeight);
                         int wanted = from + rows;
                         target = Math.max(0, Math.min(draft.exerciseIds.size() - 1, wanted));
                         return true;
                     case android.view.MotionEvent.ACTION_UP:
                     case android.view.MotionEvent.ACTION_CANCEL:
+                        if (!dragging) return false;
+                        dragging = false;
+                        view.getParent().requestDisallowInterceptTouchEvent(false);
                         row.setTranslationY(0);
-                        if (target != from) {
+                        row.setAlpha(1f);
+                        if (event.getActionMasked() == android.view.MotionEvent.ACTION_UP
+                                && target != from) {
                             draft.exerciseIds.add(target, draft.exerciseIds.remove(from));
                             navigation.editPlan(draft);
                         }
@@ -238,9 +239,9 @@ public final class PlanEditorScreen {
             }
         });
         LinearLayout.LayoutParams params = UiKit.layoutParams(
-                Design.dp(activity, Dimens.PLAN_SMALL_BUTTON_WIDTH),
-                Design.dp(activity, Dimens.PLAN_SMALL_BUTTON_HEIGHT));
-        params.setMarginStart(Design.dp(activity, Dimens.ROW_CHEVRON_GAP / 2f));
+                Design.dp(activity, Dimens.PLAN_DRAG_HANDLE_SIZE),
+                Design.dp(activity, Dimens.PLAN_DRAG_HANDLE_SIZE));
+        params.setMarginEnd(Design.dp(activity, Dimens.ROW_CHEVRON_GAP / 2f));
         handle.setLayoutParams(params);
         return handle;
     }

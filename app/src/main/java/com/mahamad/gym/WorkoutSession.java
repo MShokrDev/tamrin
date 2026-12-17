@@ -111,11 +111,21 @@ public final class WorkoutSession {
 
     // --------------------------------------------------------------- actions
 
-    /** Records one finished set, moving on when the target is met. */
-    public void completeSet() {
-        if (finished || isEmpty()) return;
+    /** Records one set. False when every set of this exercise is already in. */
+    public boolean recordSet() {
+        if (finished || isEmpty() || completedSets >= targetSets()) return false;
         completedSets++;
-        if (completedSets < targetSets()) return;
+        return true;
+    }
+
+    /** True when every set of the exercise on screen is recorded. */
+    public boolean setsComplete() {
+        return !isEmpty() && completedSets >= targetSets();
+    }
+
+    /** The step after the sets: the next exercise, or the end of the workout. */
+    public void advance() {
+        if (finished || isEmpty()) return;
         if (hasNext()) {
             moveToNext();
         } else {

@@ -115,10 +115,13 @@ public final class WorkoutScreen {
                 UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT, Dimens.WORKOUT_REPS_TOP_GAP));
 
-        // The set count is the number he works to, so it gets its own big line.
-        screen.body.addView(setsLine(activity, session),
-                UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
-                        Design.dp(activity, Dimens.WORKOUT_SETS_BOX), Dimens.WORKOUT_SETS_TOP_GAP));
+        // The set counter is the ring: a segment per set, filled as he records them.
+        LinearLayout ringRow = UiKit.horizontalRow(activity);
+        ringRow.setGravity(Gravity.CENTER);
+        ringRow.addView(setRing(activity, navigation, session));
+        screen.body.addView(ringRow, UiKit.layoutParamsWithTopMargin(activity,
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Dimens.WORKOUT_SETS_TOP_GAP));
 
         screen.body.addView(UiKit.space(activity, Dimens.WORKOUT_BOTTOM_SPACE));
 
@@ -198,14 +201,42 @@ public final class WorkoutScreen {
         return view;
     }
 
-    /** How many sets he has done of this exercise, big enough to read at a glance. */
-    private static TextView setsLine(Activity activity, WorkoutSession session) {
-        TextView view = UiKit.text(activity, ArabicText.format(activity, R.string.workout_sets_line,
-                        ArabicText.digits(session.completedSets()),
-                        ArabicText.digits(session.targetSets())),
-                Dimens.WORKOUT_SETS_SIZE, Design.TEXT_PRIMARY, Design.BOLD);
-        view.setGravity(Gravity.CENTER);
-        return view;
+    /**
+     * The ring counts sets. Tapping it records one; once they are all in, the middle
+     * becomes the next step — the next exercise, or إنهاء on the last — and the next
+     * tap takes it. One control, so a mis-tap is undone with «السابق», which starts the
+     * exercise's sets again.
+     */
+    private static SetRingView setRing(final Activity activity, final Navigation navigation,
+                                       final WorkoutSession session) {
+        int size = Design.dp(activity, Dimens.WORKOUT_RING_SIZE);
+        final SetRingView ring = new SetRingView(activity, size,
+                Design.dp(activity, Dimens.WORKOUT_RING_STROKE),
+                Design.dp(activity, Dimens.WORKOUT_RING_LABEL));
+        showRing(activity, ring, session);
+        ring.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                if (ring.isAtAStep()) {
+                    session.advance();
+                } else {
+                    session.recordSet();
+                }
+                navigation.openWorkout(session);
+            }
+        });
+        return ring;
+    }
+
+    /** What the ring says now: the count, or the step it is offering. */
+    private static void showRing(Activity activity, SetRingView ring, WorkoutSession session) {
+        if (!session.setsComplete()) {
+            ring.show(session.completedSets(), session.targetSets(),
+                    ArabicText.digits(session.completedSets()));
+            return;
+        }
+        ring.show(session.completedSets(), session.targetSets(),
+                ArabicText.format(activity, session.hasNext()
+                        ? R.string.workout_next : R.string.workout_finish));
     }
 
     /** The design's two stats: how many sets of how many, and the reps or hold. */
@@ -258,9 +289,7 @@ public final class WorkoutScreen {
     /** One of the two step buttons at the bottom of the exercise page. */
     private static TextView stepButton(Activity activity, int labelRes, int background) {
         TextView button = UiKit.text(activity, ArabicText.format(activity, labelRes),
-                Dimens.PLANS_ADD_TEXT_SIZE, labelRes == R.string.workout_finish
-                        ? Design.TEXT_ON_LIGHT : Design.TEXT_PRIMARY,
-                Design.MEDIUM);
+                Dimens.PLANS_ADD_TEXT_SIZE, Design.TEXT_ON_LIGHT, Design.BOLD);
         button.setGravity(Gravity.CENTER);
         button.setBackground(UiKit.roundedBackground(activity, Dimens.PLANS_ADD_RADIUS, background));
         button.setClickable(true);
@@ -314,7 +343,7 @@ public final class WorkoutScreen {
         stepsParams.bottomMargin = Design.dp(activity, Dimens.WORKOUT_SKIP_BOTTOM_GAP);
 
         if (session.hasPrevious()) {
-            TextView previous = stepButton(activity, R.string.workout_previous, Design.SURFACE_CARD);
+            TextView previous = stepButton(activity, R.string.workout_previous, Design.ACTION);
             previous.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View view) {
                     session.moveToPrevious();
@@ -327,19 +356,6 @@ public final class WorkoutScreen {
             steps.addView(previous, previousParams);
         }
 
-        // التالي records one set: it stays on the exercise until its sets are done, then
-        // moves on. On the last set of the last exercise it says إنهاء instead.
-        boolean lastSet = !session.hasNext()
-                && session.completedSets() + 1 >= session.targetSets();
-        TextView forward = stepButton(activity, lastSet ? R.string.workout_finish : R.string.workout_next,
-                lastSet ? Design.TEXT_PRIMARY : Design.SURFACE_CARD);
-        forward.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                session.completeSet();
-                navigation.openWorkout(session);
-            }
-        });
-        steps.addView(forward, UiKit.layoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
         screen.footer.addView(steps, stepsParams);
     }
 }

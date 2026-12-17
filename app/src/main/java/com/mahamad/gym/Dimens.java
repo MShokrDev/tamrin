@@ -103,8 +103,14 @@ public final class Dimens {
     public static final float WORKOUT_BOTTOM_SPACE = 24f;
     public static final float WORKOUT_SKIP_SIZE = 13f;
     public static final int WORKOUT_SKIP_BOX = 22;
+    /** The drag handle on a plan's exercise row: a full finger's worth of target. */
+    public static final int PLAN_DRAG_HANDLE_SIZE = 48;
     /** The grey X on a single exercise page, and the box it sits in. */
     public static final int WORKOUT_CLOSE_SIZE = 14;
+    /** The set ring: its size, its stroke and the size of what sits in the middle. */
+    public static final int WORKOUT_RING_SIZE = 150;
+    public static final int WORKOUT_RING_STROKE = 10;
+    public static final int WORKOUT_RING_LABEL = 34;
     /** The rep range line and the set count line. */
     public static final int WORKOUT_REPS_SIZE = 15;
     public static final int WORKOUT_REPS_TOP_GAP = 6;

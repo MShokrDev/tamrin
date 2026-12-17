@@ -11,16 +11,17 @@ final class BitmapFigure implements ExerciseFigure {
     private static final int ONE_FRAME = 1;
     private static final int FOREVER = 0;
 
-    /** The margin the picture keeps from the tile's edge, as a share of its side. */
-    private static final float MARGIN_RATIO = 0.04f;
     /** The tile's corners, as a share of its side: the picture is cut to the same shape. */
     private static final float CORNER_RATIO = 0.18f;
 
     private final Bitmap bitmap;
+    private final int insetPx;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
 
-    BitmapFigure(Bitmap bitmap) {
+    /** @param insetPx how far the picture stops short of the tile's edge, on every side */
+    BitmapFigure(Bitmap bitmap, int insetPx) {
         this.bitmap = bitmap;
+        this.insetPx = Math.max(0, insetPx);
     }
 
     @Override public int frameCount() {
@@ -37,9 +38,8 @@ final class BitmapFigure implements ExerciseFigure {
      */
     @Override public void drawFrame(Canvas canvas, int frameIndex, Rect bounds) {
         if (bitmap == null || bounds.width() <= 0 || bounds.height() <= 0) return;
-        int margin = Math.round(bounds.width() * MARGIN_RATIO);
-        Rect inner = new Rect(bounds.left + margin, bounds.top + margin,
-                bounds.right - margin, bounds.bottom - margin);
+        Rect inner = new Rect(bounds.left + insetPx, bounds.top + insetPx,
+                bounds.right - insetPx, bounds.bottom - insetPx);
         Rect target = covered(inner, bitmap.getWidth(), bitmap.getHeight());
         float radius = Math.min(inner.width(), inner.height()) * CORNER_RATIO;
         canvas.save();

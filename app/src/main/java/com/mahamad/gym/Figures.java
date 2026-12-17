@@ -17,7 +17,9 @@ final class Figures {
         if (exercise == null) return null;
         if (usesRepDb(data)) {
             android.graphics.Bitmap picture = RepDbFigure.picture(data.context(), exercise.id);
-            return picture == null ? null : new BitmapFigure(picture);
+            return picture == null
+                    ? null
+                    : new BitmapFigure(picture, Design.dp(data.context(), REPDB_INSET_DP));
         }
         if (usesCodeDrawing(data)) {
             return CanvasExerciseFigure.supports(exercise.id)
@@ -26,6 +28,9 @@ final class Figures {
         }
         return GifExerciseFigure.create(data, exercise.imageFile, sizePx);
     }
+
+    /** How far a RepDB picture stops short of its tile's edge: three pixels, no more. */
+    private static final int REPDB_INSET_DP = 3;
 
     /** Whether the type he chose has an asset for this exercise. */
     static boolean hasAsset(DataStore data, Models.Exercise exercise) {
