@@ -103,6 +103,8 @@ public final class Dimens {
     public static final float WORKOUT_BOTTOM_SPACE = 24f;
     public static final float WORKOUT_SKIP_SIZE = 13f;
     public static final int WORKOUT_SKIP_BOX = 22;
+    /** The gap between السابق and التالي. */
+    public static final int WORKOUT_STEP_GAP = 12;
     public static final float WORKOUT_SKIP_TOP_GAP = 4f;
     public static final float WORKOUT_SKIP_BOTTOM_GAP = 10f;
 

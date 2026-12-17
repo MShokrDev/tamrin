@@ -22,7 +22,7 @@ public final class SettingsScreen {
             case UpdateState.UP_TO_DATE:
                 return ArabicText.format(activity, R.string.update_current);
             case UpdateState.FAILED:
-                return ArabicText.format(activity, R.string.update_failed);
+                return UpdateText.failure(activity);
             default:
                 return ArabicText.format(activity, R.string.update_never);
         }

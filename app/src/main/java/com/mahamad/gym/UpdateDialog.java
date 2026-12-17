@@ -69,11 +69,16 @@ public final class UpdateDialog {
         content.addView(status);
 
         if (UpdateState.status() == UpdateState.AVAILABLE) {
-            TextView download = UiKit.primaryButton(activity,
-                    ArabicText.format(activity, R.string.update_download));
+            final boolean canDownload = !UpdateState.apkUrl().isEmpty();
+            TextView download = UiKit.primaryButton(activity, ArabicText.format(activity,
+                    canDownload ? R.string.update_download : R.string.update_open_page));
             download.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View view) {
-                    downloadAndInstall(activity, dialog, status);
+                    if (canDownload) {
+                        downloadAndInstall(activity, dialog, status);
+                    } else {
+                        openPage(activity);
+                    }
                 }
             });
             content.addView(download, UiKit.layoutParamsWithTopMargin(activity,
@@ -96,7 +101,7 @@ public final class UpdateDialog {
                     ArabicText.format(activity, R.string.update_check));
             check.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View view) {
-                    UpdateState.set(UpdateState.CHECKING, "", "", "");
+                    UpdateState.set(UpdateState.CHECKING, "", "", "", "");
                     fill(activity, data, dialog, content);
                     UpdateChecker.checkInBackground(activity, data, new Runnable() {
                         @Override public void run() {
@@ -153,7 +158,7 @@ public final class UpdateDialog {
             case UpdateState.UP_TO_DATE:
                 return ArabicText.format(activity, R.string.update_current);
             case UpdateState.FAILED:
-                return ArabicText.format(activity, R.string.update_failed);
+                return UpdateText.failure(activity);
             default:
                 return ArabicText.format(activity, R.string.update_never);
         }
@@ -187,6 +192,15 @@ public final class UpdateDialog {
         scroll.setBackground(UiKit.roundedBackground(activity, Dimens.DIALOG_RADIUS,
                 Design.BACKGROUND));
         return scroll;
+    }
+
+    /** No asset in the feed: the release page is where he can take the APK himself. */
+    private static void openPage(Activity activity) {
+        if (UpdateState.pageUrl().isEmpty()) return;
+        android.content.Intent intent = new android.content.Intent(
+                android.content.Intent.ACTION_VIEW, android.net.Uri.parse(UpdateState.pageUrl()));
+        intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+        activity.startActivity(intent);
     }
 
     /** Fetches the APK with a visible percentage, then opens the phone's installer. */

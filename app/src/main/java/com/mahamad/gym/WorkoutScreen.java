@@ -201,6 +201,19 @@ public final class WorkoutScreen {
         return reps == null ? "" : reps.replace(SECONDS_WORD, "").trim();
     }
 
+    /** One of the two step buttons at the bottom of the exercise page. */
+    private static TextView stepButton(Activity activity, int labelRes, int background) {
+        TextView button = UiKit.text(activity, ArabicText.format(activity, labelRes),
+                Dimens.PLANS_ADD_TEXT_SIZE, labelRes == R.string.workout_finish
+                        ? Design.TEXT_ON_LIGHT : Design.TEXT_PRIMARY,
+                Design.MEDIUM);
+        button.setGravity(Gravity.CENTER);
+        button.setBackground(UiKit.roundedBackground(activity, Dimens.PLANS_ADD_RADIUS, background));
+        button.setClickable(true);
+        button.setFocusable(true);
+        return button;
+    }
+
     private static LinearLayout statCell(Activity activity, CharSequence value, CharSequence label) {
         LinearLayout cell = UiKit.verticalColumn(activity);
         cell.setGravity(Gravity.CENTER);
@@ -271,18 +284,42 @@ public final class WorkoutScreen {
         });
         screen.footer.addView(finishButton);
 
-        TextView back = UiKit.text(activity, ArabicText.format(activity, R.string.action_back_home),
-                Dimens.WORKOUT_SKIP_SIZE, Design.TEXT_MUTED, Design.REGULAR);
-        back.setGravity(Gravity.CENTER);
-        back.setOnClickListener(new View.OnClickListener() {
+        // السابق and التالي side by side; the first exercise has no السابق at all,
+        // and the last one's التالي becomes إنهاء.
+        LinearLayout steps = UiKit.horizontalRow(activity);
+        LinearLayout.LayoutParams stepsParams = UiKit.layoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.PLANS_ADD_HEIGHT));
+        stepsParams.topMargin = Design.dp(activity, Dimens.WORKOUT_SKIP_TOP_GAP);
+        stepsParams.bottomMargin = Design.dp(activity, Dimens.WORKOUT_SKIP_BOTTOM_GAP);
+
+        if (session.hasPrevious()) {
+            TextView previous = stepButton(activity, R.string.workout_previous, Design.SURFACE_CARD);
+            previous.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View view) {
+                    session.moveToPrevious();
+                    navigation.openWorkout(session);
+                }
+            });
+            LinearLayout.LayoutParams previousParams = UiKit.layoutParams(0,
+                    ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+            previousParams.setMarginEnd(Design.dp(activity, Dimens.WORKOUT_STEP_GAP));
+            steps.addView(previous, previousParams);
+        }
+
+        boolean last = !session.hasNext();
+        TextView forward = stepButton(activity, last ? R.string.workout_finish : R.string.workout_next,
+                last ? Design.TEXT_PRIMARY : Design.SURFACE_CARD);
+        forward.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
-                navigation.backFromWorkout();
+                if (session.hasNext()) {
+                    session.skipCurrent();
+                } else {
+                    session.finish();
+                }
+                navigation.openWorkout(session);
             }
         });
-        LinearLayout.LayoutParams skipParams = UiKit.layoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                Design.dp(activity, Dimens.WORKOUT_SKIP_BOX));
-        skipParams.topMargin = Design.dp(activity, Dimens.WORKOUT_SKIP_TOP_GAP);
-        skipParams.bottomMargin = Design.dp(activity, Dimens.WORKOUT_SKIP_BOTTOM_GAP);
-        screen.footer.addView(back, skipParams);
+        steps.addView(forward, UiKit.layoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        screen.footer.addView(steps, stepsParams);
     }
 }

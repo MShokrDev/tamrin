@@ -15,16 +15,40 @@ public final class UpdateState {
     public static final int UP_TO_DATE = 2;
     /** The check worked and there is a newer build. */
     public static final int AVAILABLE = 3;
-    /** The check did not work: offline, rate limited, or a reply we could not read. */
+    /** The check did not work; {@link #reason()} says why. */
     public static final int FAILED = 4;
 
+    /** The phone has no network. */
+    public static final int REASON_OFFLINE = 1;
+    /** The server answered, but not with a release: the status code is the detail. */
+    public static final int REASON_HTTP = 2;
+    /** The server did not answer in time. */
+    public static final int REASON_TIMEOUT = 3;
+    /** The reply was not something we could read as a release. */
+    public static final int REASON_PARSE = 4;
+    /** Anything else, such as a connection dropped mid-answer. */
+    public static final int REASON_UNKNOWN = 5;
+
     private static volatile int status = UNKNOWN;
+    private static volatile int reason = 0;
+    private static volatile String detail = "";
     private static volatile String version = "";
     private static volatile String notes = "";
     private static volatile String apkUrl = "";
+    private static volatile String pageUrl = "";
 
     public static int status() {
         return status;
+    }
+
+    /** Why the last check failed, one of the REASON_ constants; 0 when it did not. */
+    public static int reason() {
+        return reason;
+    }
+
+    /** The status code of a failed reply, when there was one. */
+    public static String detail() {
+        return detail;
     }
 
     /** The version on offer, or "" when there is none. */
@@ -37,20 +61,40 @@ public final class UpdateState {
         return notes;
     }
 
+    /** The APK asset, when the release named one; empty on the atom fallback. */
     public static String apkUrl() {
         return apkUrl;
     }
 
-    static void set(int newStatus, String newVersion, String newNotes, String newApkUrl) {
+    /** The release's page, which is the way in when there is no asset to fetch. */
+    public static String pageUrl() {
+        return pageUrl;
+    }
+
+    static void set(int newStatus, String newVersion, String newNotes, String newApkUrl,
+                    String newPageUrl) {
         status = newStatus;
+        reason = 0;
+        detail = "";
         version = newVersion == null ? "" : newVersion;
         notes = newNotes == null ? "" : newNotes;
         apkUrl = newApkUrl == null ? "" : newApkUrl;
+        pageUrl = newPageUrl == null ? "" : newPageUrl;
+    }
+
+    static void setFailed(int newReason, String newDetail) {
+        status = FAILED;
+        reason = newReason;
+        detail = newDetail == null ? "" : newDetail;
+        version = "";
+        notes = "";
+        apkUrl = "";
+        pageUrl = "";
     }
 
     /** Back to the start: used when a check begins, and by the tests. */
     public static void reset() {
-        set(UNKNOWN, "", "", "");
+        set(UNKNOWN, "", "", "", "");
     }
 
     private UpdateState() {}

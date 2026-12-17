@@ -248,7 +248,19 @@ public class MainActivity extends Activity implements Navigation {
      * رجوع link under the workout and the back gesture both come through here.
      */
     @Override public void backFromWorkout() {
-        if (!showingWorkout) return;
+        if (!showingWorkout || workoutSession == null) return;
+        if (workoutSession.hasPrevious()) {
+            // Back means the exercise before this one, the same as السابق.
+            workoutSession.moveToPrevious();
+            setContent(WorkoutScreen.create(this, data, this, workoutSession));
+            return;
+        }
+        // On the first exercise back stays put: leaving a workout by accident is worse
+        // than a gesture that does nothing. The tabs and إنهاء are the ways out.
+    }
+
+    /** Ends the workout on screen and returns to the page he started it from. */
+    private void leaveWorkout() {
         showingWorkout = false;
         if (partReturnGroup != null && partReturnPart != null) {
             openPart(partReturnGroup, partReturnPart);
@@ -387,7 +399,7 @@ public class MainActivity extends Activity implements Navigation {
         showingPlanStart = false;
         workoutSession = session;
         if (session.isFinished()) {
-            showTab(TAB_HOME);
+            leaveWorkout();
             return;
         }
         setContent(WorkoutScreen.create(this, data, this, session));

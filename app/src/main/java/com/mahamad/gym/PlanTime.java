@@ -2,10 +2,8 @@ package com.mahamad.gym;
 
 import android.content.Context;
 
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.Locale;
 
 /**
@@ -149,15 +147,4 @@ public final class PlanTime {
         return String.format(Locale.US, "%04d-%02d-%02d", year, monthZeroBased + 1, day);
     }
 
-    /** Kept for the plan file's older shape; not used for anything new. */
-    static Date parseDay(String isoDay) {
-        if (isoDay == null || isoDay.trim().isEmpty()) return null;
-        SimpleDateFormat format = new SimpleDateFormat(ISO_DAY, Locale.US);
-        format.setLenient(false);
-        try {
-            return format.parse(isoDay.trim());
-        } catch (ParseException e) {
-            return null;
-        }
-    }
 }

@@ -12,7 +12,6 @@ public final class WorkoutSession {
 
     private final List<Models.PlanItem> items;
     private final String title;
-    private long startedAtMs;
 
     private int index;
     private int completedSets;
@@ -21,7 +20,6 @@ public final class WorkoutSession {
     private WorkoutSession(List<Models.PlanItem> items, int startIndex, String title) {
         this.items = new ArrayList<>(items);
         this.title = title;
-        this.startedAtMs = System.currentTimeMillis();
         this.index = clamp(startIndex);
     }
 
@@ -136,39 +134,29 @@ public final class WorkoutSession {
         return true;
     }
 
-    private void moveToNext() {
-        index++;
+    /** True when there is an earlier exercise in this session to step back to. */
+    public boolean hasPrevious() {
+        return index > 0;
+    }
+
+    /**
+     * Steps back one exercise. His sets are counted again from zero: he is looking
+     * at the exercise again, not undoing what he already did.
+     */
+    public void moveToPrevious() {
+        if (finished || isEmpty() || index == 0) return;
+        index--;
         completedSets = 0;
     }
 
-    // ------------------------------------------------------- saving progress
+    /** «إنهاء»: the workout is over, whether or not the last set was recorded. */
+    public void finish() {
+        finished = true;
+    }
 
-    /**
-     * The session as it stands, so it can be picked up after the app is closed. Every
-     * action re-renders through the activity, which is where this gets written.
-     */
-    public org.json.JSONObject toJson() {
-        try {
-            org.json.JSONObject json = new org.json.JSONObject();
-            json.put("title", title);
-            json.put("index", index);
-            json.put("completedSets", completedSets);
-            json.put("startedAtMs", startedAtMs);
-            json.put("finished", finished);
-            org.json.JSONArray itemArray = new org.json.JSONArray();
-            for (Models.PlanItem item : items) {
-                org.json.JSONObject entry = new org.json.JSONObject();
-                entry.put("exercise", item.exercise == null ? "" : item.exercise.id);
-                entry.put("original", item.originalExercise == null ? "" : item.originalExercise.id);
-                entry.put("sets", item.sets);
-                entry.put("reps", item.reps);
-                itemArray.put(entry);
-            }
-            json.put("items", itemArray);
-            return json;
-        } catch (org.json.JSONException e) {
-            throw new IllegalStateException("could not write the session", e);
-        }
+    private void moveToNext() {
+        index++;
+        completedSets = 0;
     }
 
     private int clamp(int value) {

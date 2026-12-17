@@ -1,6 +1,9 @@
 package com.mahamad.gym;
 
 import android.content.Context;
+import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -8,6 +11,8 @@ import android.util.Log;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.xmlpull.v1.XmlPullParser;
+import org.xmlpull.v1.XmlPullParserException;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -15,48 +20,64 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.ConnectException;
 import java.net.HttpURLConnection;
+import java.net.SocketTimeoutException;
 import java.net.URL;
+import java.net.UnknownHostException;
 
 /**
  * Finds out whether a newer build exists, from the public releases of the repo.
  *
- * <p>No account, no token, no secret: one HTTPS GET to GitHub's public API, read
- * and thrown away. The comparison is strict: a release only counts when its tag
- * parses and is newer in both the version name and the version code, so an older,
- * equal or unreadable tag never offers an update.</p>
+ * <p>No account, no token, no secret. It asks GitHub's API first; when that fails
+ * it tries again once after a short pause, and then falls back to the public atom
+ * feed of the releases, which has no API quota. Every failure keeps its reason,
+ * so the row can say what actually happened instead of a shrug.</p>
  */
 public final class UpdateChecker {
 
     private static final String TAG = "UpdateChecker";
-    private static final String LATEST_URL =
-            "https://api.github.com/repos/MShokrDev/tamrin/releases/latest";
-    private static final int TIMEOUT_MS = 8000;
+    static final String API_URL = "https://api.github.com/repos/MShokrDev/tamrin/releases/latest";
+    static final String ATOM_URL = "https://github.com/MShokrDev/tamrin/releases.atom";
+    /** GitHub wants a client it can name; an anonymous default agent gets throttled. */
+    static final String USER_AGENT = "Tamrin-Android/" + "1";
+    static final int TIMEOUT_MS = 10000;
     private static final int BUFFER = 8192;
 
     /** How often the automatic check may run. */
     public static final long AUTO_INTERVAL_MS = 6 * 60 * 60 * 1000L;
 
-    /** Where the release JSON comes from. The app uses the network; tests replace it. */
+    /** Where a reply comes from. The app uses the network; the tests put their own here. */
     public interface Releases {
-        String latestJson() throws IOException;
+        String fetch() throws IOException;
     }
 
     /** A release we can read, already compared against this build. */
     public static final class Release {
         public String version = "";
         public String notes = "";
+        /** The APK asset, when the API named one. Empty on the atom fallback. */
         public String apkUrl = "";
+        /** The release's page, which is always worth opening when there is no asset. */
+        public String pageUrl = "";
     }
 
-    /** The tag did not say a version we can compare, so we cannot judge the release. */
-    public static final class UnreadableRelease extends IOException {
-        UnreadableRelease(String message) {
-            super(message);
+    /** A failed check that knows why it failed. */
+    static final class CheckFailed extends IOException {
+        final int reason;
+        final String detail;
+
+        CheckFailed(int reason, String detail) {
+            super(reason + " " + detail);
+            this.reason = reason;
+            this.detail = detail == null ? "" : detail;
         }
     }
 
-    static Releases releases = new HttpReleases();
+    static Releases api = new HttpReleases(API_URL);
+    static Releases atom = new HttpReleases(ATOM_URL);
+    /** The pause before the one retry; the tests set it to nothing. */
+    static long retryDelayMs = 500;
 
     private UpdateChecker() {}
 
@@ -65,37 +86,76 @@ public final class UpdateChecker {
      * Returns the state it ended in. Never throws: a failure is a state, not a crash.
      */
     public static int checkNow(Context context, DataStore data) {
-        UpdateState.set(UpdateState.CHECKING, "", "", "");
-        String installed = AppVersion.name(context);
-        int installedCode = versionCode(context);
-        try {
-            Release release = readLatest(releases.latestJson());
-            if (!isNewer(release.version, installed, installedCode)) {
-                UpdateState.set(UpdateState.UP_TO_DATE, "", "", "");
-            } else if (release.version.equals(data.settings().skippedVersion)) {
-                // He said «بعدين» to this one: it stays available, but it does not ask.
-                UpdateState.set(UpdateState.AVAILABLE, release.version, release.notes,
-                        release.apkUrl);
-            } else {
-                UpdateState.set(UpdateState.AVAILABLE, release.version, release.notes,
-                        release.apkUrl);
-            }
-        } catch (IOException e) {
-            Log.w(TAG, "the update check did not work", e);
-            UpdateState.set(UpdateState.FAILED, "", "", "");
-        } catch (JSONException e) {
-            Log.w(TAG, "the release reply was not what we expected", e);
-            UpdateState.set(UpdateState.FAILED, "", "", "");
+        UpdateState.set(UpdateState.CHECKING, "", "", "", "");
+        if (!networkAvailable(context)) {
+            return failed(UpdateState.REASON_OFFLINE, "");
         }
-        data.settings().lastCheckMs = System.currentTimeMillis();
-        data.saveSettings();
+        CheckFailed last = askApi(context);
+        if (last == null) return UpdateState.status();
+        CheckFailed fromAtom = askAtom(context);
+        if (fromAtom == null) return UpdateState.status();
+        return failed(last.reason, last.detail);
+    }
+
+    /** The API, twice: a single retry after a pause, then the last failure is returned. */
+    private static CheckFailed askApi(Context context) {
+        CheckFailed last = null;
+        for (int attempt = 0; attempt < 2; attempt++) {
+            try {
+                applyRelease(context, readLatest(api.fetch()));
+                return null;
+            } catch (CheckFailed e) {
+                last = e;
+            } catch (IOException e) {
+                last = new CheckFailed(reasonFor(e), e.getClass().getSimpleName());
+            } catch (JSONException e) {
+                last = new CheckFailed(UpdateState.REASON_PARSE, e.getMessage());
+            }
+            if (attempt == 0 && retryDelayMs > 0) {
+                try {
+                    Thread.sleep(retryDelayMs);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }
+        return last;
+    }
+
+    /** The atom feed: no API quota, so it still answers when the API is throttled. */
+    private static CheckFailed askAtom(Context context) {
+        try {
+            applyRelease(context, readAtom(atom.fetch()));
+            return null;
+        } catch (CheckFailed e) {
+            return e;
+        } catch (IOException e) {
+            return new CheckFailed(reasonFor(e), e.getClass().getSimpleName());
+        } catch (XmlPullParserException e) {
+            return new CheckFailed(UpdateState.REASON_PARSE, e.getMessage());
+        }
+    }
+
+    /** The state a release puts us in: on offer when strictly newer, otherwise current. */
+    private static void applyRelease(Context context, Release release) {
+        if (isNewer(release.version, AppVersion.name(context), versionCode(context))) {
+            UpdateState.set(UpdateState.AVAILABLE, release.version, release.notes, release.apkUrl,
+                    release.pageUrl);
+        } else {
+            UpdateState.set(UpdateState.UP_TO_DATE, "", "", "", "");
+        }
+    }
+
+    private static int failed(int reason, String detail) {
+        Log.w(TAG, "the update check did not work: " + reason + " " + detail);
+        UpdateState.setFailed(reason, detail);
         return UpdateState.status();
     }
 
     /** Runs {@link #checkNow} off the main thread, then calls {@code then} on it. */
     public static void checkInBackground(final Context context, final DataStore data,
                                          final Runnable then) {
-        UpdateState.set(UpdateState.CHECKING, "", "", "");
+        UpdateState.set(UpdateState.CHECKING, "", "", "", "");
         final Handler main = new Handler(Looper.getMainLooper());
         new Thread(new Runnable() {
             @Override public void run() {
@@ -111,16 +171,32 @@ public final class UpdateChecker {
         return nowMs - settings.lastCheckMs >= AUTO_INTERVAL_MS;
     }
 
-    /** The release the reply describes, with its tag turned into a version. */
+    /** Whether the phone has a network at all, so an offline check can say so at once. */
+    static boolean networkAvailable(Context context) {
+        ConnectivityManager manager =
+                (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (manager == null) return true;
+        NetworkInfo info = manager.getActiveNetworkInfo();
+        return info != null && info.isConnected();
+    }
+
+    private static int reasonFor(IOException e) {
+        if (e instanceof SocketTimeoutException) return UpdateState.REASON_TIMEOUT;
+        if (e instanceof UnknownHostException || e instanceof ConnectException) {
+            return UpdateState.REASON_OFFLINE;
+        }
+        return UpdateState.REASON_UNKNOWN;
+    }
+
+    /** The release the API reply describes, with its tag turned into a version. */
     static Release readLatest(String json) throws IOException, JSONException {
         JSONObject root = new JSONObject(json == null ? "" : json);
         Release release = new Release();
         String tag = root.optString("tag_name", "");
-        if (parseVersion(tag) == null) {
-            throw new UnreadableRelease("tag: " + tag);
-        }
+        if (parseVersion(tag) == null) throw new CheckFailed(UpdateState.REASON_PARSE, tag);
         release.version = displayVersion(tag);
         release.notes = root.optString("body", "").trim();
+        release.pageUrl = root.optString("html_url", "");
         JSONArray assets = root.optJSONArray("assets");
         for (int i = 0; assets != null && i < assets.length(); i++) {
             JSONObject asset = assets.optJSONObject(i);
@@ -133,6 +209,66 @@ public final class UpdateChecker {
             }
         }
         return release;
+    }
+
+    /** The newest entry of the releases atom feed. It carries no asset, only the page. */
+    static Release readAtom(String xml) throws IOException, XmlPullParserException {
+        XmlPullParser parser = android.util.Xml.newPullParser();
+        parser.setInput(new java.io.StringReader(xml == null ? "" : xml));
+        Release release = new Release();
+        boolean inEntry = false;
+        StringBuilder notes = new StringBuilder();
+        boolean inContent = false;
+        for (int event = parser.getEventType(); event != XmlPullParser.END_DOCUMENT;
+             event = parser.next()) {
+            String name = parser.getName();
+            if (event == XmlPullParser.START_TAG && "entry".equals(name)) {
+                inEntry = true;
+            } else if (event == XmlPullParser.END_TAG && "entry".equals(name)) {
+                break;
+            } else if (!inEntry) {
+                continue;
+            } else if (event == XmlPullParser.START_TAG && "title".equals(name)) {
+                release.version = versionFromTitle(parser.nextText());
+            } else if (event == XmlPullParser.START_TAG && "link".equals(name)) {
+                String rel = parser.getAttributeValue(null, "rel");
+                String href = parser.getAttributeValue(null, "href");
+                if (href != null && (rel == null || "alternate".equals(rel))) {
+                    release.pageUrl = href;
+                }
+            } else if (event == XmlPullParser.START_TAG && "content".equals(name)) {
+                inContent = true;
+            } else if (event == XmlPullParser.END_TAG && "content".equals(name)) {
+                inContent = false;
+            } else if (inContent && event == XmlPullParser.TEXT) {
+                notes.append(parser.getText());
+            }
+        }
+        if (parseVersion(release.version) == null) {
+            throw new CheckFailed(UpdateState.REASON_PARSE, "atom: " + release.version);
+        }
+        release.notes = htmlToText(notes.toString()).trim();
+        return release;
+    }
+
+    /** The atom content is HTML; he reads it as text. */
+    static String htmlToText(String html) {
+        String text = html.replaceAll("(?s)<[^>]*>", " ");
+        text = text.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+                .replace("&quot;", "\"").replace("&#39;", "'").replace("&nbsp;", " ");
+        return text.replaceAll("[ \\t]+", " ").replaceAll("\\n\\s*\\n+", "\n");
+    }
+
+    /**
+     * The version inside a feed title. GitHub writes the release's own title there,
+     * such as "تمرينتى 1.9.5", not the bare tag, so the number is what we take.
+     */
+    static String versionFromTitle(String title) {
+        java.util.regex.Matcher matcher =
+                java.util.regex.Pattern.compile("(\\d+(?:\\.\\d+){1,2})").matcher(title == null ? "" : title);
+        String found = "";
+        while (matcher.find()) found = matcher.group(1);
+        return found;
     }
 
     /** "v1.9.4" written as "1.9.4": the tag's letter is not part of the version. */
@@ -189,24 +325,31 @@ public final class UpdateChecker {
         try {
             return context.getPackageManager()
                     .getPackageInfo(context.getPackageName(), 0).versionCode;
-        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+        } catch (PackageManager.NameNotFoundException e) {
             return 0;
         }
     }
 
-    /** The real thing: one HTTPS GET, no credentials, no cookies. */
+    /** The real thing: one HTTPS GET, named client, explicit timeouts, no credentials. */
     static final class HttpReleases implements Releases {
-        @Override public String latestJson() throws IOException {
+        private final String url;
+
+        HttpReleases(String url) {
+            this.url = url;
+        }
+
+        @Override public String fetch() throws IOException {
             HttpURLConnection connection = null;
             try {
-                connection = (HttpURLConnection) new URL(LATEST_URL).openConnection();
+                connection = (HttpURLConnection) new URL(url).openConnection();
                 connection.setConnectTimeout(TIMEOUT_MS);
                 connection.setReadTimeout(TIMEOUT_MS);
-                connection.setRequestProperty("Accept", "application/vnd.github+json");
+                connection.setRequestProperty("User-Agent", USER_AGENT);
+                connection.setRequestProperty("Accept", "application/vnd.github+json, application/atom+xml");
                 connection.setUseCaches(false);
                 int code = connection.getResponseCode();
                 if (code != HttpURLConnection.HTTP_OK) {
-                    throw new IOException("HTTP " + code);
+                    throw new CheckFailed(UpdateState.REASON_HTTP, String.valueOf(code));
                 }
                 InputStream in = connection.getInputStream();
                 try {
@@ -243,6 +386,7 @@ public final class UpdateChecker {
             connection.setConnectTimeout(TIMEOUT_MS);
             connection.setReadTimeout(TIMEOUT_MS);
             connection.setInstanceFollowRedirects(true);
+            connection.setRequestProperty("User-Agent", USER_AGENT);
             int code = connection.getResponseCode();
             if (code != HttpURLConnection.HTTP_OK) throw new IOException("HTTP " + code);
             long total = connection.getContentLength();
