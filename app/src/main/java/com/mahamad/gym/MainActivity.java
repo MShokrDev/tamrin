@@ -41,6 +41,8 @@ public class MainActivity extends Activity implements Navigation {
     private PlanDraft planDraft;
     /** The exercises panel, when one is open over the form. */
     private ExercisePicker.Panel exercisePanel;
+    /** The plan whose start screen is on screen, so leaving it can count as «بعدين». */
+    private Models.Plan planStartPlan;
     /** 0 home (groups), 1 a group's parts, 2 a part's exercises. */
     private int level;
     private Models.Muscle levelGroup;
@@ -217,10 +219,12 @@ public class MainActivity extends Activity implements Navigation {
     }
 
     @Override public void openPlans() {
+        leavePlanStart();
         showTab(TAB_PLANS);
     }
 
     @Override public void editPlan(PlanDraft draft) {
+        leavePlanStart();
         planDraft = draft;
         showingEditor = true;
         showingPlanDetails = false;
@@ -255,6 +259,7 @@ public class MainActivity extends Activity implements Navigation {
     }
 
     @Override public void openPlan(Models.Plan plan) {
+        leavePlanStart();
         showingPlanDetails = true;
         planDetailsId = plan.id;
         showingPlanStart = false;
@@ -266,18 +271,33 @@ public class MainActivity extends Activity implements Navigation {
     }
 
     @Override public void dismissPlanStart(Models.Plan plan) {
+        leavePlanStart();
+        openPlans();
+    }
+
+    /**
+     * Leaving the start screen any way at all counts as «بعدين»: the button, the back
+     * gesture, a tab, a row. Only starting the workout does not. Every path out of the
+     * screen goes through here, so there is one place that records it.
+     */
+    private void leavePlanStart() {
+        if (!showingPlanStart) return;
+        Models.Plan plan = planStartPlan;
+        showingPlanStart = false;
+        planStartPlan = null;
+        if (plan == null) return;
         java.util.Calendar today = PlanTime.todayOccurrence(plan, System.currentTimeMillis());
         if (today != null) {
             plan.dismissedOn = PlanTime.isoDay(today);
             data.updatePlan(plan);
         }
         PlanAlarms.cancel(this, plan.id);
-        openPlans();
     }
 
     @Override public void openPlanStart(Models.Plan plan) {
         showingPlanDetails = false;
         showingPlanStart = true;
+        planStartPlan = plan;
         showingEditor = false;
         showingWorkout = false;
         showingLibrary = false;
@@ -286,6 +306,7 @@ public class MainActivity extends Activity implements Navigation {
     }
 
     @Override public void openGroup(Models.Muscle muscle) {
+        leavePlanStart();
         showingWorkout = false;
         showingEditor = false;
         showingPlanStart = false;
@@ -297,6 +318,7 @@ public class MainActivity extends Activity implements Navigation {
     }
 
     @Override public void openPart(Models.Muscle muscle, Models.MusclePart part) {
+        leavePlanStart();
         showingWorkout = false;
         showingEditor = false;
         showingPlanStart = false;
@@ -308,6 +330,8 @@ public class MainActivity extends Activity implements Navigation {
     }
 
     @Override public void openWorkout(WorkoutSession session) {
+        showingPlanStart = false;
+        planStartPlan = null;
         showingWorkout = true;
         showingLibrary = false;
         showingEditor = false;
@@ -322,6 +346,7 @@ public class MainActivity extends Activity implements Navigation {
     }
 
     private void showTab(int tab) {
+        leavePlanStart();
         showingWorkout = false;
         showingLibrary = false;
         showingEditor = false;
@@ -461,6 +486,7 @@ public class MainActivity extends Activity implements Navigation {
             return;
         }
         if (showingPlanStart) {
+            leavePlanStart();
             openPlans();
             return;
         }
