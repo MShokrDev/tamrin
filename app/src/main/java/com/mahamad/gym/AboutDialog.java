@@ -28,8 +28,11 @@ public final class AboutDialog {
         content.addView(UiKit.text(activity, ArabicText.format(activity, R.string.about_title,
                         ArabicText.format(activity, R.string.app_name)),
                 Dimens.DIALOG_TITLE_SIZE, Design.TEXT_PRIMARY, Design.BOLD));
-        content.addView(info(activity, ArabicText.format(activity, R.string.about_version,
-                ArabicText.digits(data.settings().appVersion))));
+        String version = AppVersion.name(activity);
+        if (version.length() > 0) {
+            content.addView(info(activity, ArabicText.format(activity, R.string.about_version,
+                    ArabicText.digits(version))));
+        }
         content.addView(info(activity, ArabicText.format(activity, R.string.about_counts,
                 ArabicText.digits(data.exerciseCount()),
                 ArabicText.digits(data.trainingDaysCount()))));

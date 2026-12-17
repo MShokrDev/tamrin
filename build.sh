@@ -29,6 +29,11 @@ rm -rf "$OUT"; mkdir -p "$OUT"/res "$OUT"/gen "$OUT"/classes "$OUT"/dex
 echo "== aapt2 compile"
 "$BT/aapt2" compile --dir "$SRC/res" -o "$OUT/res/resources.zip"
 
+# Gradle reads the package from build.gradle's namespace, aapt2 wants it in the
+# manifest. The committed manifest stays Gradle-clean and the build injects it here.
+MANIFEST="$OUT/AndroidManifest.xml"
+sed 's|<manifest |<manifest package="com.mahamad.gym" |' "$SRC/AndroidManifest.xml" > "$MANIFEST"
+
 echo "== aapt2 link"
 # aapt2 wants the package in the manifest; the Gradle plugin wants it in build.gradle and
 # rejects it here, so the manual build adds it to a copy.
@@ -40,7 +45,6 @@ sed 's|<manifest |<manifest package="com.mahamad.gym" |' \
   --manifest "$OUT/AndroidManifest.xml" \
   --java "$OUT/gen" \
   --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 1 --version-name 1.0 \
   --auto-add-overlay \
   -A "$SRC/assets" \
   "$OUT/res/resources.zip"

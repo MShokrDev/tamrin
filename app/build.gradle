@@ -10,8 +10,8 @@ android {
         applicationId 'com.mahamad.gym'
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        // The version is declared once, in app/src/main/AndroidManifest.xml,
+        // so a Gradle build and build.sh ship the same number.
     }
 
     compileOptions {

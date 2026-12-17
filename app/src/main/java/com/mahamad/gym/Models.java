@@ -98,16 +98,12 @@ public final class Models {
         /** Draw the code stick figure where the pack has one. */
         public static final String FIGURE_CODE = "code";
 
-        /** Shown when settings.json is missing a value, so no row is ever blank. */
-        public static final String DEFAULT_VERSION = "1.0";
-
         /** How long before a plan the reminder comes, in minutes; 0 means at its time. */
         public static final int DEFAULT_LEAD_MINUTES = 15;
 
         /** The version of the bundled catalogue this device has taken. */
         public int dataVersion;
 
-        public String appVersion = DEFAULT_VERSION;
         public String figureMode = FIGURE_IMAGES;
         public int leadMinutes = DEFAULT_LEAD_MINUTES;
     }

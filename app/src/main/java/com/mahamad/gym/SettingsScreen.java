@@ -45,7 +45,7 @@ public final class SettingsScreen {
         screen.body.addView(UiKit.divider(activity));
         screen.body.addView(editableRow(activity,
                 ArabicText.format(activity, R.string.settings_about),
-                ArabicText.digits(settings.appVersion),
+                ArabicText.digits(AppVersion.name(activity)),
                 new View.OnClickListener() {
                     @Override public void onClick(View view) {
                         AboutDialog.show(activity, data);

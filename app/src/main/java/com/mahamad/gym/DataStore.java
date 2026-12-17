@@ -561,7 +561,6 @@ public final class DataStore {
         if (json == null) return result;
         try {
             JSONObject object = new JSONObject(json);
-            result.appVersion = object.optString("version", Models.Settings.DEFAULT_VERSION);
             result.figureMode = object.optString("figure", Models.Settings.FIGURE_IMAGES);
             result.leadMinutes = object.optInt("lead", Models.Settings.DEFAULT_LEAD_MINUTES);
             result.dataVersion = object.optInt("dataVersion", 0);
