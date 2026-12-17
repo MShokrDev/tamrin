@@ -50,6 +50,13 @@ ANDROID_HOME=~/android-sdk ./build.sh
 With Gradle, add a `signingConfigs` block in `app/build.gradle` reading the same values from
 `keystore.properties` (already in `.gitignore`).
 
+## Removed things
+
+Nothing is deleted. When a screen, a control or a feature is removed, its source is moved into
+`archive/` and gets one line in `archive/MANIFEST.md` saying what it was, when it went and the
+one place it was wired in. That folder is never compiled; putting something back is moving the
+files home and re-adding that single line. The git history covers everything else.
+
 ## Layout
 
 ```
@@ -57,4 +64,5 @@ app/src/main/java/com/mahamad/gym/   screens, dialogs, data loading, session log
 app/src/main/java/com/tamrin/anim/   the code-drawn figure renderer (plain Java, no Android)
 app/src/main/res/                    strings (Arabic), styles, launcher icon
 app/src/main/assets/data/            the editable content: exercises, plan, settings, log
+archive/                             source of anything removed, with a manifest line each
 ```
