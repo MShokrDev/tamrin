@@ -1,0 +1,22 @@
+# Build output
+build/
+app/build/
+.gradle/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Signing material never belongs in the repository
+*.jks
+*.keystore
+keystore.properties
+
+# Editor and OS noise
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/

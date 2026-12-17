@@ -1,0 +1,60 @@
+# تمرين — Tamrin
+
+A small, offline Android app for following a fixed weekly gym plan: today's workout, the
+exercise library, the session log and progress, all in Arabic and all drawn in code.
+
+- No account, no network, no analytics. The app is one activity and plain Java.
+- Every exercise drawing is either a GIF from the bundled pack or a stick figure drawn on a
+  `Canvas`; the account screen switches between the two and remembers the choice.
+- All content is data, not code: `app/src/main/assets/data/` holds `exercises.json`,
+  `plan.json`, `settings.json`, `history.json` and `weights.json`. Edit them on the device and
+  the app picks the changes up on the next launch. A workout in progress is saved to
+  `workout.json` so a closed app does not lose the sets already done.
+
+## Build
+
+Two routes, both produce an installable APK. You need JDK 17 and an Android SDK with
+build-tools 34.0.0 and platform 34 (`ANDROID_HOME` pointing at it).
+
+Gradle (also what Android Studio uses):
+
+```
+./gradlew assembleDebug
+# app/build/outputs/apk/debug/app-debug.apk
+```
+
+No Gradle, just the SDK tools:
+
+```
+ANDROID_HOME=~/android-sdk ./build.sh
+# build/tamrin.apk
+```
+
+## Signing
+
+The debug builds above need no keystore: Gradle uses its own debug key, and `build.sh`
+generates a throwaway key in your home folder on first run. Nothing secret is stored in this
+repository.
+
+To build a release APK with your own key, keep the keystore outside the repository and pass it
+in the environment:
+
+```
+TAMRIN_KEYSTORE=/path/to/release.jks \
+TAMRIN_KEY_ALIAS=release \
+TAMRIN_STORE_PASSWORD=... \
+TAMRIN_KEY_PASSWORD=... \
+ANDROID_HOME=~/android-sdk ./build.sh
+```
+
+With Gradle, add a `signingConfigs` block in `app/build.gradle` reading the same values from
+`keystore.properties` (already in `.gitignore`).
+
+## Layout
+
+```
+app/src/main/java/com/mahamad/gym/   screens, dialogs, data loading, session logic
+app/src/main/java/com/tamrin/anim/   the code-drawn figure renderer (plain Java, no Android)
+app/src/main/res/                    strings (Arabic), styles, launcher icon
+app/src/main/assets/data/            the editable content: exercises, plan, settings, log
+```
