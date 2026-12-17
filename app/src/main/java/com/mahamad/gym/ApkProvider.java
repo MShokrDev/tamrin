@@ -21,10 +21,60 @@ public final class ApkProvider extends ContentProvider {
 
     public static final String AUTHORITY = "com.mahamad.gym.apks";
     public static final String MIME = "application/vnd.android.package-archive";
+    private static final String PREFIX = "tamrin-";
+    private static final String APK_EXTENSION = ".apk";
 
     /** Where downloads are kept: the app's cache, which Android may clear. */
     public static File updatesDir(Context context) {
         return new File(context.getCacheDir(), "updates");
+    }
+
+    /** What a downloaded update is called: tamrin-<version>.apk. */
+    public static String fileNameFor(String version) {
+        return PREFIX + version + APK_EXTENSION;
+    }
+
+    /**
+     * Deletes every downloaded APK except the one for {@code keepVersion}, which is the
+     * build now running and may still be needed. Other files are left alone, a missing
+     * folder is not an error, and a file that will not delete is simply skipped.
+     *
+     * <p>Call this off the main thread.</p>
+     */
+    public static void prune(Context context, String keepVersion) {
+        String keep = fileNameFor(keepVersion);
+        for (File file : apkFiles(context)) {
+            if (file.getName().equalsIgnoreCase(keep)) continue;
+            deleteQuietly(file);
+        }
+    }
+
+    /** Deletes every downloaded APK, so a new download starts from an empty folder. */
+    public static void clear(Context context) {
+        for (File file : apkFiles(context)) {
+            deleteQuietly(file);
+        }
+    }
+
+    /** The APKs in the download folder, or none when there is no folder yet. */
+    private static File[] apkFiles(Context context) {
+        File[] files = updatesDir(context).listFiles();
+        if (files == null) return new File[0];
+        java.util.List<File> apks = new java.util.ArrayList<File>();
+        for (File file : files) {
+            if (!file.isFile()) continue;
+            if (!file.getName().toLowerCase(java.util.Locale.US).endsWith(APK_EXTENSION)) continue;
+            apks.add(file);
+        }
+        return apks.toArray(new File[0]);
+    }
+
+    private static void deleteQuietly(File file) {
+        try {
+            file.delete();
+        } catch (RuntimeException ignored) {
+            // A file the system holds open is not worth failing a start over.
+        }
     }
 
     /** The URI the installer opens for this file. */

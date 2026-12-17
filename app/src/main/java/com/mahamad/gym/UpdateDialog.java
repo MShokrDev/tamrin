@@ -250,13 +250,16 @@ public final class UpdateDialog {
             status.setText(ArabicText.format(activity, R.string.update_download_failed));
             return;
         }
-        final File target = new File(folder, "tamrin-" + UpdateState.version() + ".apk");
+        final File target = new File(folder, ApkProvider.fileNameFor(UpdateState.version()));
         status.setText(ArabicText.format(activity, R.string.update_downloading,
                 ArabicText.digits(0)));
         final Handler main = new Handler(Looper.getMainLooper());
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
+                    // One APK at a time: whatever an older update left behind goes now,
+                    // before this download writes its own file.
+                    ApkProvider.clear(activity);
                     UpdateChecker.download(UpdateState.apkUrl(), target,
                             new UpdateChecker.Progress() {
                                 @Override public void onProgress(final int percent) {

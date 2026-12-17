@@ -64,6 +64,21 @@ public class MainActivity extends Activity implements Navigation {
         PlanAlarms.ensureChannel(this);
         showTab(openPlanFromIntent());
         maybeShowPlanStart();
+        pruneDownloadedApks();
+    }
+
+    /**
+     * Old update files do not stay on the phone: once a build is running, only its own
+     * downloaded APK is worth keeping, and even that is only kept because the installer
+     * may still be holding it. Off the main thread, and it never fails the start.
+     */
+    private void pruneDownloadedApks() {
+        final String running = AppVersion.name(this);
+        new Thread(new Runnable() {
+            @Override public void run() {
+                ApkProvider.prune(MainActivity.this, running);
+            }
+        }, "apk-cache").start();
     }
 
     /** The tab a notification tap asked for, or the first tab. */

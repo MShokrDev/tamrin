@@ -104,7 +104,7 @@ public final class Dimens {
     public static final float WORKOUT_SKIP_SIZE = 13f;
     public static final int WORKOUT_SKIP_BOX = 22;
     /** The drag handle on a plan's exercise row: a full finger's worth of target. */
-    public static final int PLAN_DRAG_HANDLE_SIZE = 48;
+    public static final int PLAN_DRAG_HANDLE_SIZE = 34;
     /** The grey X on a single exercise page, and the box it sits in. */
     public static final int WORKOUT_CLOSE_SIZE = 14;
     /** The round chip the page's two corner buttons sit in, X and back alike. */
@@ -177,12 +177,18 @@ public final class Dimens {
     public static final float PLAN_INPUT_PADDING = 16f;
     public static final float PLAN_ERROR_SIZE = 12f;
     public static final float PLAN_ERROR_TOP_GAP = 8f;
-    public static final int PLAN_EXERCISE_ROW_HEIGHT = 56;
+    public static final int PLAN_EXERCISE_ROW_HEIGHT = 60;
     public static final float PLAN_EXERCISE_NAME_SIZE = 15f;
-    public static final int PLAN_SMALL_BUTTON_WIDTH = 52;
-    public static final int PLAN_SMALL_BUTTON_HEIGHT = 30;
-    public static final float PLAN_SMALL_BUTTON_RADIUS = 10f;
-    public static final float PLAN_SMALL_BUTTON_TEXT_SIZE = 11.5f;
+    /** The small icon-only button: one square, one radius, the same wherever it sits. */
+    public static final int PLAN_ICON_BUTTON_SIZE = 34;
+    public static final float PLAN_ICON_BUTTON_RADIUS = 11f;
+    public static final float PLAN_ICON_BUTTON_GLYPH_SIZE = 13f;
+    /** The exercise's own picture at the head of its row. */
+    public static final int PLAN_THUMB_SIZE = 40;
+    public static final float PLAN_THUMB_RADIUS = 10f;
+    public static final int PLAN_THUMB_INSET = 2;
+    /** The gap between a row's parts, so the name keeps the middle of the line. */
+    public static final int PLAN_ROW_GAP = 10;
     public static final float PLAN_FOOTER_GAP = 12f;
     public static final int PLAN_SECONDARY_HEIGHT = 46;
 

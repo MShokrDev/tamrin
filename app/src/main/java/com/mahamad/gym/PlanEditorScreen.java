@@ -8,6 +8,8 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.TimePicker;
@@ -180,9 +182,10 @@ public final class PlanEditorScreen {
     }
 
     /**
-     * One exercise of the plan: its name, the arrows that move it a row at a time, the
-     * red button that takes it out, and a handle he can drag to move it in one go.
-     * The arrows and the drag do the same thing; the arrows are the precise way.
+     * One exercise of the plan, read right to left as one calm line: its own picture,
+     * its name, the small red button that takes it out, and the handle that moves it.
+     * The name gets the middle and the most room; the two controls are the same small
+     * square, so neither of them shouts.
      */
     private static View exerciseRow(final Activity activity, DataStore data,
                                     final Navigation navigation, final PlanDraft draft,
@@ -193,19 +196,50 @@ public final class PlanEditorScreen {
 
         Models.Exercise exercise = data.exerciseById(draft.exerciseIds.get(index));
         String name = exercise == null ? draft.exerciseIds.get(index) : exercise.arabicName;
-        row.addView(UiKit.text(activity, ArabicText.digits(index + 1) + ". " + name,
-                        Dimens.PLAN_EXERCISE_NAME_SIZE, Design.TEXT_PRIMARY, Design.REGULAR),
+
+        LinearLayout.LayoutParams thumbParams = UiKit.layoutParams(
+                Design.dp(activity, Dimens.PLAN_THUMB_SIZE),
+                Design.dp(activity, Dimens.PLAN_THUMB_SIZE));
+        thumbParams.setMarginEnd(Design.dp(activity, Dimens.PLAN_ROW_GAP));
+        row.addView(thumbnail(activity, exercise), thumbParams);
+
+        row.addView(UiKit.text(activity, name, Dimens.PLAN_EXERCISE_NAME_SIZE,
+                        Design.TEXT_PRIMARY, Design.REGULAR),
                 UiKit.layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        row.addView(dragHandle(activity, navigation, draft, row, index));
-        row.addView(smallButton(activity, "\u2715", R.string.plan_remove, Design.DANGER,
+        row.addView(iconButton(activity, "\u2715", R.string.plan_remove, Design.DANGER,
                 Design.TEXT_PRIMARY, new View.OnClickListener() {
                     @Override public void onClick(View view) {
                         draft.exerciseIds.remove(index);
                         navigation.editPlan(draft);
                     }
                 }));
+        row.addView(dragHandle(activity, navigation, draft, row, index));
         return row;
+    }
+
+    /**
+     * The exercise's own picture, from the dataset that covers every exercise, so the
+     * row always has one. When there is no picture the tile stays empty rather than
+     * borrowing another exercise's.
+     */
+    private static View thumbnail(Activity activity, Models.Exercise exercise) {
+        FrameLayout tile = new FrameLayout(activity);
+        tile.setBackground(UiKit.roundedBackground(activity, Dimens.PLAN_THUMB_RADIUS,
+                Design.SURFACE_CARD));
+        android.graphics.Bitmap picture = exercise == null
+                ? null : RepDbFigure.picture(activity, exercise.id);
+        if (picture != null) {
+            ImageView image = new ImageView(activity);
+            image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            image.setImageBitmap(picture);
+            int inset = Design.dp(activity, Dimens.PLAN_THUMB_INSET);
+            FrameLayout.LayoutParams imageParams = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            imageParams.setMargins(inset, inset, inset, inset);
+            tile.addView(image, imageParams);
+        }
+        return tile;
     }
 
     /**
@@ -215,11 +249,11 @@ public final class PlanEditorScreen {
      */
     private static View dragHandle(final Activity activity, final Navigation navigation,
                                    final PlanDraft draft, final LinearLayout row, final int index) {
-        final TextView handle = UiKit.text(activity, "\u2261", Dimens.PLAN_SMALL_BUTTON_TEXT_SIZE,
-                Design.TEXT_MUTED, Design.BOLD);
+        final TextView handle = UiKit.text(activity, "\u2261",
+                Dimens.PLAN_ICON_BUTTON_GLYPH_SIZE, Design.TEXT_MUTED, Design.BOLD);
         handle.setContentDescription(ArabicText.format(activity, R.string.plan_drag_handle));
         handle.setGravity(Gravity.CENTER);
-        handle.setBackground(UiKit.roundedBackground(activity, Dimens.PLAN_SMALL_BUTTON_RADIUS,
+        handle.setBackground(UiKit.roundedBackground(activity, Dimens.PLAN_ICON_BUTTON_RADIUS,
                 Design.SURFACE_CARD));
         final int rowHeight = Design.dp(activity, Dimens.PLAN_EXERCISE_ROW_HEIGHT);
         handle.setOnTouchListener(new View.OnTouchListener() {
@@ -269,7 +303,7 @@ public final class PlanEditorScreen {
         LinearLayout.LayoutParams params = UiKit.layoutParams(
                 Design.dp(activity, Dimens.PLAN_DRAG_HANDLE_SIZE),
                 Design.dp(activity, Dimens.PLAN_DRAG_HANDLE_SIZE));
-        params.setMarginEnd(Design.dp(activity, Dimens.ROW_CHEVRON_GAP / 2f));
+        params.setMarginStart(Design.dp(activity, Dimens.PLAN_ROW_GAP));
         handle.setLayoutParams(params);
         return handle;
     }
@@ -440,22 +474,23 @@ public final class PlanEditorScreen {
         return button;
     }
 
-    private static View smallButton(Activity activity, String glyph, int descriptionRes,
-                                    int background, int textColor,
-                                    View.OnClickListener listener) {
+    /** The small icon-only button: one square, one radius, wherever it appears. */
+    private static View iconButton(Activity activity, String glyph, int descriptionRes,
+                                   int background, int textColor,
+                                   View.OnClickListener listener) {
         TextView button = UiKit.text(activity, glyph,
-                Dimens.PLAN_SMALL_BUTTON_TEXT_SIZE, textColor, Design.BOLD);
+                Dimens.PLAN_ICON_BUTTON_GLYPH_SIZE, textColor, Design.BOLD);
         button.setContentDescription(ArabicText.format(activity, descriptionRes));
         button.setGravity(Gravity.CENTER);
-        button.setBackground(UiKit.roundedBackground(activity, Dimens.PLAN_SMALL_BUTTON_RADIUS,
+        button.setBackground(UiKit.roundedBackground(activity, Dimens.PLAN_ICON_BUTTON_RADIUS,
                 background));
         button.setClickable(true);
         button.setFocusable(true);
         button.setOnClickListener(listener);
         LinearLayout.LayoutParams params = UiKit.layoutParams(
-                Design.dp(activity, Dimens.PLAN_SMALL_BUTTON_WIDTH),
-                Design.dp(activity, Dimens.PLAN_SMALL_BUTTON_HEIGHT));
-        params.setMarginStart(Design.dp(activity, Dimens.ROW_CHEVRON_GAP / 2f));
+                Design.dp(activity, Dimens.PLAN_ICON_BUTTON_SIZE),
+                Design.dp(activity, Dimens.PLAN_ICON_BUTTON_SIZE));
+        params.setMarginStart(Design.dp(activity, Dimens.PLAN_ROW_GAP));
         button.setLayoutParams(params);
         return button;
     }
