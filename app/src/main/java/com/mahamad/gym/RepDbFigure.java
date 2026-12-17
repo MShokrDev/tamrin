@@ -56,6 +56,9 @@ public final class RepDbFigure {
         IDS.put("cable-external-rotation", "cable-external-rotation");
         IDS.put("cable-curl", "cable-curl");
         IDS.put("machine-preacher-curl-alt-cablecurl", "machine-preacher-curl");
+        // The dataset's machine preacher curl is the same bundled picture the cable-curl
+        // entry already uses: one asset, two entries, and no exercise left without one.
+        IDS.put("machine-preacher-curl", "machine-preacher-curl");
         IDS.put("barbell-curl", "barbell-curl");
         IDS.put("rope-pushdown", "tricep-pushdown");
         IDS.put("bar-pushdown-alt-ropepushdown", "v-bar-tricep-pushdown");

@@ -46,6 +46,9 @@ MAP = {
     "cable-external-rotation": ("cable-external-rotation", "same"),
     "cable-curl": ("cable-curl", "same"),
     "machine-preacher-curl-alt-cablecurl": ("machine-preacher-curl", "same"),
+    # The dataset's own machine preacher curl: the same bundled picture, so the entry
+    # that had none now shows one. The two entries share an image on purpose.
+    "machine-preacher-curl": ("machine-preacher-curl", "same"),
     "barbell-curl": ("barbell-curl", "same"),
     "rope-pushdown": ("tricep-pushdown", "closest"),
     "bar-pushdown-alt-ropepushdown": ("v-bar-tricep-pushdown", "same"),

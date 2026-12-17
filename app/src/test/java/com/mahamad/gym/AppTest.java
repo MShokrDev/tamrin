@@ -486,8 +486,8 @@ public class AppTest {
                 + " drawings=" + drawings + "/" + total + " repdb=" + repdb + "/" + total);
         System.out.println("no gif: " + noGif);
         System.out.println("no code drawing: " + noDrawing);
-        // nine exercises have no equivalent in the dataset: they show no picture at all
-        assertEquals("the RepDB coverage changed", 61, repdb);
+        // eight exercises have no equivalent in the dataset: they show no picture at all
+        assertEquals("the RepDB coverage changed", 62, repdb);
     }
 
     /** Every id in plan.json finds its exercise, through the muscle tree. */
@@ -1518,14 +1518,25 @@ public class AppTest {
         assertEquals("the arc never reached the new count", 2f, ring.shownForTest(), 0.05f);
     }
 
-    /** Every exercise with a picture has a file for it, and no two share one. */
+    /**
+     * Every exercise with a picture has a file for it, and no two share one — except the
+     * one pair the dataset itself shares: its machine preacher curl is the same picture
+     * the cable-curl entry already shows, which is how that exercise got a picture at all.
+     */
     @Test public void everyPictureIsInTheBundleAndNoTwoExercisesShareOne() throws Exception {
         java.util.Set<String> slugs = new java.util.HashSet<>();
         java.util.List<String> duplicates = new java.util.ArrayList<>();
+        // The one pair the dataset shares: its machine preacher curl is the same picture
+        // the cable-curl entry already shows, and either of them may come first here.
+        java.util.Set<String> sharedOnPurpose = new java.util.HashSet<>();
+        sharedOnPurpose.add("machine-preacher-curl");
+        sharedOnPurpose.add("machine-preacher-curl-alt-cablecurl");
         java.util.List<String> missing = new java.util.ArrayList<>();
         for (String exerciseId : RepDbFigure.IDS.keySet()) {
             String slug = RepDbFigure.IDS.get(exerciseId);
-            if (!slugs.add(slug)) duplicates.add(exerciseId + " -> " + slug);
+            boolean shared = "machine-preacher-curl".equals(slug)
+                    && sharedOnPurpose.contains(exerciseId);
+            if (!slugs.add(slug) && !shared) duplicates.add(exerciseId + " -> " + slug);
             boolean inBundle = false;
             for (String asset : RuntimeEnvironment.getApplication().getAssets().list("repdb")) {
                 if (asset.equals(slug + ".webp")) inBundle = true;
@@ -2748,8 +2759,8 @@ public class AppTest {
                 fallback++;
             }
         }
-        assertEquals("the number of covered exercises changed", 61, covered);
-        assertEquals("the exercises without a picture changed", 9, fallback);
+        assertEquals("the number of covered exercises changed", 62, covered);
+        assertEquals("the exercises without a picture changed", 8, fallback);
         assertTrue("the second leg press machine is not the seated horizontal one",
                 "horizontal-leg-press".equals(datasetIdOf("leg-press")));
         assertTrue("single-leg press lost its own picture",
