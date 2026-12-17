@@ -16,7 +16,12 @@ final class Figures {
         if (usesCodeDrawing(data) && CanvasExerciseFigure.supports(exercise.id)) {
             return new CanvasExerciseFigure(exercise.id, TILE_COLOR);
         }
-        return GifExerciseFigure.create(data, exercise.imageFile, sizePx);
+        ExerciseFigure gif = GifExerciseFigure.create(data, exercise.imageFile, sizePx);
+        if (gif != null) return gif;
+        // No gif for this exercise: the code drawing fills the tile instead of leaving it empty.
+        return CanvasExerciseFigure.supports(exercise.id)
+                ? new CanvasExerciseFigure(exercise.id, TILE_COLOR)
+                : null;
     }
 
     static boolean usesCodeDrawing(DataStore data) {

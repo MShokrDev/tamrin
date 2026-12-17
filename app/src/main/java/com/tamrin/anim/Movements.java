@@ -28,7 +28,7 @@ public final class Movements {
     static {
         add("abductor-machine", "abductor-machine");
         add("adductor-machine", "adductor-machine");
-        add("assisted-pull-up", "assisted-pull-up", "lat-pulldown-alt-asst");
+        add("assisted-pull-up", "assisted-pull-up", "assisted-pull-up-alt-latpulldown");
         add("back-extension-alt-pullthrough", "back-extension-alt-pullthrough");
         add("band-lateral-walk-alt-abductor", "band-lateral-walk-alt-abductor");
         add("cable-crunch", "cable-crunch");
@@ -39,33 +39,49 @@ public final class Movements {
         add("dead-bug-alt-plank", "dead-bug-alt-plank");
         add("dumbbell-bench-press-alt-chestpressm", "dumbbell-bench-press-alt-chestpressm");
         add("dumbbell-hammer-curl-alt-ropehammer", "dumbbell-hammer-curl-alt-ropehammer", "dumbbell-hammer-curl-alt-ropehammercurl");
-        add("face-pull", "face-pull", "reverse-pec-deck-alt-facepull");
+        add("face-pull", "face-pull", "face-pull-alt-reversefly");
         add("hack-squat-alt-legpress", "hack-squat-alt-legpress");
         add("hip-thrust-machine", "hip-thrust-machine", "barbell-hip-thrust-alt-hipthrustm");
         add("incline-machine-press", "incline-machine-press", "incline-dumbbell-press-alt-inclinepressm");
-        add("lat-pulldown", "lat-pulldown", "assisted-pull-up-alt-latpulldown");
+        add("lat-pulldown", "lat-pulldown", "lat-pulldown-alt-asst");
         add("lateral-raise-machine-alt-cablelateral", "lateral-raise-machine-alt-cablelateral");
         add("leg-extension", "leg-extension");
         add("leg-press", "leg-press");
         add("leg-press-calf-raise-alt-calfraise", "leg-press-calf-raise-alt-calfraise");
         add("light-full-range-squat-alt-legextension", "light-full-range-squat-alt-legextension");
         add("lying-leg-curl-alt-seatedlegcurl", "lying-leg-curl-alt-seatedlegcurl");
-        add("machine-chest-press", "machine-chest-press");
+        add("machine-chest-press", "machine-chest-press", "machine-chest-press-alt-pecdeck");
         add("machine-crunch-alt-cablecrunch", "machine-crunch-alt-cablecrunch");
         add("machine-preacher-curl", "machine-preacher-curl", "cable-curl-alt-preachercurl", "machine-preacher-curl-alt-cablecurl");
         add("machine-shoulder-press", "machine-shoulder-press");
         add("machine-shrug", "machine-shrug", "dumbbell-shrug-alt-machineshrug");
         add("one-arm-cable-row", "one-arm-cable-row", "seated-cable-row-alt-onearmrow");
         add("overhead-cable-extension", "overhead-cable-extension", "dumbbell-overhead-extension-alt-overheadtri");
-        add("pec-deck", "pec-deck", "machine-chest-press-alt-pecdeck");
+        add("pec-deck", "pec-deck");
         add("plank", "plank");
-        add("reverse-pec-deck", "reverse-pec-deck", "face-pull-alt-reversefly");
+        add("reverse-pec-deck", "reverse-pec-deck", "reverse-pec-deck-alt-facepull");
         add("rope-pushdown", "rope-pushdown", "rope-pushdown-day-4", "bar-pushdown-alt-ropepushdown", "bar-pushdown-alt-ropepushdownd4");
         add("seated-cable-row", "seated-cable-row", "chest-supported-row-alt-cablerow");
         add("seated-dumbbell-press-alt-shoulderpressm", "seated-dumbbell-press-alt-shoulderpressm");
         add("seated-leg-curl", "seated-leg-curl");
         add("standing-calf-raise", "standing-calf-raise");
         add("sumo-squat-alt-adductor", "sumo-squat-alt-adductor");
+        add("standing-cable-fly", "standing-cable-fly");
+        add("push-up-plus", "push-up-plus");
+        add("back-extension-machine", "back-extension-machine");
+        add("cable-external-rotation", "cable-external-rotation");
+        add("cable-wrist-curl", "cable-wrist-curl");
+        add("cable-reverse-wrist-curl", "cable-reverse-wrist-curl");
+        add("dumbbell-pronation", "dumbbell-pronation");
+        add("dumbbell-supination", "dumbbell-supination");
+        add("hanging-leg-raise", "hanging-leg-raise");
+        add("seated-calf-raise", "seated-calf-raise");
+        add("reverse-calf-raise", "reverse-calf-raise");
+        add("cable-hip-external-rotation", "cable-hip-external-rotation");
+        add("side-plank", "side-plank");
+        add("abdominal-vacuum", "abdominal-vacuum");
+        add("machine-neck-flexion", "machine-neck-flexion");
+        add("machine-neck-extension", "machine-neck-extension");
     }
 
     private Movements() {}
