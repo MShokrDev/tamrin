@@ -43,6 +43,7 @@ public final class ExerciseAnimations {
         Batch7.install(ALL);
         Batch8.install(ALL);
         Batch9.install(ALL);
+        Batch10.install(ALL);
 
         // One drawing per movement: several entries are alternatives that show the same picture,
         // so they share one animation. See Movements for the grouping.

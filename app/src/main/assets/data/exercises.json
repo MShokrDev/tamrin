@@ -734,8 +734,8 @@
       "ar": "فلاي واقف بالكابل",
       "img": "",
       "equip": "cable",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     },
     {
       "id": "assisted-chest-dip",
@@ -743,8 +743,8 @@
       "ar": "غطس صدر مساعد",
       "img": "",
       "equip": "machine",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     },
     {
       "id": "push-up-plus",
@@ -752,8 +752,8 @@
       "ar": "بوش أب بلس",
       "img": "",
       "equip": "bodyweight",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     },
     {
       "id": "lat-pulldown",
@@ -818,8 +818,8 @@
       "ar": "رفعة Y على البطن",
       "img": "",
       "equip": "dumbbell",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     },
     {
       "id": "dumbbell-shrug-alt-machineshrug",
@@ -848,8 +848,8 @@
       "ar": "تمديد الظهر على الجهاز",
       "img": "",
       "equip": "machine",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     },
     {
       "id": "cable-pull-through",
@@ -929,8 +929,8 @@
       "ar": "رف جانبي فُل كان",
       "img": "",
       "equip": "dumbbell",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     },
     {
       "id": "cable-external-rotation",
@@ -938,8 +938,8 @@
       "ar": "دوران الكتف للخارج بالكابل",
       "img": "",
       "equip": "cable",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     },
     {
       "id": "cable-internal-rotation",
@@ -947,8 +947,8 @@
       "ar": "دوران الكتف للداخل بالكابل",
       "img": "",
       "equip": "cable",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     },
     {
       "id": "cable-curl",
@@ -1046,8 +1046,8 @@
       "ar": "كيرل رسغ بالكابل",
       "img": "",
       "equip": "cable",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     },
     {
       "id": "cable-reverse-wrist-curl",
@@ -1055,8 +1055,8 @@
       "ar": "كيرل رسغ عكسي بالكابل",
       "img": "",
       "equip": "cable",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     },
     {
       "id": "dumbbell-pronation",
@@ -1064,8 +1064,8 @@
       "ar": "برونيشن بالدمبلة",
       "img": "",
       "equip": "dumbbell",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     },
     {
       "id": "dumbbell-supination",
@@ -1073,8 +1073,8 @@
       "ar": "سوبينيشن بالدمبلة",
       "img": "",
       "equip": "dumbbell",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     },
     {
       "id": "leg-press",
@@ -1136,8 +1136,8 @@
       "ar": "رفعة ميتة برجل مستقيمة",
       "img": "",
       "equip": "barbell",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     },
     {
       "id": "hip-thrust-machine",
@@ -1193,8 +1193,8 @@
       "ar": "رفع الأرجل معلّق",
       "img": "",
       "equip": "bodyweight",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     },
     {
       "id": "standing-calf-raise",
@@ -1220,8 +1220,8 @@
       "ar": "رفع السمانة قاعد",
       "img": "",
       "equip": "machine",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     },
     {
       "id": "reverse-calf-raise",
@@ -1229,8 +1229,8 @@
       "ar": "رفع السمانة عكسي",
       "img": "",
       "equip": "machine",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     },
     {
       "id": "cable-hip-external-rotation",
@@ -1238,8 +1238,8 @@
       "ar": "دوران الورك للخارج بالكابل",
       "img": "",
       "equip": "cable",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     },
     {
       "id": "cable-crunch",
@@ -1283,8 +1283,8 @@
       "ar": "بلانك جانبي",
       "img": "",
       "equip": "bodyweight",
-      "sets": 0,
-      "reps": ""
+      "sets": 2,
+      "reps": "30-40 ثانية"
     },
     {
       "id": "cable-seated-twist",
@@ -1292,8 +1292,8 @@
       "ar": "لف الجذع قاعد بالكابل",
       "img": "",
       "equip": "cable",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     },
     {
       "id": "abdominal-vacuum",
@@ -1301,8 +1301,8 @@
       "ar": "شفط البطن",
       "img": "",
       "equip": "bodyweight",
-      "sets": 0,
-      "reps": ""
+      "sets": 2,
+      "reps": "30-40 ثانية"
     },
     {
       "id": "dumbbell-side-bend",
@@ -1310,8 +1310,8 @@
       "ar": "ميل جانبي بالدمبلة",
       "img": "",
       "equip": "dumbbell",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     },
     {
       "id": "machine-neck-flexion",
@@ -1319,8 +1319,8 @@
       "ar": "ثني الرقبة على الجهاز",
       "img": "",
       "equip": "machine",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     },
     {
       "id": "machine-neck-extension",
@@ -1328,8 +1328,8 @@
       "ar": "تمدد الرقبة على الجهاز",
       "img": "",
       "equip": "machine",
-      "sets": 0,
-      "reps": ""
+      "sets": 4,
+      "reps": "10-12"
     }
   ]
 }

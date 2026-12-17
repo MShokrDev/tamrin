@@ -82,6 +82,13 @@ public final class Movements {
         add("abdominal-vacuum", "abdominal-vacuum");
         add("machine-neck-flexion", "machine-neck-flexion");
         add("machine-neck-extension", "machine-neck-extension");
+        add("prone-y-raise", "prone-y-raise");
+        add("full-can-raise", "full-can-raise");
+        add("cable-internal-rotation", "cable-internal-rotation");
+        add("assisted-chest-dip", "assisted-chest-dip");
+        add("stiff-leg-deadlift", "stiff-leg-deadlift");
+        add("cable-seated-twist", "cable-seated-twist");
+        add("dumbbell-side-bend", "dumbbell-side-bend");
     }
 
     private Movements() {}
