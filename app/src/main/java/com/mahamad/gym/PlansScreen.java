@@ -91,6 +91,7 @@ public final class PlansScreen {
         card.setPadding(padding, padding, padding, padding);
         card.setBackground(UiKit.roundedBackground(activity, Dimens.PLANS_CARD_RADIUS,
                 Design.SURFACE_CARD));
+        card.setMinimumHeight(Design.dp(activity, Dimens.PLANS_CARD_MIN_HEIGHT));
         card.setClickable(true);
         card.setFocusable(true);
         card.setOnClickListener(listener);
@@ -102,8 +103,13 @@ public final class PlansScreen {
         column.setGravity(Gravity.CENTER_VERTICAL);
         column.addView(UiKit.text(activity, plan.name, Dimens.PLANS_ROW_TITLE_SIZE,
                 Design.TEXT_PRIMARY, Design.BOLD));
-        column.addView(UiKit.text(activity, planMeta(activity, data, plan),
-                        Dimens.PLANS_META_SIZE, Design.TEXT_MUTED, Design.REGULAR),
+        // Two lines: what the plan is, then when it comes round. They sit tight under
+        // the name, and the break is the one the plan's own words already make.
+        TextView meta = UiKit.text(activity, planMeta(activity, data, plan),
+                Dimens.PLANS_META_SIZE, Design.TEXT_MUTED, Design.REGULAR);
+        meta.setSingleLine(false);
+        meta.setMaxLines(2);
+        column.addView(meta,
                 UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT, Dimens.ROW_TITLE_SUBTITLE_GAP));
         CharSequence status = statusLine(activity, plan);
@@ -156,7 +162,9 @@ public final class PlansScreen {
         String length = ExerciseTime.text(activity, ExerciseTime.planSeconds(data, plan))
                 .toString();
         String separator = ArabicText.format(activity, R.string.plans_meta_separator).toString();
-        return exercises + separator + length + separator + PlanTime.dueText(activity, plan);
+        // Count and length on one line, the schedule on the next: the two halves of what
+        // a card says, rather than a break in the middle of one of them.
+        return exercises + separator + length + "\n" + PlanTime.dueText(activity, plan);
     }
 
     /** What he needs to know about this plan's reminder, in one line, or nothing. */
