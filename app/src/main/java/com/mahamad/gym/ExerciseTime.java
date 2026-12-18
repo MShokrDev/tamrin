@@ -10,6 +10,10 @@ import android.app.Activity;
  * <p>Reps cost {@link #SECONDS_PER_REP} seconds each and a hold costs its own seconds.
  * Rest is {@link #REST_SECONDS} after every set but the last, because the last set is
  * the end of the exercise.</p>
+ *
+ * <p>The estimate is not printed anywhere in the app for now: the screens show the sets
+ * and nothing about time. The arithmetic stays because it is what the catalogue's own
+ * {@code set_seconds} means, and it is checked by the tests against that data.</p>
  */
 final class ExerciseTime {
 
