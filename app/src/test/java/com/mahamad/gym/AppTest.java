@@ -502,6 +502,10 @@ public class AppTest {
             assertTrue("more than four sets for " + exercise.id, exercise.defaultSets <= 4);
             assertTrue("reps are back for " + exercise.id,
                     exercise.defaultReps.isEmpty() || ArabicText.isHold(exercise.defaultReps));
+            assertFalse("no Arabic description for " + exercise.id,
+                    exercise.arabicDescription.isEmpty());
+            assertFalse("no English description for " + exercise.id,
+                    exercise.englishDescription.isEmpty());
         }
     }
 
@@ -1390,7 +1394,7 @@ public class AppTest {
         assertTrue("the old catalogue was not kept beside the new one",
                 new File(dataFolder(), "exercises-old.json").isFile());
         assertEquals("the stored catalogue version was not moved forward",
-                7, storedDataVersion());
+                8, storedDataVersion());
     }
 
     /**
@@ -1435,7 +1439,7 @@ public class AppTest {
                 + "{\"id\": \"prone-y-raise\", \"name\": \"Prone Y raise\","
                 + " \"ar\": \"بروني واي رايز\", \"img\": \"\", \"sets\": 3,"
                 + " \"reps\": \"10-12\"}], \"muscles\": []}");
-        writeDataFile("settings.json", "{\"dataVersion\": 7}");
+        writeDataFile("settings.json", "{\"dataVersion\": 8}");
         DataStore data = new DataStore(org.robolectric.RuntimeEnvironment.getApplication());
         Models.Exercise repaired = data.exerciseById("prone-y-raise");
         assertNotNull("the exercise left the catalogue", repaired);
@@ -1505,7 +1509,7 @@ public class AppTest {
             exercises.getJSONObject(i).put("img", "");
         }
         writeDataFile("exercises.json", root.toString());
-        writeDataFile("settings.json", "{\"dataVersion\": 7, \"figure\": \"images\"}");
+        writeDataFile("settings.json", "{\"dataVersion\": 8, \"figure\": \"images\"}");
 
         launch();
         openExercise("سحب أمامي عالي (لات)");
@@ -1554,7 +1558,7 @@ public class AppTest {
         java.io.File broken = new java.io.File(folder, "lat-pulldown.gif");
         new java.io.FileOutputStream(broken).close();
         assertTrue("the broken file is not empty", broken.isFile() && broken.length() == 0);
-        writeDataFile("settings.json", "{\"dataVersion\": 7, \"figure\": \"images\"}");
+        writeDataFile("settings.json", "{\"dataVersion\": 8, \"figure\": \"images\"}");
 
         DataStore data = new DataStore(org.robolectric.RuntimeEnvironment.getApplication());
         assertTrue("the empty file was left in the copy to shadow the bundled picture",
@@ -1572,7 +1576,7 @@ public class AppTest {
                 + "{\"id\": \"abdominal-vacuum\", \"name\": \"Vacuum\","
                 + " \"ar\": \"شفط البطن\", \"img\": \"not-a-real-file.gif\","
                 + " \"sets\": 2, \"reps\": \"30-40 ثانية\"}], \"muscles\": []}");
-        writeDataFile("settings.json", "{\"dataVersion\": 7}");
+        writeDataFile("settings.json", "{\"dataVersion\": 8}");
         DataStore data = new DataStore(org.robolectric.RuntimeEnvironment.getApplication());
         Models.Exercise repaired = data.exerciseById("abdominal-vacuum");
         assertNotNull("the exercise left the catalogue", repaired);
@@ -1597,7 +1601,7 @@ public class AppTest {
             assertFalse("the file is present before the test starts", absent.isFile());
             addedLater.add(name);
         }
-        writeDataFile("settings.json", "{\"dataVersion\": 7, \"figure\": \"images\"}");
+        writeDataFile("settings.json", "{\"dataVersion\": 8, \"figure\": \"images\"}");
 
         DataStore data = new DataStore(org.robolectric.RuntimeEnvironment.getApplication());
         for (String name : addedLater) {
@@ -1706,7 +1710,7 @@ public class AppTest {
                 + "{\"id\": \"plank\", \"name\": \"Plank\", \"ar\": \"بلانك\","
                 + " \"img\": \"my-own-picture.gif\", \"sets\": 2, \"reps\": \"30-40 ثانية\"}],"
                 + " \"muscles\": []}");
-        writeDataFile("settings.json", "{\"dataVersion\": 7}");
+        writeDataFile("settings.json", "{\"dataVersion\": 8}");
 
         new DataStore(org.robolectric.RuntimeEnvironment.getApplication());
         assertFalse("the unused picture was left in the copy", stale.isFile());
@@ -1732,7 +1736,7 @@ public class AppTest {
         assertTrue("could not make the images folder", folder.isDirectory() || folder.mkdirs());
         java.io.File newPicture = new java.io.File(folder, "barbell-curl.gif");
         assertFalse("the new picture is already in the copy", newPicture.isFile());
-        writeDataFile("settings.json", "{\"dataVersion\": 7, \"figure\": \"images\"}");
+        writeDataFile("settings.json", "{\"dataVersion\": 8, \"figure\": \"images\"}");
 
         launch();
         assertTrue("the new picture was not copied into his copy", newPicture.isFile());
@@ -3107,6 +3111,9 @@ public class AppTest {
         click("هيا نبدأ");
         assertNull("the exercise page still says how long it takes",
                 textContains(screen(), "حوالي ٤ دقائق"));
+        // The line where the duration used to be carries the movement now.
+        assertNotNull("the exercise page does not say how the movement is done",
+                textContains(screen(), "تجلس وظهرك مستند"));
         shot("95-exercise-time");
     }
 
