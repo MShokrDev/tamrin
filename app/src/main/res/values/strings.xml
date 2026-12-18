@@ -21,7 +21,7 @@
     <string name="set_unit_many">مجموعات</string>
     <string name="exercise_time_one">حوالي دقيقة</string>
     <string name="exercise_time_two">حوالي دقيقتين</string>
-    <string name="exercise_time_few">حوالي %1$s دقايق</string>
+    <string name="exercise_time_few">حوالي %1$s دقائق</string>
     <string name="exercise_time_many">حوالي %1$s دقيقة</string>
     <string name="plan_total_time">الخطة كلها · %1$s</string>
     <string name="value_unknown">—</string>
@@ -30,11 +30,12 @@
     <string name="workout_counter">التمرين %1$s من %2$s</string>
     <string name="workout_meta">%1$s · %2$s · %3$s مجموعات</string>
     <string name="workout_meta_without_sets">%1$s · %2$s</string>
+    <string name="workout_meta_with_part">%1$s · %2$s · %3$s</string>
     <string name="workout_next">التالي</string>
     <string name="workout_empty_title">لا توجد تمارين</string>
     <string name="button_finish_set">أنهِ المجموعة</string>
     <string name="workout_previous">السابق</string>
-    <string name="workout_close">اقفل التمرين</string>
+    <string name="workout_close">إغلاق التمرين</string>
     <string name="workout_finish">إنهاء</string>
     <string name="stat_set">المجموعة</string>
     <string name="stat_reps">التكرارات</string>
@@ -49,10 +50,10 @@
     <string name="library_subtitle">%1$s تمرين</string>
     <string name="library_part_count">%1$s</string>
     <string name="action_back">رجوع</string>
-    <string name="library_search_hint">دوّر على تمرين</string>
+    <string name="library_search_hint">ابحث عن تمرين</string>
     <string name="library_search_all">كل</string>
     <string name="library_search_action">بحث</string>
-    <string name="library_search_none">مفيش تمرين بالاسم ده</string>
+    <string name="library_search_none">لا يوجد تمرين بهذا الاسم</string>
     <string name="library_note">تحت كل عضلة اختيارات: تختار واحد منها في الجلسة</string>
     <string name="library_count_one">تمرين واحد</string>
     <string name="library_count_two">تمرينين</string>
@@ -66,14 +67,14 @@
     <string name="plans_meta_exercises">%1$s تمارين</string>
     <string name="plans_meta_exercise_one">تمرين واحد</string>
     <string name="plans_meta_separator"> · </string>
-    <string name="plans_empty">مفيش خطط لسه — دوس + وابدأ</string>
+    <string name="plans_empty">لا توجد خطط بعد — اضغط + للبدء</string>
     <string name="plans_count_one">خطة واحدة</string>
     <string name="plans_count_two">خطتين</string>
     <string name="plans_count_few">%1$s خطط</string>
     <string name="plans_count_many">%1$s خطة</string>
     <string name="plan_due">%1$s · %2$s</string>
-    <string name="plan_notifications_off">الإشعارات مقفولة، فمش هنقدر ننبهك</string>
-    <string name="plan_passed">فات ميعاده</string>
+    <string name="plan_notifications_off">الإشعارات مغلقة، لذا لن نتمكن من تنبيهك</string>
+    <string name="plan_passed">انقضى موعده</string>
     <string name="time_am">ص</string>
     <string name="time_pm">م</string>
 
@@ -82,72 +83,76 @@
     <string name="plan_edit_label">تعديل خطة</string>
     <string name="plan_name_title">اسم الخطة</string>
     <string name="plan_name_hint">اسم الخطة</string>
-    <string name="plan_name_empty">اكتب اسم للخطة الأول</string>
+    <string name="plan_name_empty">اكتب اسمًا للخطة أولًا</string>
     <string name="plan_step_exercises">التمارين</string>
     <string name="plan_add_exercise">إضافة تمرين</string>
-    <string name="plan_no_exercises">ضيف تمرين واحد على الأقل</string>
+    <string name="plan_no_exercises">أضف تمرينًا واحدًا على الأقل</string>
     <string name="plan_move_up">فوق</string>
     <string name="plan_move_down">تحت</string>
-    <string name="plan_remove">شيل</string>
+    <string name="plan_remove">إزالة</string>
     <string name="plan_drag_handle">اسحب لتغيير الترتيب</string>
     <string name="plan_day_row">اليوم</string>
-    <string name="plan_pick_day">اختار اليوم</string>
+    <string name="plan_pick_day">اختر اليوم</string>
     <string name="plan_every_day">كل يوم %1$s</string>
-    <string name="plan_next">الجاي: %1$s</string>
-    <string name="plan_next_row">الجاي</string>
+    <string name="plan_next">التالي: %1$s</string>
+    <string name="plan_next_row">التالي</string>
     <string name="plan_time_row">الوقت</string>
     <string name="plan_continue">متابعة</string>
     <string name="plan_save">حفظ الخطة</string>
     <string name="plan_delete">حذف الخطة</string>
-    <string name="plan_delete_confirm">تحذف «%1$s»؟ مش هينفع ترجعها.</string>
+    <string name="plan_delete_confirm">هل تريد حذف «%1$s»؟ لا يمكن التراجع.</string>
+    <string name="plan_delete_title">تأكيد الحذف</string>
     <string name="plan_delete_yes">حذف</string>
     <string name="plan_cancel">إلغاء</string>
-    <string name="plan_pick_group">اختار عضلة</string>
-    <string name="plan_pick_part">اختار جزء</string>
-    <string name="plan_pick_exercise">اختار تمرين</string>
+    <string name="plan_pick_group">اختر عضلة</string>
+    <string name="plan_pick_part">اختر جزء</string>
+    <string name="plan_pick_exercise">اختر تمرين</string>
 
     <!-- Plan start -->
     <string name="plan_start_bismillah">بسم الله</string>
-    <string name="plan_start_go">يلا نبدأ</string>
-    <string name="plan_start_later">بعدين</string>
+    <string name="plan_start_go">هيا نبدأ</string>
+    <string name="plan_start_later">لاحقًا</string>
     <string name="plan_start_now">ابدأ</string>
-    <string name="plan_replay">شغّل الرسم تاني</string>
+    <string name="plan_replay">إعادة تشغيل الرسم</string>
     <string name="settings_lead">وقت التنبيه</string>
-    <string name="lead_exact">في الميعاد بالظبط</string>
-    <string name="lead_minutes">قبل الميعاد بـ%1$s دقيقة</string>
+    <string name="lead_exact">في الموعد تمامًا</string>
+    <string name="lead_minutes">قبل الموعد بـ%1$s دقيقة</string>
+    <string name="lead_quarter">قبل الموعد بـ ربع ساعة</string>
+    <string name="lead_half">قبل الموعد بـ نصف ساعة</string>
+    <string name="lead_hour">قبل الموعد بـ ساعة</string>
     <string name="settings_gym_code">كود الجيم</string>
     <string name="settings_note_figure">شكل صورة التمرين في المكتبة</string>
-    <string name="settings_note_gym_code">صورة الكود اللي بتدخل بيه الجيم</string>
+    <string name="settings_note_gym_code">صورة الكود الذي تدخل به الجيم</string>
     <string name="settings_note_notifications">تنبيه بمواعيد التمارين</string>
-    <string name="settings_note_lead">قبل الموعد بكام دقيقة</string>
-    <string name="settings_note_export">تحفظ خططك في ملف</string>
-    <string name="settings_note_import">ترجّع خططك من ملف</string>
-    <string name="settings_note_update">يشوف لو في نسخة جديدة</string>
+    <string name="settings_note_lead">عدد الدقائق قبل الموعد</string>
+    <string name="settings_note_export">حفظ خططك في ملف</string>
+    <string name="settings_note_import">استعادة خططك من ملف</string>
+    <string name="settings_note_update">للتحقق من وجود نسخة جديدة</string>
     <string name="settings_note_about">الإصدار والحقوق</string>
     <string name="gym_code_change">غيّر الصورة</string>
-    <string name="gym_code_remove">شيلها</string>
-    <string name="plan_code_missing">كود الجيم مش موجود في مجلد البيانات</string>
+    <string name="gym_code_remove">إزالة</string>
+    <string name="plan_code_missing">كود الجيم غير موجود في مجلد البيانات</string>
 
     <!-- Notifications -->
     <string name="plan_channel_name">تنبيه الخطط</string>
-    <string name="plan_notify_text">فاضل %1$s دقيقة على «%2$s»</string>
-    <string name="plan_notify_late_text">ميعاد «%1$s» جه</string>
+    <string name="plan_notify_text">باقٍ %1$s دقيقة على «%2$s»</string>
+    <string name="plan_notify_late_text">حان موعد «%1$s»</string>
 
     <!-- Notifications control -->
     <string name="settings_notifications">الإشعارات</string>
-    <string name="notifications_on">شغالة</string>
-    <string name="notifications_off">مقفولة — دوس تشغّلها</string>
-    <string name="notifications_blocked">مقفولة من إعدادات الموبايل</string>
+    <string name="notifications_on">مفعّلة</string>
+    <string name="notifications_off">مغلقة — اضغط للتشغيل</string>
+    <string name="notifications_blocked">مغلقة من إعدادات الهاتف</string>
 
     <!-- Plan file -->
     <string name="plan_export">تصدير الخطط</string>
     <string name="plan_import">استيراد الخطط</string>
     <string name="plan_file_value">ملف JSON</string>
-    <string name="plan_export_done">الخطط اتصدرت في الملف اللي اخترته</string>
-    <string name="plan_export_empty">ما عندكش خطط</string>
-    <string name="plan_import_done">اتضافت %1$s خطة، و%2$s كانت موجودة أصلاً</string>
-    <string name="plan_transfer_failed">الملف مش مقروء، مفيش حاجة اتغيرت</string>
-    <string name="dialog_ok">تمام</string>
+    <string name="plan_export_done">تم تصدير الخطط في الملف الذي اخترته</string>
+    <string name="plan_export_empty">لا توجد لديك خطط</string>
+    <string name="plan_import_done">تمت إضافة %1$s خطة، و%2$s كانت موجودة مسبقًا</string>
+    <string name="plan_transfer_failed">الملف غير قابل للقراءة، لم يتغير شيء</string>
+    <string name="dialog_ok">حسنًا</string>
 
     <!-- Plan details -->
     <string name="plan_details_label">خطة</string>
@@ -159,11 +164,11 @@
     <string name="plan_appointment_timed">يوم وساعة</string>
     <string name="plan_no_appointment">بدون موعد</string>
     <string name="plan_reminder_on">مفتوح</string>
-    <string name="plan_reminder_plan_off">مقفول للخطة دي</string>
-    <string name="plan_reminder_none">مفيش، الخطة دي من غير موعد</string>
-    <string name="plan_row_no_appointment">بتفتحه وقت ما تحب، ومفيش تنبيه</string>
-    <string name="plan_reminder_lead">قبل الميعاد بـ%1$s دقيقة</string>
-    <string name="plan_reminder_off">مش هينبهك، الإشعارات مقفولة</string>
+    <string name="plan_reminder_plan_off">مغلق لهذه الخطة</string>
+    <string name="plan_reminder_none">لا يوجد، هذه الخطة بدون موعد</string>
+    <string name="plan_row_no_appointment">تُفتح في أي وقت، ولا يوجد تنبيه</string>
+    <string name="plan_reminder_lead">قبل الموعد بـ%1$s دقيقة</string>
+    <string name="plan_reminder_off">لن يتم تنبيهك، الإشعارات مغلقة</string>
 
     <!-- Settings -->
     <string name="settings_label">التطبيق</string>
@@ -178,33 +183,33 @@
     <string name="figure_images">الستايل ١</string>
     <string name="figure_code">الستايل ٢</string>
     <string name="figure_repdb">الستايل ٣</string>
-    <string name="figure_missing">مفيش صورة للتمرين ده في الستايل ده</string>
+    <string name="figure_missing">لا توجد صورة لهذا التمرين في هذا الستايل</string>
     <string name="settings_figure_dialog">رسم الحركة</string>
     <string name="settings_about">عن التطبيق</string>
     <string name="settings_update">تحديث التطبيق</string>
     <string name="update_title">تحديث التطبيق</string>
-    <string name="update_new">في تحديث جديد</string>
+    <string name="update_new">يتوفر تحديث جديد</string>
     <string name="update_do">تحديث</string>
     <string name="update_installed">النسخة اللي عندك %1$s</string>
-    <string name="update_checking">بيتحقق…</string>
-    <string name="update_available">فيه نسخة %1$s</string>
-    <string name="update_current">انت على آخر تحديث</string>
-    <string name="update_failed">مقدرناش نتحقق</string>
-    <string name="update_failed_http">مقدرناش نتحقق: السيرفر رد بـ%1$s</string>
-    <string name="update_failed_timeout">مقدرناش نتحقق: السيرفر اتأخر في الرد</string>
-    <string name="update_failed_parse">مقدرناش نتحقق: الرد اللي وصل مش مفهوم</string>
-    <string name="update_failed_offline">مقدرناش نتحقق: مفيش نت على الموبايل</string>
-    <string name="update_failed_blocked">مقدرناش نتحقق: التطبيق مش مسموح له يستخدم النت على الموبايل</string>
+    <string name="update_checking">جارٍ التحقق…</string>
+    <string name="update_available">تتوفر نسخة %1$s</string>
+    <string name="update_current">أنت على آخر تحديث</string>
+    <string name="update_failed">تعذر التحقق</string>
+    <string name="update_failed_http">تعذر التحقق: استجاب الخادم بـ%1$s</string>
+    <string name="update_failed_timeout">تعذر التحقق: تأخر الخادم في الاستجابة</string>
+    <string name="update_failed_parse">تعذر التحقق: الاستجابة غير مفهومة</string>
+    <string name="update_failed_offline">تعذر التحقق: لا يوجد اتصال بالإنترنت على الهاتف</string>
+    <string name="update_failed_blocked">تعذر التحقق: التطبيق غير مسموح له باستخدام الإنترنت على الهاتف</string>
     <string name="update_open_network_settings">افتح إعدادات الشبكة</string>
-    <string name="update_failed_unknown">مقدرناش نتحقق: الاتصال قطع في النص</string>
+    <string name="update_failed_unknown">تعذر التحقق: انقطع الاتصال أثناء الطلب</string>
     <string name="update_open_page">افتح صفحة الإصدار</string>
-    <string name="update_never">لسه متحققناش</string>
+    <string name="update_never">لم يتم التحقق بعد</string>
     <string name="update_check">تحقق من التحديث</string>
-    <string name="update_download">نزّل وثبّت</string>
-    <string name="update_later">بعدين</string>
-    <string name="update_downloading">بينزل… %1$s٪</string>
-    <string name="update_download_failed">النزول وقف، جرّب تاني</string>
-    <string name="update_allow_install">محتاج تسمح للتطبيق إنه يثبّت، وبعدين دوس نزّل وثبّت تاني</string>
+    <string name="update_download">تنزيل وتثبيت</string>
+    <string name="update_later">لاحقًا</string>
+    <string name="update_downloading">جارٍ التنزيل… %1$s٪</string>
+    <string name="update_download_failed">توقف التنزيل، أعد المحاولة</string>
+    <string name="update_allow_install">يجب السماح للتطبيق بالتثبيت، ثم اضغط تنزيل وتثبيت مرة أخرى</string>
     <string name="update_mode_row">طريقة التحديث</string>
     <string name="update_mode_auto">تلقائي</string>
     <string name="update_mode_manual">يدوي</string>
@@ -222,7 +227,7 @@
     <string name="about_title">عن %1$s</string>
     <string name="about_version">الإصدار %1$s</string>
     <string name="about_counts">%1$s تمرين في المكتبة</string>
-    <string name="about_purpose">خططك انت، وسجل جلساتك، وكل حاجة على جهازك.</string>
+    <string name="about_purpose">خططك، وسجل جلساتك، وكل شيء على جهازك.</string>
     <string name="about_repdb">Exercise data by RepDB (repdb.co)</string>
     <string name="about_guide_pictures">صور التمارين في «الستايل ١» من مكتبة workout-guide لـ Bryl Lim.</string>
     <string name="about_guide_source">المصدر: github.com/bryllim/workout-guide</string>
@@ -232,7 +237,7 @@
     <!-- Session details -->
 
     <!-- Session dialog -->
-    <string name="dialog_close">تمام</string>
+    <string name="dialog_close">حسنًا</string>
 
     <!-- Equipment (data codes) -->
     <string name="equipment_machine">جهاز</string>
