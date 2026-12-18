@@ -144,7 +144,7 @@ public final class PlanAlarms {
         CharSequence text = late
                 ? context.getString(R.string.plan_notify_late_text, plan.name)
                 : context.getString(R.string.plan_notify_text,
-                        ArabicText.digits(String.valueOf(minutesLeft)), plan.name);
+                        ArabicText.minutesPhrase(context, (int) minutesLeft, false), plan.name);
 
         ensureChannel(context);
         NotificationManager manager =
