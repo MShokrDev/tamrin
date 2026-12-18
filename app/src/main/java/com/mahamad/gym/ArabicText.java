@@ -87,6 +87,17 @@ public final class ArabicText {
      * after it with a space, so the Arabic word cannot drag the two numbers round with
      * it the way it did when the whole line sat inside one left-to-right wrapper.
      */
+    /**
+     * «قبل الموعد بـ ربع ساعة» for the three long leads, and the minutes for the short
+     * ones. One place words it, so the row, the dialog and the plan page cannot differ.
+     */
+    public static String lead(android.app.Activity activity, int minutes) {
+        if (minutes == 15) return format(activity, R.string.lead_quarter).toString();
+        if (minutes == 30) return format(activity, R.string.lead_half).toString();
+        if (minutes == 60) return format(activity, R.string.lead_hour).toString();
+        return format(activity, R.string.lead_minutes, digits(minutes)).toString();
+    }
+
     /** True when a prescription is a hold in seconds rather than reps, like «٣٠-٤٠ ثانية». */
     public static boolean isHold(String prescription) {
         return prescription != null && prescription.contains("ثانية");
