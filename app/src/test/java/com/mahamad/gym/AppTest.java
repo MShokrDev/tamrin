@@ -708,7 +708,7 @@ public class AppTest {
                 "machine-chest-press", "plank", "leg-press"));
         launch();
         assertNotNull("the start screen did not open", textView(screen(), "بسم الله"));
-        click("يلا نبدأ");
+        click("هيا نبدأ");
         assertNotNull("the workout did not open on the first exercise",
                 textContains(screen(), "التمرين ١ من ٣"));
         assertNull("the first exercise offers السابق", textView(screen(), "السابق"));
@@ -754,7 +754,7 @@ public class AppTest {
                 now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), "plank"));
         launch();
         assertNotNull("the bottom bar is missing on the plans", tabBar());
-        click("يلا نبدأ");
+        click("هيا نبدأ");
         assertNotNull("the workout did not open", ring());
         assertNull("the bottom bar is still on the workout page", tabBar());
         shot("81-workout-own-screen");
@@ -782,7 +782,7 @@ public class AppTest {
                 now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE),
                 "machine-chest-press", "plank"));
         launch();
-        click("يلا نبدأ");
+        click("هيا نبدأ");
         assertNotNull("the workout did not open on the first exercise",
                 textContains(screen(), "التمرين ١ من ٢"));
         for (int step = 0; step < 12 && !ring().isAtAStep(); step++) {
@@ -837,7 +837,7 @@ public class AppTest {
 
     /**
      * The gym code round trip: he picks a picture, it is kept on the phone, the start
-     * screen draws it, and it survives a relaunch; «شيلها» takes it away again.
+     * screen draws it, and it survives a relaunch; «إزالة» takes it away again.
      */
     @Test public void theGymCodeIsPickedKeptShownAndRemoved() throws Exception {
         Calendar now = Calendar.getInstance();
@@ -863,14 +863,14 @@ public class AppTest {
 
         clickNav("الإعدادات");
         assertNotNull("the gym code row does not say what it is",
-                textView(screen(), "صورة الكود اللي بتدخل بيه الجيم"));
+                textView(screen(), "صورة الكود الذي تدخل به الجيم"));
         assertNull("the gym code row carries a status word", textContains(screen(), "متغيّر"));
         assertTrue("the picture was not kept on the phone",
                 GymCode.file(new DataStore(activity)).isFile());
         shot("76-gym-code-set");
 
         // it is on the start screen, and it is still there after a restart
-        // (leaving the start screen counts as بعدين, so the plan is written fresh)
+        // (leaving the start screen counts as لاحقًا, so the plan is written fresh)
         writePlansFile(planJson("plan-1", "خطة النهارده", todayCode(),
                 now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), "plank"));
         launch();
@@ -880,7 +880,7 @@ public class AppTest {
 
         clickNav("الإعدادات");
         click("كود الجيم");
-        clickInDialog(latestDialog(), "شيلها");
+        clickInDialog(latestDialog(), "إزالة");
         assertFalse("the picture is still on the phone",
                 GymCode.hasPicture(new DataStore(activity)));
         assertNotNull("the gym code row left the page", textView(screen(), "كود الجيم"));
@@ -961,7 +961,7 @@ public class AppTest {
         assertNull("the dialog must not count the pack's alternative entries",
                 textContains(dialogRoot(about), "٦٠ تمرين"));
         shotDialog(about, "42-about-counts");
-        clickInDialog(about, "تمام");
+        clickInDialog(about, "حسنًا");
     }
 
     @Test public void theCodeDrawingCanBeChosenAndSurvivesARelaunch() throws Exception {
@@ -1757,7 +1757,7 @@ public class AppTest {
         launch();
         assertNotNull("the app must open on خططي", textView(screen(), "خططي"));
         assertNotNull("the way to add a plan", floatingAdd());
-        assertNotNull("the empty page says so", textContains(screen(), "مفيش خطط لسه"));
+        assertNotNull("the empty page says so", textContains(screen(), "لا توجد خطط بعد"));
         assertNull("there must be no plan rows yet", textView(screen(), "خطة ١"));
         assertAllControlsWired("plans");
         assertNoTextOverflow("plans");
@@ -1793,7 +1793,7 @@ public class AppTest {
                 at[1] + button.getHeight() <= barAt[1]);
 
         assertFalse("the button sits on the sentence that says there are no plans",
-                overlaps(button, textContains(screen(), "مفيش خطط لسه")));
+                overlaps(button, textContains(screen(), "لا توجد خطط بعد")));
         shot("1.9.19-plans-empty-fab");
 
         clickFloatingAdd();
@@ -1882,19 +1882,19 @@ public class AppTest {
         assertAllControlsWired("plan form");
         click("حفظ الخطة");
         assertNotNull("an empty name must be refused",
-                textView(screen(), "اكتب اسم للخطة الأول"));
+                textView(screen(), "اكتب اسمًا للخطة أولًا"));
         EditText input = viewOfType(screen(), EditText.class);
         assertNotNull("no field for the name", input);
         input.setText("خطة ١");
         click("حفظ الخطة");
         assertNotNull("a plan with no exercises must be refused",
-                textView(screen(), "ضيف تمرين واحد على الأقل"));
+                textView(screen(), "أضف تمرينًا واحدًا على الأقل"));
 
         // the exercises come from the التمارين page itself, opened over the form
         click("إضافة تمرين");
         assertNotNull("the exercises page did not open over the form",
                 textView(screen(), "الصدر"));
-        assertNull("the old muscle chooser is still there", textView(screen(), "اختار عضلة"));
+        assertNull("the old muscle chooser is still there", textView(screen(), "اختر عضلة"));
         View panel = activity.findViewById(R.id.exercise_panel);
         assertNotNull("the panel is not there", panel);
         assertTrue("the panel is not about three quarters of the screen: " + panel.getHeight()
@@ -1991,7 +1991,29 @@ public class AppTest {
         assertNotNull("the pencil is missing", viewDescribed("تعديل الخطة"));
         View bin = viewDescribed("حذف الخطة");
         assertNotNull("the red bin is missing", bin);
-        assertEquals("the bin is not the app's own red", Design.DANGER, backgroundColor(bin));
+        View pencil = viewDescribed("تعديل الخطة");
+        assertNotNull("the pencil is missing", pencil);
+        View close = viewDescribed("إغلاق");
+        assertNotNull("the close mark is missing", close);
+        // Bare icons: the square is the touch target, not something drawn.
+        assertNull("the close mark still has a box behind it", close.getBackground());
+        assertNull("the pencil still has a box behind it", pencil.getBackground());
+        assertNull("the bin still has a box behind it", bin.getBackground());
+        assertEquals("the bin is not drawn in the app's own red", Design.DANGER,
+                ((Buttons.DrawnIcon) bin).glyphColor());
+        assertEquals("the pencil is not drawn in the page's ink", Design.TEXT_PRIMARY,
+                ((Buttons.DrawnIcon) pencil).glyphColor());
+        // ✕ alone at the right, the pencil beside the bin at the left.
+        int[] closeAt = new int[2];
+        int[] pencilAt = new int[2];
+        int[] binAt = new int[2];
+        close.getLocationInWindow(closeAt);
+        pencil.getLocationInWindow(pencilAt);
+        bin.getLocationInWindow(binAt);
+        assertTrue("✕ is not to the right of the pencil", closeAt[0] > pencilAt[0]);
+        assertTrue("the bin is not to the left of the pencil", binAt[0] < pencilAt[0]);
+        assertTrue("the pencil is not beside the bin",
+                pencilAt[0] - binAt[0] < 3 * bin.getWidth());
         assertNull("the edit button is still at the bottom",
                 textView(screen(), "تعديل الخطة"));
         assertNull("the delete button is still at the bottom",
@@ -2003,7 +2025,9 @@ public class AppTest {
 
         clickDescribed("حذف الخطة");
         assertNotNull("there was no question before deleting",
-                textContains(dialogRoot(latestDialog()), "تحذف"));
+                textView(dialogRoot(latestDialog()), "تأكيد الحذف"));
+        assertNull("the question still carries a second line",
+                textContains(dialogRoot(latestDialog()), "ترجعها"));
         assertEquals("the حذف answer is not the delete red", Design.DANGER,
                 backgroundColor(textView(dialogRoot(latestDialog()), "حذف")));
         assertNotEquals("إلغاء must not be red", Design.DANGER,
@@ -2092,7 +2116,7 @@ public class AppTest {
         writePlansFile(planJson("plan-1", "خطة واحدة", todayCode(),
                 now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), "machine-chest-press"));
         launch();
-        click("يلا نبدأ");
+        click("هيا نبدأ");
         SetRingView ring = ring();
         ring.showCount(2, 4, 1);
         assertEquals("the arc did not start from the count it was showing",
@@ -2138,7 +2162,7 @@ public class AppTest {
         writePlansFile(planJson("plan-1", "خطة نطاق", todayCode(),
                 now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), "machine-chest-press"));
         launch();
-        click("يلا نبدأ");
+        click("هيا نبدأ");
         assertEquals("the reps range is not written small to large",
                 "١٠\u200E-\u200E١٢", ArabicText.digits("10-12"));
         assertEquals("a hold range is not written small to large",
@@ -2157,7 +2181,7 @@ public class AppTest {
                 now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE),
                 "adductor-machine", "abdominal-vacuum"));
         launch();
-        click("يلا نبدأ");
+        click("هيا نبدأ");
         assertNotNull("the first exercise did not open",
                 textContains(screen(), "جهاز ضم الفخذ"));
         assertTrue("the adductor machine has no picture", RepDbFigure.has("adductor-machine"));
@@ -2214,7 +2238,7 @@ public class AppTest {
                 now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE),
                 "adductor-machine", "abdominal-vacuum"));
         launch();
-        click("يلا نبدأ");
+        click("هيا نبدأ");
         assertNotNull("the adductor exercise did not open",
                 textContains(screen(), "جهاز ضم الفخذ"));
         shot("86-adductor-images-mode");
@@ -2244,7 +2268,7 @@ public class AppTest {
                 now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE),
                 "adductor-machine", "abdominal-vacuum"));
         launch();
-        click("يلا نبدأ");
+        click("هيا نبدأ");
         assertNotNull("the adductor exercise did not open",
                 textContains(screen(), "جهاز ضم الفخذ"));
         DataStore data = new DataStore(activity);
@@ -2446,7 +2470,7 @@ public class AppTest {
         launch();
         click("خطة ١");
         assertNotNull("the page does not say the reminder is off",
-                textContains(screen(), "مش هينبهك"));
+                textContains(screen(), "لن يتم تنبيهك"));
 
         Shadows.shadowOf(RuntimeEnvironment.getApplication())
                 .grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
@@ -2454,9 +2478,9 @@ public class AppTest {
         ShadowLooper.idleMainLooper();
         layout();
         assertNull("the page kept the old line after the permission changed",
-                textContains(screen(), "مش هينبهك"));
+                textContains(screen(), "لن يتم تنبيهك"));
         assertNotNull("the reminder line did not come back",
-                textContains(screen(), "قبل الميعاد"));
+                textContains(screen(), "قبل الموعد"));
         assertNotNull("the page was lost on resume", viewDescribed("حذف الخطة"));
     }
 
@@ -2483,7 +2507,7 @@ public class AppTest {
         launch();
         clickNav("الإعدادات");
         assertNotNull("there is no notifications row", textView(screen(), "الإشعارات"));
-        assertNotNull("the state is not shown", textContains(screen(), "مقفولة"));
+        assertNotNull("the state is not shown", textContains(screen(), "مغلقة"));
         click("الإشعارات");
         ShadowActivity.PermissionsRequest asked = Shadows.shadowOf(activity).getLastRequestedPermission();
         assertNotNull("turning notifications on must ask Android", asked);
@@ -2494,7 +2518,7 @@ public class AppTest {
         Notifications.rememberAsked(activity);
         clickNav("الإعدادات");
         assertNotNull("the row does not say only the phone can fix it",
-                textContains(screen(), "مقفولة من إعدادات الموبايل"));
+                textContains(screen(), "مغلقة من إعدادات الهاتف"));
         shot("1.9.19-settings-notifications-off");
         click("الإشعارات");
         android.content.Intent settingsIntent = Shadows.shadowOf(activity).getNextStartedActivity();
@@ -2509,7 +2533,7 @@ public class AppTest {
         assertNull("the notifications row is still there while they work",
                 textView(screen(), "الإشعارات"));
         assertNull("a row that only says they are fine is not wanted",
-                textView(screen(), "شغالة"));
+                textView(screen(), "مفعّلة"));
         assertNotNull("the sound row went with it", textView(screen(), "الصوت"));
         assertNotNull("the lead row went with it",
                 textView(screen(), "وقت التنبيه"));
@@ -2547,16 +2571,16 @@ public class AppTest {
         launch();
         clickNav("الإعدادات");
         assertNotNull("there is no lead row", textView(screen(), "وقت التنبيه"));
-        assertNotNull("the lead is not shown", textContains(screen(), "١٥"));
+        assertNotNull("the lead is not shown", textContains(screen(), "ربع ساعة"));
         click("وقت التنبيه");
-        clickInDialog(latestDialog(), "قبل الميعاد بـ٣٠ دقيقة");
+        clickInDialog(latestDialog(), "قبل الموعد بـ نصف ساعة");
         assertTrue("the lead was not saved: " + readDataFile("settings.json"),
                 readDataFile("settings.json").contains("\"lead\": 30"));
 
         clickNav("خططي");
         click("خطة ١");
         assertNotNull("the plan page does not read the lead back",
-                textContains(screen(), "٣٠ دقيقة"));
+                textContains(screen(), "نصف ساعة"));
         DataStore stored = new DataStore(activity);
         ShadowAlarmManager alarms = Shadows.shadowOf(
                 (AlarmManager) activity.getSystemService(Context.ALARM_SERVICE));
@@ -2567,7 +2591,7 @@ public class AppTest {
                         .getTimeInMillis(), alarm.triggerAtTime);
     }
 
-    /** ابدأ on the plan page runs it now; بعدين closes this week's prompt for good. */
+    /** ابدأ on the plan page runs it now; لاحقًا closes this week's prompt for good. */
     @Test public void aPlanCanBeStartedOnDemandAndAfterwardsItStaysQuiet() throws Exception {
         Calendar now = Calendar.getInstance();
         writePlansFile(planJson("plan-1", "خطة النهارده", todayCode(),
@@ -2575,19 +2599,19 @@ public class AppTest {
         launch();
         assertNotNull("the start screen did not open at the plan's time",
                 textView(screen(), "بسم الله"));
-        click("بعدين");
-        assertNotNull("بعدين did not go back to the plans", textView(screen(), "خططي"));
+        click("لاحقًا");
+        assertNotNull("لاحقًا did not go back to the plans", textView(screen(), "خططي"));
         assertTrue("the dismissal was not written",
                 readDataFile("plans.json").contains("dismissedOn"));
 
         launch();
-        assertNull("the start screen came back after بعدين", textView(screen(), "بسم الله"));
+        assertNull("the start screen came back after لاحقًا", textView(screen(), "بسم الله"));
         assertNotNull("the app is not on the plans page", textView(screen(), "خططي"));
 
         click("خطة النهارده");
         click("ابدأ");
         assertNotNull("ابدأ did not show the start screen", textView(screen(), "بسم الله"));
-        click("يلا نبدأ");
+        click("هيا نبدأ");
         assertNotNull("يلا did not start the workout", textContains(screen(), "التمرين ١ من ١"));
     }
 
@@ -2638,19 +2662,19 @@ public class AppTest {
         pressUpdate();
         String box = dumpText(dialogRoot(latestDialog()));
         assertTrue("the box does not say there is a new update: " + box,
-                box.contains("في تحديث جديد"));
+                box.contains("يتوفر تحديث جديد"));
         assertTrue("the box has no تحديث button: " + box, box.contains("تحديث"));
-        assertTrue("the box has no بعدين: " + box, box.contains("بعدين"));
+        assertTrue("the box has no لاحقًا: " + box, box.contains("لاحقًا"));
         assertFalse("the box shows the release notes: " + box, box.contains("أسرع في الفتح"));
         assertFalse("the box names a version: " + box, box.contains("٩٩.٠.٠"));
         assertFalse("the box still has the mode row: " + box, box.contains("طريقة التحديث"));
-        assertFalse("the box still has a تمام button: " + box, box.contains("تمام"));
+        assertFalse("the box still has a حسنًا button: " + box, box.contains("حسنًا"));
         shotDialog(latestDialog(), "73-update-available");
 
-        // بعدين closes it and does nothing else
+        // لاحقًا closes it and does nothing else
         String before = readDataFile("settings.json");
-        clickInDialog(latestDialog(), "بعدين");
-        assertEquals("بعدين changed the settings", before, readDataFile("settings.json"));
+        clickInDialog(latestDialog(), "لاحقًا");
+        assertEquals("لاحقًا changed the settings", before, readDataFile("settings.json"));
     }
 
     /** An equal release is up to date; the box says so and offers no download. */
@@ -2670,7 +2694,7 @@ public class AppTest {
         pressUpdate();
         assertNull("a dialog opened for an up-to-date app", ShadowDialog.getLatestDialog());
         assertTrue("the short message does not say it is the newest: " + flashText(),
-                flashText().contains("انت على آخر تحديث"));
+                flashText().contains("أنت على آخر تحديث"));
     }
 
     /** Offline, or a tag we cannot read, is «could not check», never «you are up to date». */
@@ -2682,7 +2706,7 @@ public class AppTest {
         clickNav("الإعدادات");
         pressUpdate();
         assertTrue("the short message does not say the check failed: " + flashText(),
-                flashText().contains("مقدرناش نتحقق"));
+                flashText().contains("تعذر التحقق"));
         assertFalse("a failed check claimed the build is current",
                 flashText().contains("آخر تحديث"));
         shot("73-update-failed");
@@ -2733,7 +2757,7 @@ public class AppTest {
         clickNav("الإعدادات");
         pressUpdate();
         assertTrue("the short message does not say the server was slow: " + flashText(),
-                flashText().contains("اتأخر في الرد"));
+                flashText().contains("تأخر الخادم في الاستجابة"));
     }
 
     /**
@@ -2757,9 +2781,9 @@ public class AppTest {
         clickNav("الإعدادات");
         pressUpdate();
         assertTrue("the short message does not name the real failure: " + flashText(),
-                flashText().contains("مفيش نت"));
+                flashText().contains("لا يوجد اتصال بالإنترنت"));
         assertFalse("a phone with no network was blamed on the app",
-                flashText().contains("مش مسموح"));
+                flashText().contains("غير مسموح"));
     }
 
     /**
@@ -2781,9 +2805,9 @@ public class AppTest {
         pressUpdate();
         String box = dumpText(dialogRoot(latestDialog()));
         assertTrue("the box does not say the app is blocked: " + box,
-                box.contains("مش مسموح له يستخدم النت"));
+                box.contains("غير مسموح له باستخدام الإنترنت"));
         assertFalse("the box blames the phone for having no network: " + box,
-                box.contains("مفيش نت"));
+                box.contains("لا يوجد نت"));
         assertTrue("the box does not offer the network screen: " + box,
                 box.contains("افتح إعدادات الشبكة"));
         shotDialog(latestDialog(), "77-update-blocked");
@@ -2822,9 +2846,9 @@ public class AppTest {
         clickNav("الإعدادات");
         pressUpdate();
         assertTrue("the short message does not say there is no network: " + flashText(),
-                flashText().contains("مفيش نت"));
+                flashText().contains("لا يوجد اتصال بالإنترنت"));
         assertFalse("an offline phone was blamed on the app",
-                flashText().contains("مش مسموح"));
+                flashText().contains("غير مسموح"));
     }
 
     /** When the API is throttled the atom feed answers, and its page is the way in. */
@@ -2860,7 +2884,7 @@ public class AppTest {
         pressUpdate();
         String box = dumpText(dialogRoot(latestDialog()));
         assertTrue("the box does not say there is a new update: " + box,
-                box.contains("في تحديث جديد"));
+                box.contains("يتوفر تحديث جديد"));
         assertTrue("the box has no تحديث button: " + box, box.contains("تحديث"));
         shotDialog(latestDialog(), "74-update-atom-fallback");
         clickInDialog(latestDialog(), "تحديث");
@@ -2945,7 +2969,7 @@ public class AppTest {
         launch();
         assertNotNull("the start screen did not open at the plan's time",
                 textView(screen(), "بسم الله"));
-        click("بعدين");
+        click("لاحقًا");
 
         // he looks through one part of the library first
         clickNav("التمارين");
@@ -2958,7 +2982,7 @@ public class AppTest {
         click("خطة النهارده");
         click("ابدأ");
         assertNotNull("the start screen did not open from ابدأ", textView(screen(), "بسم الله"));
-        click("يلا نبدأ");
+        click("هيا نبدأ");
         assertNotNull("the workout did not open", ring());
 
         for (int step = 0; step < 60 && textView(screen(), "الصدر") == null; step++) {
@@ -3027,12 +3051,12 @@ public class AppTest {
         clickNav("الإعدادات");
         String[] notes = {
                 "شكل صورة التمرين في المكتبة",
-                "صورة الكود اللي بتدخل بيه الجيم",
+                "صورة الكود الذي تدخل به الجيم",
                 "تنبيه بمواعيد التمارين",
-                "قبل الموعد بكام دقيقة",
-                "تحفظ خططك في ملف",
-                "ترجّع خططك من ملف",
-                "يشوف لو في نسخة جديدة",
+                "عدد الدقائق قبل الموعد",
+                "حفظ خططك في ملف",
+                "استعادة خططك من ملف",
+                "للتحقق من وجود نسخة جديدة",
                 "الإصدار والحقوق",
         };
         for (String note : notes) {
@@ -3067,22 +3091,22 @@ public class AppTest {
         clickNav("خططي");
         // 219 + 130 seconds is a little under six minutes.
         assertNotNull("the card does not give the plan's total",
-                textContains(screen(), "حوالي ٦ دقايق"));
+                textContains(screen(), "حوالي ٦ دقائق"));
         shot("93-plans-time");
 
         click("خطة النهارده");
         assertNotNull("the plan's page does not give the exercise's time",
-                textContains(screen(), "حوالي ٤ دقايق"));
+                textContains(screen(), "حوالي ٤ دقائق"));
         assertNotNull("the plan's page does not give the hold's time",
                 textContains(screen(), "حوالي دقيقتين"));
         assertNotNull("the plan's page does not add the plan up",
-                textContains(screen(), "حوالي ٦ دقايق"));
+                textContains(screen(), "حوالي ٦ دقائق"));
         shot("94-plan-time");
 
         click("ابدأ");
-        click("يلا نبدأ");
-        assertNotNull("the exercise page does not say how long the exercise takes",
-                textContains(screen(), "حوالي ٤ دقايق"));
+        click("هيا نبدأ");
+        assertNull("the exercise page still says how long it takes",
+                textContains(screen(), "حوالي ٤ دقائق"));
         shot("95-exercise-time");
     }
 
@@ -3183,6 +3207,16 @@ public class AppTest {
         assertNotNull("the card does not say how long it takes",
                 textContains(screen(), "حوالي"));
         assertNotNull("the card does not say when it is due", textContains(screen(), "١٢:٣٠"));
+        TextView meta = textContains(screen(), "حوالي");
+        assertNotNull("the card has no meta line", meta);
+        assertEquals("the meta line does not wrap to two lines", 2, meta.getMaxLines());
+        assertNotNull("the meta line has no layout", meta.getLayout());
+        assertEquals("the meta line is not two lines on screen", 2,
+                meta.getLayout().getLineCount());
+        for (int line = 0; line < 2; line++) {
+            assertEquals("a meta line is cut off", 0,
+                    meta.getLayout().getEllipsisCount(line));
+        }
         assertEquals("the cards do not show one picture per exercise, up to three",
                 4, viewsOfType(screen(), AnimatedArtView.class).size());
         shot("92-plans-cards");
@@ -3199,7 +3233,7 @@ public class AppTest {
         assertNotNull("the row does not say it has no appointment",
                 textContains(screen(), "بدون موعد"));
         assertNotNull("the row does not say how it opens",
-                textContains(screen(), "بتفتحه وقت ما تحب"));
+                textContains(screen(), "تُفتح في أي وقت"));
         ShadowAlarmManager alarms = Shadows.shadowOf(
                 (AlarmManager) activity.getSystemService(Context.ALARM_SERVICE));
         assertNull("an alarm was set for a plan with no appointment",
@@ -3208,9 +3242,9 @@ public class AppTest {
 
         click("خطة مفتوحة");
         assertNotNull("the plan page does not say the reminder is gone",
-                textContains(screen(), "مفيش، الخطة دي من غير موعد"));
+                textContains(screen(), "لا يوجد، هذه الخطة بدون موعد"));
         assertNull("a next-date row is on a plan with no appointment",
-                textView(screen(), "الجاي"));
+                textView(screen(), "التالي"));
         click("ابدأ");
         assertNotNull("ابدأ did not open the start screen", textView(screen(), "بسم الله"));
     }
@@ -3232,10 +3266,10 @@ public class AppTest {
                 (AlarmManager) activity.getSystemService(Context.ALARM_SERVICE));
         assertNull("an alarm was set for a plan whose reminder is off",
                 alarms.getNextScheduledAlarm());
-        click("بعدين");
+        click("لاحقًا");
         click("خطة هادية");
         assertNotNull("the plan page does not say the reminder is off for it",
-                textContains(screen(), "مقفول للخطة دي"));
+                textContains(screen(), "مغلق لهذه الخطة"));
         shot("71-plan-reminder-off");
     }
 
@@ -3332,7 +3366,7 @@ public class AppTest {
         }
     }
 
-    /** Any way off the start screen that is not يلا نبدأ counts as بعدين. */
+    /** Any way off the start screen that is not هيا نبدأ counts as لاحقًا. */
     @Test public void leavingTheStartScreenAnyWayCountsAsLater() throws Exception {
         Calendar now = Calendar.getInstance();
         String plan = planJson("plan-1", "خطة النهارده", todayCode(),
@@ -3471,7 +3505,7 @@ public class AppTest {
         assertFalse("a stale number of days is still in the box: " + dialog,
                 dialog.contains("٤ أيام"));
         assertTrue("the box does not say what the app is: " + dialog,
-                dialog.contains("خططك انت"));
+                dialog.contains("خططك، وسجل جلساتك"));
         assertFalse("the data folder line is still there: " + dialog, dialog.contains("مجلد البيانات"));
         String installed = ArabicText.digits(AppVersion.name(activity));
         assertTrue("the build declares no version", installed.length() > 0);
@@ -3513,10 +3547,10 @@ public class AppTest {
         click("تصدير الخطط");
         assertNotNull("there was no answer at all", latestDialog());
         assertNotNull("the page did not say there are no plans",
-                textContains(dialogRoot(latestDialog()), "ما عندكش خطط"));
+                textContains(dialogRoot(latestDialog()), "لا توجد لديك خطط"));
         assertNull("a file picker opened with nothing to export",
                 Shadows.shadowOf(activity).getNextStartedActivity());
-        clickInDialog(latestDialog(), "تمام");
+        clickInDialog(latestDialog(), "حسنًا");
         assertNotNull("the settings page is gone", textView(screen(), "تصدير الخطط"));
     }
 
@@ -3573,7 +3607,7 @@ public class AppTest {
                 code.getWidth() > width * 0.8);
         shot("64b-plan-start-with-code");
 
-        click("يلا نبدأ");
+        click("هيا نبدأ");
         assertNotNull("the session did not open", textContains(screen(), "التمرين ١ من ٢"));
         assertNotNull("the first exercise is not his first", textView(screen(), "بلانك"));
         shot("65-plan-session");
@@ -3607,7 +3641,7 @@ public class AppTest {
                 .denyPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
         launch();
         assertNotNull("the row must say the reminder is off",
-                textContains(screen(), "الإشعارات مقفولة"));
+                textContains(screen(), "الإشعارات مغلقة"));
         shot("66-plans-no-permission");
     }
 
