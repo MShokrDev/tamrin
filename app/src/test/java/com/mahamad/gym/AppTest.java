@@ -1477,6 +1477,45 @@ public class AppTest {
         return out.toByteArray();
     }
 
+    /**
+     * The hole a count cannot see: the catalogue names all seventy pictures, but the
+     * phone's copy of one of them is an empty file, which shadows the good one in the APK.
+     * The app has to drop the broken file and show the bundled picture.
+     */
+    @Test public void anEmptyPictureInTheCopyFallsBackToTheBundledOne() throws Exception {
+        // His state: the current catalogue, and a broken file sitting in the copy.
+        java.io.File folder = new java.io.File(dataFolder(), "images");
+        assertTrue("could not make the images folder", folder.isDirectory() || folder.mkdirs());
+        java.io.File broken = new java.io.File(folder, "abdominal-vacuum.gif");
+        new java.io.FileOutputStream(broken).close();
+        assertTrue("the broken file is not empty", broken.isFile() && broken.length() == 0);
+        writeDataFile("settings.json", "{\"dataVersion\": 4, \"figure\": \"images\"}");
+
+        DataStore data = new DataStore(org.robolectric.RuntimeEnvironment.getApplication());
+        assertFalse("the empty file was left in the copy to shadow the bundled picture",
+                broken.isFile());
+        assertNotNull("the picture cannot be read from the bundle",
+                data.openImage("abdominal-vacuum.gif"));
+    }
+
+    /**
+     * The other half: a catalogue that names a picture nothing can supply — not the copy,
+     * not the APK — is replaced by the bundled catalogue, whatever version it records.
+     */
+    @Test public void aCatalogueNamingADeadPictureIsReplaced() throws Exception {
+        writeDataFile("exercises.json", "{\"version\": 3, \"exercises\": ["
+                + "{\"id\": \"abdominal-vacuum\", \"name\": \"Vacuum\","
+                + " \"ar\": \"شفط البطن\", \"img\": \"not-a-real-file.gif\","
+                + " \"sets\": 2, \"reps\": \"30-40 ثانية\"}], \"muscles\": []}");
+        writeDataFile("settings.json", "{\"dataVersion\": 4}");
+        DataStore data = new DataStore(org.robolectric.RuntimeEnvironment.getApplication());
+        Models.Exercise repaired = data.exerciseById("abdominal-vacuum");
+        assertNotNull("the exercise left the catalogue", repaired);
+        assertEquals("the dead picture name was kept", "abdominal-vacuum.gif", repaired.imageFile);
+        assertNotNull("the repaired picture cannot be opened",
+                data.openImage(repaired.imageFile));
+    }
+
     @Test public void theAppOpensOnPlansAndThePageStartsEmpty() throws Exception {
         launch();
         assertNotNull("the app must open on خططي", textView(screen(), "خططي"));

@@ -707,18 +707,117 @@ public final class DataStore {
     private void refreshCatalogIfNeeded() {
         File file = new File(dataFolder, EXERCISES_FILE);
         if (!file.isFile()) return;
+        // Every picture the phone's own catalogue names is checked against the files, not
+        // counted: a catalogue can name seventy pictures and still be served a folder full
+        // of empty files, and a count would call that healthy.
+        dropBrokenPictures(file);
         boolean behind = storedDataVersion() < CATALOG_VERSION;
+        boolean fewer = namesFewerPictures(file);
+        boolean unavailable = namesUnavailablePictures(file);
         // The version number alone is not enough: a phone can record the current version
         // and still hold a catalogue written before an exercise had a picture, which is
-        // exactly what happened to the twenty-seven that were added later. So the copy is
-        // also compared with the bundled one, and a catalogue naming fewer pictures is
-        // replaced however new its recorded version claims to be.
-        if (!behind && !namesFewerPictures(file)) return;
+        // exactly what happened to the twenty-seven that were added later.
+        if (!behind && !fewer && !unavailable) return;
         File copy = new File(dataFolder, OLD_EXERCISES_FILE);
         if (!copyFile(file, copy)) Log.w(TAG, "could not keep a copy of the old catalogue");
         if (copyAsset(ASSET_ROOT + "/" + EXERCISES_FILE, file, true)) {
             writeDataVersion(CATALOG_VERSION);
         }
+    }
+
+    /**
+     * Deletes picture files in the phone's copy that are empty or are not a gif at all.
+     * A broken file in the copy shadows the good one in the APK — {@link #openImage}
+     * prefers the copy — so dropping it is what lets the bundled picture show again.
+     */
+    private void dropBrokenPictures(File catalogue) {
+        File folder = new File(dataFolder, IMAGE_FOLDER);
+        for (String name : picturesNamedIn(catalogue)) {
+            File picture = new File(folder, name);
+            if (!picture.isFile()) continue;
+            if (!looksLikeGif(picture)) {
+                if (!picture.delete()) Log.w(TAG, "could not drop the broken picture " + name);
+            }
+        }
+    }
+
+    /** True when the file starts like a gif; empty and truncated files do not. */
+    private static boolean looksLikeGif(File file) {
+        byte[] header = new byte[6];
+        InputStream in = null;
+        try {
+            in = new FileInputStream(file);
+            int read = 0;
+            while (read < header.length) {
+                int step = in.read(header, read, header.length - read);
+                if (step <= 0) break;
+                read += step;
+            }
+            if (read < header.length) return false;
+            return header[0] == 'G' && header[1] == 'I' && header[2] == 'F';
+        } catch (IOException e) {
+            return false;
+        } finally {
+            if (in != null) {
+                try {
+                    in.close();
+                } catch (IOException ignored) {
+                    // A read-only check has nothing to undo.
+                }
+            }
+        }
+    }
+
+    /**
+     * True when the catalogue names a picture that neither the phone's copy nor the APK
+     * can supply. That is the case a count cannot see: seventy names, one of them dead.
+     */
+    private boolean namesUnavailablePictures(File catalogue) {
+        for (String name : picturesNamedIn(catalogue)) {
+            if (!pictureAvailable(name)) return true;
+        }
+        return false;
+    }
+
+    /** True when this picture can be opened from the copy or, failing that, the APK. */
+    private boolean pictureAvailable(String name) {
+        File copy = new File(new File(dataFolder, IMAGE_FOLDER), name);
+        if (copy.isFile() && copy.length() > 0) return true;
+        InputStream in = null;
+        try {
+            in = context.getAssets().open(ASSET_ROOT + "/" + IMAGE_FOLDER + "/" + name);
+            return in.read() >= 0;
+        } catch (IOException e) {
+            return false;
+        } finally {
+            if (in != null) {
+                try {
+                    in.close();
+                } catch (IOException ignored) {
+                    // Nothing to undo on a read-only check.
+                }
+            }
+        }
+    }
+
+    /** Every picture file a catalogue names, in file order. */
+    private static java.util.List<String> picturesNamedIn(File file) {
+        java.util.List<String> names = new java.util.ArrayList<>();
+        String json = readTextOf(file);
+        if (json == null) return names;
+        try {
+            JSONArray array = new JSONObject(json.trim()).optJSONArray("exercises");
+            if (array == null) return names;
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject entry = array.optJSONObject(i);
+                if (entry == null) continue;
+                String name = entry.optString("img", "");
+                if (!name.isEmpty()) names.add(name);
+            }
+        } catch (JSONException e) {
+            Log.w(TAG, "bad catalogue while checking its pictures", e);
+        }
+        return names;
     }
 
     /** True when the catalogue on the phone names fewer pictures than the bundled one. */
