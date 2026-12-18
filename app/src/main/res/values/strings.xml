@@ -23,7 +23,12 @@
     <string name="exercise_time_two">حوالي دقيقتين</string>
     <string name="exercise_time_few">حوالي %1$s دقائق</string>
     <string name="exercise_time_many">حوالي %1$s دقيقة</string>
-    <string name="plan_total_time">الخطة كلها · %1$s</string>
+    <!-- A count of minutes next to its noun: one, two, a few, and many. -->
+    <string name="minute_one">دقيقة</string>
+    <string name="minute_two">دقيقتان</string>
+    <string name="minute_two_after">دقيقتين</string>
+    <string name="minute_few">%1$s دقائق</string>
+    <string name="minute_many">%1$s دقيقة</string>
     <string name="value_unknown">—</string>
 
     <!-- Workout -->
@@ -116,10 +121,7 @@
     <string name="plan_replay">إعادة تشغيل الرسم</string>
     <string name="settings_lead">وقت التنبيه</string>
     <string name="lead_exact">في الموعد تمامًا</string>
-    <string name="lead_minutes">قبل الموعد بـ%1$s دقيقة</string>
-    <string name="lead_quarter">قبل الموعد بـ ربع ساعة</string>
-    <string name="lead_half">قبل الموعد بـ نصف ساعة</string>
-    <string name="lead_hour">قبل الموعد بـ ساعة</string>
+    <string name="lead_minutes">قبل الموعد بـ %1$s</string>
     <string name="settings_gym_code">كود الجيم</string>
     <string name="settings_note_figure">شكل صورة التمرين في المكتبة</string>
     <string name="settings_note_gym_code">صورة الكود الذي تدخل به الجيم</string>
@@ -135,7 +137,7 @@
 
     <!-- Notifications -->
     <string name="plan_channel_name">تنبيه الخطط</string>
-    <string name="plan_notify_text">باقٍ %1$s دقيقة على «%2$s»</string>
+    <string name="plan_notify_text">باقٍ %1$s على «%2$s»</string>
     <string name="plan_notify_late_text">حان موعد «%1$s»</string>
 
     <!-- Notifications control -->
@@ -167,7 +169,7 @@
     <string name="plan_reminder_plan_off">مغلق لهذه الخطة</string>
     <string name="plan_reminder_none">لا يوجد، هذه الخطة بدون موعد</string>
     <string name="plan_row_no_appointment">تُفتح في أي وقت، ولا يوجد تنبيه</string>
-    <string name="plan_reminder_lead">قبل الموعد بـ%1$s دقيقة</string>
+    <string name="plan_reminder_lead">قبل الموعد بـ %1$s</string>
     <string name="plan_reminder_off">لن يتم تنبيهك، الإشعارات مغلقة</string>
 
     <!-- Settings -->
