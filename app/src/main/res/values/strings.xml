@@ -13,6 +13,7 @@
 
     <!-- Shared row text -->
     <string name="row_sets_reps">%1$s مجموعات × %2$s</string>
+    <string name="row_sets">%1$s مجموعات</string>
     <string name="settings_sound">الصوت</string>
     <string name="settings_note_sound">نغمة مع كل مجموعة</string>
     <string name="set_unit_one">مجموعة</string>
@@ -48,6 +49,10 @@
     <string name="library_subtitle">%1$s تمرين</string>
     <string name="library_part_count">%1$s</string>
     <string name="action_back">رجوع</string>
+    <string name="library_search_hint">دوّر على تمرين</string>
+    <string name="library_search_all">كل</string>
+    <string name="library_search_action">بحث</string>
+    <string name="library_search_none">مفيش تمرين بالاسم ده</string>
     <string name="library_note">تحت كل عضلة اختيارات: تختار واحد منها في الجلسة</string>
     <string name="library_count_one">تمرين واحد</string>
     <string name="library_count_two">تمرينين</string>
@@ -61,7 +66,7 @@
     <string name="plans_meta_exercises">%1$s تمارين</string>
     <string name="plans_meta_exercise_one">تمرين واحد</string>
     <string name="plans_meta_separator"> · </string>
-    <string name="plans_empty">مفيش خطط لسه — دوس «إضافة خطة» وابدأ</string>
+    <string name="plans_empty">مفيش خطط لسه — دوس + وابدأ</string>
     <string name="plans_count_one">خطة واحدة</string>
     <string name="plans_count_two">خطتين</string>
     <string name="plans_count_few">%1$s خطط</string>
@@ -147,6 +152,7 @@
     <!-- Plan details -->
     <string name="plan_details_label">خطة</string>
     <string name="plan_edit">تعديل الخطة</string>
+    <string name="plan_close">إغلاق</string>
     <string name="plan_reminder_row">التنبيه</string>
     <string name="plan_appointment_row">الموعد</string>
     <string name="plan_pick_appointment">الموعد</string>
