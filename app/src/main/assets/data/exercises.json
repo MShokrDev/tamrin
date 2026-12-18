@@ -704,7 +704,9 @@
       "set_seconds": 33,
       "also_ids": [
         "incline-dumbbell-press-alt-inclinepressm"
-      ]
+      ],
+      "desc_ar": "تجلس في الجهاز وتدفع المقبضين إلى الأمام وأعلى حتى يستقيم الذراعان تقريباً.",
+      "desc_en": "Sit in the machine and press the handles forward and upward until your arms are almost straight."
     },
     {
       "id": "machine-chest-press",
@@ -713,7 +715,9 @@
       "img": "machine-chest-press.gif",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تجلس وظهرك مستند إلى المسند وتدفع المقبضين أمامك حتى يستقيم الذراعان.",
+      "desc_en": "Sit with your back against the pad and push the handles forward until your arms are straight."
     },
     {
       "id": "pec-deck",
@@ -725,7 +729,9 @@
       "set_seconds": 33,
       "also_ids": [
         "machine-chest-press-alt-pecdeck"
-      ]
+      ],
+      "desc_ar": "تجلس وتضع ساعديك على المسندين وتضمهما أمام صدرك حتى يتقاربا.",
+      "desc_en": "Sit with your forearms on the pads and bring them together in front of your chest."
     },
     {
       "id": "dumbbell-bench-press-alt-chestpressm",
@@ -734,7 +740,9 @@
       "img": "dumbbell-bench-press-alt-chestpressm.gif",
       "equip": "dumbbell",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تستلقي على البنش وتدفع الدمبلتين إلى أعلى فوق صدرك حتى يستقيم الذراعان.",
+      "desc_en": "Lie on the bench and press the dumbbells up over your chest until your arms are straight."
     },
     {
       "id": "standing-cable-fly",
@@ -743,7 +751,9 @@
       "img": "standing-cable-fly.gif",
       "equip": "cable",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تقف بين البكرتين وتضم المقبضين أمام صدرك والكوعان منحنيان قليلاً.",
+      "desc_en": "Stand between the pulleys and bring the handles together in front of your chest with a slight bend in the elbows."
     },
     {
       "id": "assisted-chest-dip",
@@ -752,7 +762,9 @@
       "img": "assisted-chest-dip.gif",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تضع ركبتيك على المسند المساعد وتهبط بجسمك حتى ينثني الكوعان ثم تدفع لتصعد.",
+      "desc_en": "Kneel on the assist pad, lower your body until the elbows bend, then push back up."
     },
     {
       "id": "push-up-plus",
@@ -761,7 +773,9 @@
       "img": "push-up-plus.gif",
       "equip": "bodyweight",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "من وضع الاستناد على اليدين وأصابع القدمين تدفع الأرض بكتفيك فيرتفع أعلى ظهرك قليلاً ثم تعود.",
+      "desc_en": "From the push-up position you push the floor away with your shoulders so the upper back rounds slightly, then return."
     },
     {
       "id": "lat-pulldown",
@@ -773,7 +787,9 @@
       "set_seconds": 33,
       "also_ids": [
         "assisted-pull-up-alt-latpulldown"
-      ]
+      ],
+      "desc_ar": "تجلس وتشد البار من أعلى إلى صدرك مع إنزال الكوعين إلى جانبيك.",
+      "desc_en": "Sit and pull the bar down to your chest, bringing the elbows down to your sides."
     },
     {
       "id": "assisted-pull-up",
@@ -785,7 +801,9 @@
       "set_seconds": 33,
       "also_ids": [
         "lat-pulldown-alt-asst"
-      ]
+      ],
+      "desc_ar": "تضع ركبتيك على المسند وتشد جسمك إلى أعلى حتى يقترب ذقنك من البار.",
+      "desc_en": "Kneel on the assist pad and pull yourself up until your chin nears the bar."
     },
     {
       "id": "machine-shrug",
@@ -794,7 +812,9 @@
       "img": "machine-shrug.gif",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تمسك المقبضين وترفع كتفيك إلى أعلى ثم تنزلهما.",
+      "desc_en": "Hold the handles, lift your shoulders straight up, then lower them."
     },
     {
       "id": "seated-cable-row",
@@ -806,7 +826,9 @@
       "set_seconds": 33,
       "also_ids": [
         "chest-supported-row-alt-cablerow"
-      ]
+      ],
+      "desc_ar": "تجلس وتشد المقبض إلى بطنك مع سحب الكوعين إلى الخلف وإبقاء الظهر مستقيماً.",
+      "desc_en": "Sit and pull the handle to your stomach, drawing the elbows back and keeping your back straight."
     },
     {
       "id": "one-arm-cable-row",
@@ -818,7 +840,9 @@
       "set_seconds": 33,
       "also_ids": [
         "seated-cable-row-alt-onearmrow"
-      ]
+      ],
+      "desc_ar": "تجلس أو تقف وتشد المقبض بذراع واحدة إلى جانبك مع سحب الكوع إلى الخلف.",
+      "desc_en": "Sit or stand and pull the handle with one arm to your side, drawing the elbow back."
     },
     {
       "id": "prone-y-raise",
@@ -827,7 +851,9 @@
       "img": "prone-y-raise.gif",
       "equip": "dumbbell",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تستلقي على بطنك على البنش وتمسك الدمبلتين وترفع ذراعيك إلى الأمام وأعلى على شكل حرف Y.",
+      "desc_en": "Lie face down on the bench holding the dumbbells and raise your arms forward and up in a Y shape."
     },
     {
       "id": "dumbbell-shrug-alt-machineshrug",
@@ -836,7 +862,9 @@
       "img": "dumbbell-shrug-alt-machineshrug.gif",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تمسك المقبضين وترفع كتفيك إلى أعلى ثم تنزلهما.",
+      "desc_en": "Hold the handles, lift your shoulders straight up, then lower them."
     },
     {
       "id": "chest-supported-machine-row",
@@ -848,7 +876,9 @@
       "set_seconds": 33,
       "also_ids": [
         "one-arm-dumbbell-row-alt-chestsupportedrow"
-      ]
+      ],
+      "desc_ar": "تجلس وصدرك مستند إلى المسند وتشد المقبضين إلى جانبيك.",
+      "desc_en": "Sit with your chest against the pad and pull the handles back to your sides."
     },
     {
       "id": "back-extension-machine",
@@ -857,7 +887,9 @@
       "img": "back-extension-machine.gif",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تجلس في الجهاز وتثني جذعك إلى الأمام ثم ترفعه حتى يستقيم ظهرك.",
+      "desc_en": "Sit in the machine, bend your torso forward, then raise it until your back is straight."
     },
     {
       "id": "cable-pull-through",
@@ -869,7 +901,9 @@
       "set_seconds": 33,
       "also_ids": [
         "back-extension-alt-pullthrough"
-      ]
+      ],
+      "desc_ar": "تقف وبظهرك إلى البكرة وتمرر الحبل بين رجليك ثم تدفع وركيك إلى الأمام حتى تقف مستقيماً.",
+      "desc_en": "Face away from the pulley, pass the rope between your legs and drive your hips forward until you stand straight."
     },
     {
       "id": "machine-shoulder-press",
@@ -878,7 +912,9 @@
       "img": "machine-shoulder-press.gif",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تجلس وتدفع المقبضين إلى أعلى فوق رأسك حتى يستقيم الذراعان.",
+      "desc_en": "Sit and press the handles overhead until your arms are straight."
     },
     {
       "id": "seated-dumbbell-press-alt-shoulderpressm",
@@ -887,7 +923,9 @@
       "img": "seated-dumbbell-press-alt-shoulderpressm.gif",
       "equip": "dumbbell",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تجلس وتدفع الدمبلتين إلى أعلى فوق رأسك حتى يستقيم الذراعان.",
+      "desc_en": "Sit and press the dumbbells overhead until your arms are straight."
     },
     {
       "id": "cable-lateral-raise",
@@ -896,7 +934,9 @@
       "img": "cable-lateral-raise.gif",
       "equip": "cable",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تقف وترفع المقبض من جانبك إلى مستوى كتفك والكوع منحني قليلاً.",
+      "desc_en": "Stand and raise the handle out to your side to shoulder height with a slight bend in the elbow."
     },
     {
       "id": "lateral-raise-machine-alt-cablelateral",
@@ -905,7 +945,9 @@
       "img": "lateral-raise-machine-alt-cablelateral.gif",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تجلس وتدفع المسندين إلى الجانبين حتى مستوى كتفيك.",
+      "desc_en": "Sit and push the pads out to the sides to shoulder height."
     },
     {
       "id": "upright-row",
@@ -914,7 +956,9 @@
       "img": "upright-row.gif",
       "equip": "barbell",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تقف ممسكاً بالبار أمامك وترفعه إلى أعلى حتى يقترب من ذقنك والكوعان يرتفعان أولاً.",
+      "desc_en": "Stand holding the bar in front of you and pull it up toward your chin, leading with the elbows."
     },
     {
       "id": "face-pull",
@@ -926,7 +970,9 @@
       "set_seconds": 33,
       "also_ids": [
         "reverse-pec-deck-alt-facepull"
-      ]
+      ],
+      "desc_ar": "تقف أمام البكرة وتشد الحبل إلى وجهك مع سحب الكوعين إلى الجانبين.",
+      "desc_en": "Stand facing the pulley and pull the rope toward your face, drawing the elbows out to the sides."
     },
     {
       "id": "reverse-pec-deck",
@@ -938,7 +984,9 @@
       "set_seconds": 33,
       "also_ids": [
         "face-pull-alt-reversefly"
-      ]
+      ],
+      "desc_ar": "تجلس وصدرك إلى المسند وتفتح ذراعيك إلى الجانبين حتى مستوى كتفيك.",
+      "desc_en": "Sit facing the pad and open your arms out to the sides to shoulder height."
     },
     {
       "id": "full-can-raise",
@@ -947,7 +995,9 @@
       "img": "",
       "equip": "dumbbell",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تقف وترفع الدمبلتين إلى الجانبين والإبهامان إلى أعلى حتى مستوى الكتف.",
+      "desc_en": "Stand and raise the dumbbells out to the sides with the thumbs up to shoulder height."
     },
     {
       "id": "cable-external-rotation",
@@ -956,7 +1006,9 @@
       "img": "",
       "equip": "cable",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تقف والكوع ملاصق لجانبك وتدير ساعدك إلى الخارج بعيداً عن بطنك.",
+      "desc_en": "Stand with your elbow at your side and rotate your forearm outward, away from your stomach."
     },
     {
       "id": "cable-internal-rotation",
@@ -965,7 +1017,9 @@
       "img": "",
       "equip": "cable",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تقف والكوع ملاصق لجانبك وتدير ساعدك إلى الداخل عبر بطنك.",
+      "desc_en": "Stand with your elbow at your side and rotate your forearm inward across your stomach."
     },
     {
       "id": "cable-curl",
@@ -974,7 +1028,9 @@
       "img": "cable-curl.gif",
       "equip": "cable",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تقف وتثني كوعيك فترفع المقبض إلى كتفيك ثم تنزله.",
+      "desc_en": "Stand and bend your elbows to bring the handle up toward your shoulders, then lower it."
     },
     {
       "id": "machine-preacher-curl-alt-cablecurl",
@@ -983,7 +1039,9 @@
       "img": "machine-preacher-curl-alt-cablecurl.gif",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تضع ذراعك على المسند وتثني الكوع فترفع المقبض إلى كتفك ثم تنزله.",
+      "desc_en": "Rest your arm on the pad, bend the elbow to bring the handle up toward your shoulder, then lower it."
     },
     {
       "id": "barbell-curl",
@@ -992,7 +1050,9 @@
       "img": "barbell-curl.gif",
       "equip": "barbell",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تقف ممسكاً بالبار أمامك وتثني كوعيك فترفعه إلى صدرك ثم تنزله.",
+      "desc_en": "Stand holding the bar in front of you, bend your elbows to bring it up toward your chest, then lower it."
     },
     {
       "id": "machine-preacher-curl",
@@ -1004,7 +1064,9 @@
       "set_seconds": 33,
       "also_ids": [
         "cable-curl-alt-preachercurl"
-      ]
+      ],
+      "desc_ar": "تجلس وتضع ذراعك على المسند وتثني الكوع فترفع المقبض إلى كتفك.",
+      "desc_en": "Sit with your arm on the pad and bend the elbow to bring the handle up toward your shoulder."
     },
     {
       "id": "rope-pushdown",
@@ -1016,7 +1078,9 @@
       "set_seconds": 33,
       "also_ids": [
         "rope-pushdown-day-4"
-      ]
+      ],
+      "desc_ar": "تقف وتدفع الحبل إلى أسفل حتى يستقيم ذراعاك والكوعان ملاصقان لجانبيك.",
+      "desc_en": "Stand and push the rope down until your arms are straight, keeping the elbows at your sides."
     },
     {
       "id": "bar-pushdown-alt-ropepushdown",
@@ -1028,7 +1092,9 @@
       "set_seconds": 33,
       "also_ids": [
         "bar-pushdown-alt-ropepushdownd4"
-      ]
+      ],
+      "desc_ar": "تقف وتدفع البار إلى أسفل حتى يستقيم ذراعاك والكوعان ملاصقان لجانبيك.",
+      "desc_en": "Stand and push the bar down until your arms are straight, keeping the elbows at your sides."
     },
     {
       "id": "overhead-cable-extension",
@@ -1040,7 +1106,9 @@
       "set_seconds": 33,
       "also_ids": [
         "dumbbell-overhead-extension-alt-overheadtri"
-      ]
+      ],
+      "desc_ar": "تقف وذراعاك فوق رأسك وتثني الكوعين لتنزل الحبل خلف رأسك ثم تمددهما.",
+      "desc_en": "Stand with your arms overhead, bend the elbows to lower the rope behind your head, then straighten them."
     },
     {
       "id": "rope-hammer-curl",
@@ -1052,7 +1120,9 @@
       "set_seconds": 33,
       "also_ids": [
         "rope-hammer-curl-day-2"
-      ]
+      ],
+      "desc_ar": "تقف ممسكاً بالحبل والكفان متقابلان وتثني كوعيك فترفع الحبل إلى كتفيك.",
+      "desc_en": "Stand holding the rope with the palms facing each other and bend the elbows to bring it up toward your shoulders."
     },
     {
       "id": "dumbbell-hammer-curl-alt-ropehammer",
@@ -1064,7 +1134,9 @@
       "set_seconds": 33,
       "also_ids": [
         "dumbbell-hammer-curl-alt-ropehammercurl"
-      ]
+      ],
+      "desc_ar": "تقف بالدمبلتين إلى جانبيك والكفان متقابلان وتثني كوعيك فترفعهما إلى كتفيك.",
+      "desc_en": "Stand with the dumbbells at your sides and the palms facing in, and bend the elbows to bring them up toward your shoulders."
     },
     {
       "id": "cable-wrist-curl",
@@ -1073,7 +1145,9 @@
       "img": "cable-wrist-curl.gif",
       "equip": "cable",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تجلس وساعدك مستند والكف إلى أعلى وتثني رسغك فترفع المقبض ثم تنزله.",
+      "desc_en": "Sit with your forearm supported and the palm up, bend the wrist to curl the handle up, then lower it."
     },
     {
       "id": "cable-reverse-wrist-curl",
@@ -1082,7 +1156,9 @@
       "img": "cable-reverse-wrist-curl.gif",
       "equip": "cable",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تجلس وساعدك مستند والكف إلى أسفل وترفع المقبض بظهر يدك ثم تنزله.",
+      "desc_en": "Sit with your forearm supported and the palm down, lift the handle with the back of the hand, then lower it."
     },
     {
       "id": "dumbbell-pronation",
@@ -1091,7 +1167,9 @@
       "img": "",
       "equip": "dumbbell",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تثني كوعك إلى جانبك وتدير الدمبلة حتى يصبح الكف إلى أسفل ثم تعود.",
+      "desc_en": "With the elbow bent at your side, rotate the dumbbell until the palm faces down, then turn it back."
     },
     {
       "id": "dumbbell-supination",
@@ -1100,7 +1178,9 @@
       "img": "",
       "equip": "dumbbell",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تثني كوعك إلى جانبك وتدير الدمبلة حتى يصبح الكف إلى أعلى ثم تعود.",
+      "desc_en": "With the elbow bent at your side, rotate the dumbbell until the palm faces up, then turn it back."
     },
     {
       "id": "leg-press",
@@ -1109,7 +1189,9 @@
       "img": "leg-press.gif",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تجلس في الجهاز وتدفع المسند برجليك إلى الأمام حتى تمتد الركبتان تقريباً.",
+      "desc_en": "Sit in the machine and push the platform away with your feet until the knees are almost straight."
     },
     {
       "id": "incline-leg-press",
@@ -1118,7 +1200,9 @@
       "img": "incline-leg-press.gif",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تجلس في الجهاز المائل وتدفع المسند برجليك إلى أعلى وأمام حتى تمتد الركبتان.",
+      "desc_en": "Sit in the angled machine and push the platform up and away until the knees straighten."
     },
     {
       "id": "single-leg-press",
@@ -1127,7 +1211,9 @@
       "img": "",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 27
+      "set_seconds": 27,
+      "desc_ar": "تجلس وتدفع المسند برجل واحدة حتى تمتد الركبة ثم تعود.",
+      "desc_en": "Sit in the machine and push the platform with one leg until the knee straightens, then return."
     },
     {
       "id": "hack-squat-alt-legpress",
@@ -1136,7 +1222,9 @@
       "img": "hack-squat-alt-legpress.gif",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تقف في الجهاز وكتفاك تحت المسندين وتثني ركبتيك لتنزل ثم تدفع لتصعد واقفاً.",
+      "desc_en": "Stand in the machine with your shoulders under the pads, bend the knees to squat down, then push back up."
     },
     {
       "id": "leg-extension",
@@ -1145,7 +1233,9 @@
       "img": "leg-extension.gif",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تجلس وساقك خلف المسند وتمد ركبتك حتى يستقيم الساق ثم تنزله.",
+      "desc_en": "Sit with your shin behind the pad, straighten the knee, then lower it."
     },
     {
       "id": "light-full-range-squat-alt-legextension",
@@ -1154,7 +1244,9 @@
       "img": "light-full-range-squat-alt-legextension.gif",
       "equip": "bodyweight",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تقف وقدماك بعرض الكتفين وتثني ركبتيك لتنزل بجسمك ثم تصعد حتى تقف مستقيماً.",
+      "desc_en": "Stand with your feet shoulder-width apart, bend your knees to lower your body, then stand back up."
     },
     {
       "id": "seated-leg-curl",
@@ -1163,7 +1255,9 @@
       "img": "seated-leg-curl.gif",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تجلس وساقك أمام المسند وتثني ركبتك حتى يقترب الكعب من الفخذ ثم تعود.",
+      "desc_en": "Sit with your shin against the pad, bend the knee to bring the heel toward the thigh, then return."
     },
     {
       "id": "lying-leg-curl-alt-seatedlegcurl",
@@ -1172,7 +1266,9 @@
       "img": "lying-leg-curl-alt-seatedlegcurl.gif",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تستلقي على بطنك على الجهاز وتثني ركبتيك حتى يقترب الكعبان من الفخذين.",
+      "desc_en": "Lie face down on the machine and bend your knees to bring the heels toward your thighs."
     },
     {
       "id": "stiff-leg-deadlift",
@@ -1181,7 +1277,9 @@
       "img": "stiff-leg-deadlift.gif",
       "equip": "barbell",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تقف ممسكاً بالبار أمامك وتدفع وركيك إلى الخلف وتنزل بالبار والرجلان شبه مستقيمتين ثم تقف.",
+      "desc_en": "Stand holding the bar in front of you, push your hips back and lower the bar with the legs nearly straight, then stand up."
     },
     {
       "id": "hip-thrust-machine",
@@ -1193,7 +1291,9 @@
       "set_seconds": 33,
       "also_ids": [
         "barbell-hip-thrust-alt-hipthrustm"
-      ]
+      ],
+      "desc_ar": "تجلس في الجهاز وظهرك إلى المسند وتدفع وركيك إلى أعلى حتى يستقيم جسمك من الكتفين إلى الركبتين.",
+      "desc_en": "Sit in the machine with your back on the pad and drive your hips up until your body is straight from shoulders to knees."
     },
     {
       "id": "abductor-machine",
@@ -1202,7 +1302,9 @@
       "img": "abductor-machine.gif",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تجلس وتدفع ركبتيك إلى الخارج بعيداً عن بعضهما ثم تعود.",
+      "desc_en": "Sit and push your knees apart against the pads, then let them come back."
     },
     {
       "id": "band-lateral-walk-alt-abductor",
@@ -1211,7 +1313,9 @@
       "img": "band-lateral-walk-alt-abductor.gif",
       "equip": "bodyweight",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تضع الاستيك حول ركبتيك وتخطو خطوات جانبية قصيرة وركبتاك مفتوحتان.",
+      "desc_en": "Put the band around your knees and take short side steps while keeping your knees apart."
     },
     {
       "id": "adductor-machine",
@@ -1220,7 +1324,9 @@
       "img": "adductor-machine.gif",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تجلس وركبتاك مفتوحتان وتضمهما إلى بعضهما بقوة ثم تعود.",
+      "desc_en": "Sit with your knees apart and squeeze them together against the pads, then return."
     },
     {
       "id": "sumo-squat-alt-adductor",
@@ -1229,7 +1335,9 @@
       "img": "sumo-squat-alt-adductor.gif",
       "equip": "dumbbell",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تقف بخطوة واسعة وأصابع القدمين إلى الخارج وتمسك دمبلة أمامك وتنزل بجسمك بين رجليك ثم تصعد.",
+      "desc_en": "Stand with a wide stance and the toes turned out, hold a dumbbell in front of you, lower your body between your legs, then stand up."
     },
     {
       "id": "hanging-leg-raise",
@@ -1238,7 +1346,9 @@
       "img": "hanging-leg-raise.gif",
       "equip": "bodyweight",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تتعلق بالبار وترفع رجليك إلى أعلى أمامك وجسمك ثابت.",
+      "desc_en": "Hang from the bar and raise your legs in front of you while keeping your body steady."
     },
     {
       "id": "standing-calf-raise",
@@ -1247,7 +1357,9 @@
       "img": "standing-calf-raise.gif",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تقف وأصابع قدميك على المسند وترفع كعبيك إلى أعلى ثم تنزلهما.",
+      "desc_en": "Stand with the balls of your feet on the platform, raise your heels, then lower them."
     },
     {
       "id": "leg-press-calf-raise-alt-calfraise",
@@ -1256,7 +1368,9 @@
       "img": "leg-press-calf-raise-alt-calfraise.gif",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تجلس في الليج برس وتدفع المسند بأصابع قدميك حتى يمتد الكاحل ثم تعود.",
+      "desc_en": "Sit in the leg press and push the platform with the balls of your feet until the ankles extend, then return."
     },
     {
       "id": "seated-calf-raise",
@@ -1265,7 +1379,9 @@
       "img": "seated-calf-raise.gif",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تجلس والمسند على ركبتيك وترفع كعبيك إلى أعلى ثم تنزلهما.",
+      "desc_en": "Sit with the pad on your knees, raise your heels, then lower them."
     },
     {
       "id": "reverse-calf-raise",
@@ -1274,7 +1390,9 @@
       "img": "",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تقف على المسند بكعبيك وترفع أصابع قدميك إلى أعلى ثم تنزلها.",
+      "desc_en": "Stand with your heels on the platform and lift the toes up, then lower them."
     },
     {
       "id": "cable-hip-external-rotation",
@@ -1283,7 +1401,9 @@
       "img": "",
       "equip": "cable",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تقف والكابل عند كاحلك وتبعد رجلك إلى الخارج عن جسمك.",
+      "desc_en": "Stand with the cable at your ankle and move your leg out away from your body."
     },
     {
       "id": "cable-crunch",
@@ -1292,7 +1412,9 @@
       "img": "cable-crunch.gif",
       "equip": "cable",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تركع أمام البكرة وتشد الحبل لتنزل بجذعك حتى يقترب صدرك من ركبتيك.",
+      "desc_en": "Kneel facing the pulley and pull the rope down, curling your torso until your chest nears your knees."
     },
     {
       "id": "machine-crunch-alt-cablecrunch",
@@ -1301,7 +1423,9 @@
       "img": "machine-crunch-alt-cablecrunch.gif",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تجلس وكتفاك تحت المسندين وتثني جذعك إلى الأمام ثم تعود.",
+      "desc_en": "Sit with your shoulders under the pads, curl your torso forward, then return."
     },
     {
       "id": "plank",
@@ -1311,7 +1435,9 @@
       "equip": "bodyweight",
       "sets": 2,
       "reps": "30-40 ثانية",
-      "set_seconds": 35
+      "set_seconds": 35,
+      "desc_ar": "تستند على ساعديك وأصابع قدميك وتبقي جسمك مستقيماً من الرأس إلى الكعبين.",
+      "desc_en": "Rest on your forearms and toes and hold your body straight from head to heels."
     },
     {
       "id": "dead-bug-alt-plank",
@@ -1320,7 +1446,9 @@
       "img": "dead-bug-alt-plank.gif",
       "equip": "bodyweight",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تستلقي على ظهرك وذراعاك ورجلاك مرفوعتان وتمد ذراعاً ورجلاً متعاكسين ثم تعود.",
+      "desc_en": "Lie on your back with arms and legs raised, extend one arm and the opposite leg, then return."
     },
     {
       "id": "side-plank",
@@ -1330,7 +1458,9 @@
       "equip": "bodyweight",
       "sets": 2,
       "reps": "30-40 ثانية",
-      "set_seconds": 35
+      "set_seconds": 35,
+      "desc_ar": "تستند على ساعد واحد وجانب قدمك وترفع جسمك حتى يستقيم من الكتف إلى الكاحل.",
+      "desc_en": "Rest on one forearm and the side of your foot and lift your body so it is straight from shoulder to ankle."
     },
     {
       "id": "cable-seated-twist",
@@ -1339,7 +1469,9 @@
       "img": "",
       "equip": "cable",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تجلس والحبل بجانبك وتدير جذعك إلى الجانب الآخر بعيداً عن البكرة.",
+      "desc_en": "Sit with the cable at your side and turn your torso away from the pulley."
     },
     {
       "id": "abdominal-vacuum",
@@ -1349,7 +1481,9 @@
       "equip": "bodyweight",
       "sets": 2,
       "reps": "30-40 ثانية",
-      "set_seconds": 35
+      "set_seconds": 35,
+      "desc_ar": "تسحب بطنك إلى الداخل نحو العمود الفقري وتبقيه مشدوداً.",
+      "desc_en": "Draw your stomach in toward your spine and hold it tight."
     },
     {
       "id": "dumbbell-side-bend",
@@ -1358,7 +1492,9 @@
       "img": "dumbbell-side-bend.gif",
       "equip": "dumbbell",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تقف والدمبلة في يد واحدة وتميل بجذعك إلى ذلك الجانب ثم تعود.",
+      "desc_en": "Stand with a dumbbell in one hand, bend your torso to that side, then return."
     },
     {
       "id": "machine-neck-flexion",
@@ -1367,7 +1503,9 @@
       "img": "",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تجلس ورأسك بين المسندين وتثني رقبتك إلى الأمام ثم تعود.",
+      "desc_en": "Sit with your head between the pads, bend your neck forward, then return."
     },
     {
       "id": "machine-neck-extension",
@@ -1376,7 +1514,9 @@
       "img": "",
       "equip": "machine",
       "sets": 3,
-      "set_seconds": 33
+      "set_seconds": 33,
+      "desc_ar": "تجلس ورأسك بين المسندين وتدفعه إلى الخلف ثم تعود.",
+      "desc_en": "Sit with your head between the pads, push it backward, then return."
     }
   ]
 }
