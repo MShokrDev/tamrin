@@ -50,8 +50,8 @@ MAP = {
     # that had none now shows one. The two entries share an image on purpose.
     "machine-preacher-curl": ("machine-preacher-curl", "same"),
     "barbell-curl": ("barbell-curl", "same"),
-    "rope-pushdown": ("tricep-pushdown", "closest"),
-    "bar-pushdown-alt-ropepushdown": ("v-bar-tricep-pushdown", "same"),
+    "rope-pushdown": ("v-bar-tricep-pushdown", "closest"),
+    "bar-pushdown-alt-ropepushdown": ("tricep-pushdown", "same"),
     "overhead-cable-extension": ("cable-overhead-tricep-extension", "same"),
     "rope-hammer-curl": ("cable-hammer-curl", "same"),
     "dumbbell-hammer-curl-alt-ropehammer": ("hammer-curl", "same"),
