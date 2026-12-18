@@ -65,6 +65,8 @@ public final class ChoiceDialog {
         }
 
         dialog.setContentView(content);
+        // A tap outside closes it, so a question never traps him.
+        dialog.setCanceledOnTouchOutside(true);
         Window window = dialog.getWindow();
         if (window != null) {
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
