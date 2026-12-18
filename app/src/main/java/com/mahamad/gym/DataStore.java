@@ -216,6 +216,8 @@ public final class DataStore {
             exercise.equipment = json.optString("equip", "");
             exercise.defaultSets = json.optInt("sets", 0);
             exercise.defaultReps = json.optString("reps", "");
+            exercise.arabicDescription = json.optString("desc_ar", "");
+            exercise.englishDescription = json.optString("desc_en", "");
             exercise.setSeconds = json.optInt("set_seconds", 0);
             JSONArray also = json.optJSONArray("also_ids");
             if (also != null) {
@@ -259,7 +261,7 @@ public final class DataStore {
             part.arabicName = json.optString("ar", part.id);
             for (Models.Exercise exercise : exercisesIn(json.optJSONArray("exercises"))) {
                 part.exercises.add(exercise);
-                nameMuscle(exercise, muscle.arabicName);
+                nameMuscle(exercise, muscle.arabicName, part.arabicName);
             }
             if (!part.exercises.isEmpty()) muscle.parts.add(part);
         }
@@ -276,9 +278,13 @@ public final class DataStore {
         return result;
     }
 
-    /** The muscle a row shows under the exercise's name; the first part it is filed in wins. */
-    private static void nameMuscle(Models.Exercise exercise, String muscleName) {
+    /**
+     * The muscle and the part a row shows under the exercise's name; the first part the
+     * exercise is filed in wins, so an exercise listed twice reads the same every time.
+     */
+    private static void nameMuscle(Models.Exercise exercise, String muscleName, String partName) {
         if (exercise.muscleName.isEmpty()) exercise.muscleName = muscleName;
+        if (exercise.partName.isEmpty()) exercise.partName = partName;
     }
 
     private List<Models.TrainingDay> loadTrainingDays() {
