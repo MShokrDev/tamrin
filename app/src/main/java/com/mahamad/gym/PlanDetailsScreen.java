@@ -69,10 +69,13 @@ public final class PlanDetailsScreen {
     }
 
     /**
-     * The page's own top bar, shaped the way the calendar's event page is: the ✕ in
-     * the corner, the pencil beside it, and the red bin alone at the other end where
-     * that page has its three dots. In this app's right-to-left layout the row starts
-     * at the right, so the ✕ is the first thing in it and the bin is the last.
+     * The page's own top bar, shaped the way the calendar's event page is: the ✕ alone
+     * in the corner, and edit and delete together at the other end, where that page
+     * keeps its three dots. The icons have no boxes behind them — each one is drawn at
+     * the size of the square that used to hold it, and the square is only the touch
+     * target now — and the bin is drawn in the app's own red. In this app's
+     * right-to-left layout the row starts at the right, so the ✕ is the first thing in
+     * it and the bin is the last.
      */
     private static View topBar(final Activity activity, final DataStore data,
                                final Navigation navigation, final Models.Plan plan) {
@@ -82,37 +85,42 @@ public final class PlanDetailsScreen {
                 Design.dp(activity, Dimens.PAGE_PADDING),
                 Design.dp(activity, Dimens.PLAN_BAR_BOTTOM_GAP));
 
-        bar.addView(Buttons.drawnIcon(activity, Buttons.ICON_CLOSE, Design.SURFACE_CARD,
-                Design.TEXT_PRIMARY, ArabicText.format(activity, R.string.plan_close),
+        bar.addView(Buttons.drawnIcon(activity, Buttons.ICON_CLOSE,
+                android.graphics.Color.TRANSPARENT, Design.TEXT_PRIMARY,
+                ArabicText.format(activity, R.string.plan_close),
                 new View.OnClickListener() {
                     @Override public void onClick(View view) {
                         navigation.openPlans();
                     }
                 }));
 
-        View edit = Buttons.drawnIcon(activity, Buttons.ICON_EDIT, Design.SURFACE_CARD,
-                Design.TEXT_PRIMARY, ArabicText.format(activity, R.string.plan_edit),
+        // The gap between the ✕ and the pair on the other end.
+        bar.addView(UiKit.space(activity, 0), UiKit.layoutParams(0, 1, 1f));
+
+        View edit = Buttons.drawnIcon(activity, Buttons.ICON_EDIT,
+                android.graphics.Color.TRANSPARENT, Design.TEXT_PRIMARY,
+                ArabicText.format(activity, R.string.plan_edit),
                 new View.OnClickListener() {
                     @Override public void onClick(View view) {
                         navigation.editPlan(PlanDraft.from(plan));
                     }
                 });
-        LinearLayout.LayoutParams editParams = UiKit.layoutParams(
-                Design.dp(activity, Dimens.PLAN_ICON_BUTTON_SIZE),
-                Design.dp(activity, Dimens.PLAN_ICON_BUTTON_SIZE));
-        editParams.setMarginStart(Design.dp(activity, Dimens.PLAN_BAR_ICON_GAP));
-        bar.addView(edit, editParams);
+        bar.addView(edit, UiKit.layoutParams(Design.dp(activity, Dimens.PLAN_ICON_BUTTON_SIZE),
+                Design.dp(activity, Dimens.PLAN_ICON_BUTTON_SIZE)));
 
-        bar.addView(UiKit.space(activity, 0),
-                UiKit.layoutParams(0, 1, 1f));
-
-        bar.addView(Buttons.drawnIcon(activity, Buttons.ICON_DELETE, Design.DANGER,
-                Design.TEXT_PRIMARY, ArabicText.format(activity, R.string.plan_delete),
+        View bin = Buttons.drawnIcon(activity, Buttons.ICON_DELETE,
+                android.graphics.Color.TRANSPARENT, Design.DANGER,
+                ArabicText.format(activity, R.string.plan_delete),
                 new View.OnClickListener() {
                     @Override public void onClick(View view) {
                         confirmDelete(activity, data, navigation, plan);
                     }
-                }));
+                });
+        LinearLayout.LayoutParams binParams = UiKit.layoutParams(
+                Design.dp(activity, Dimens.PLAN_ICON_BUTTON_SIZE),
+                Design.dp(activity, Dimens.PLAN_ICON_BUTTON_SIZE));
+        binParams.setMarginStart(Design.dp(activity, Dimens.PLAN_BAR_ICON_GAP));
+        bar.addView(bin, binParams);
         return bar;
     }
 
@@ -131,15 +139,14 @@ public final class PlanDetailsScreen {
         if (!plan.appointment) return ArabicText.format(activity, R.string.plan_reminder_none);
         if (!plan.reminder) return ArabicText.format(activity, R.string.plan_reminder_plan_off);
         if (!Notifications.allowed(activity)) return ArabicText.format(activity, R.string.plan_reminder_off);
-        return ArabicText.format(activity, R.string.plan_reminder_lead,
-                ArabicText.digits(data.settings().leadMinutes));
+        return ArabicText.lead(activity, data.settings().leadMinutes);
     }
 
     /** حذف / إلغاء: either one closes the question, and only حذف removes the plan. */
     private static void confirmDelete(final Activity activity, final DataStore data,
                                       final Navigation navigation, final Models.Plan plan) {
         ChoiceDialog.show(activity,
-                ArabicText.format(activity, R.string.plan_delete_confirm, plan.name),
+                ArabicText.format(activity, R.string.plan_delete_title),
                 new String[]{ArabicText.format(activity, R.string.plan_delete_yes),
                         ArabicText.format(activity, R.string.plan_cancel)},
                 new ChoiceDialog.Listener() {
