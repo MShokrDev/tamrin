@@ -56,13 +56,25 @@ echo "== zipalign"
 "$BT/zipalign" -f -p 4 "$OUT/app-with-dex.apk" "$OUT/app-aligned.apk"
 
 echo "== sign"
-KS=$PROJ/keystore.jks
+# The key that signs a release comes from outside the repository: the environment names
+# it, and only an unsigned local run falls back to a throwaway key in the home folder.
+KS=${TAMRIN_KEYSTORE:-$PROJ/keystore.jks}
+ALIAS=${TAMRIN_KEY_ALIAS:-gym}
+STORE_PASS=${TAMRIN_STORE_PASSWORD:-gymapp2026}
+KEY_PASS=${TAMRIN_KEY_PASSWORD:-$STORE_PASS}
+if [ -n "${TAMRIN_STORE_PASSWORD_FILE:-}" ]; then
+  STORE_PASS=$(cat "$TAMRIN_STORE_PASSWORD_FILE")
+  KEY_PASS=$(cat "${TAMRIN_KEY_PASSWORD_FILE:-$TAMRIN_STORE_PASSWORD_FILE}")
+fi
+# apksigner reads the passwords from the environment, so neither lands on a command line.
+export TAMRIN_SIGN_STORE_PASS=$STORE_PASS TAMRIN_SIGN_KEY_PASS=$KEY_PASS
+PASS_ARGS=(--ks-pass env:TAMRIN_SIGN_STORE_PASS --key-pass env:TAMRIN_SIGN_KEY_PASS)
 if [ ! -f "$KS" ]; then
-  "$JAVA_HOME/bin/keytool" -genkeypair -v -keystore "$KS" -storepass gymapp2026 -keypass gymapp2026 \
-    -alias gym -keyalg RSA -keysize 2048 -validity 10000 \
+  "$JAVA_HOME/bin/keytool" -genkeypair -v -keystore "$KS" -storepass "$STORE_PASS" -keypass "$KEY_PASS" \
+    -alias "$ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=Gym App, OU=Dev, O=Gym, L=Cairo, S=Cairo, C=EG" >/dev/null 2>&1
 fi
-"$BT/apksigner" sign --ks "$KS" --ks-pass pass:gymapp2026 --key-pass pass:gymapp2026 \
+"$BT/apksigner" sign --ks "$KS" "${PASS_ARGS[@]}" \
   --min-sdk-version 24 --out "$OUT/gym.apk" "$OUT/app-aligned.apk"
 "$BT/apksigner" verify --print-certs "$OUT/gym.apk" | head -3
 ls -la "$OUT/gym.apk"
