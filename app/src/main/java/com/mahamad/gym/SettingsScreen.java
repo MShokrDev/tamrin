@@ -206,8 +206,8 @@ public final class SettingsScreen {
 
     private static String leadLabel(Activity activity, int minutes) {
         return minutes <= 0
-                ? ArabicText.format(activity, R.string.lead_exact)
-                : ArabicText.format(activity, R.string.lead_minutes, ArabicText.digits(minutes));
+                ? ArabicText.format(activity, R.string.lead_exact).toString()
+                : ArabicText.lead(activity, minutes);
     }
 
     /** With a picture already set he can change it or take it away. */
@@ -217,9 +217,10 @@ public final class SettingsScreen {
             return;
         }
         ChoiceDialog.show(activity, ArabicText.format(activity, R.string.settings_gym_code),
+                // Two answers only: change the picture, or take it away. The dialog
+                // closes on a tap outside, so no third way out is needed.
                 new String[]{ArabicText.format(activity, R.string.gym_code_change),
-                        ArabicText.format(activity, R.string.gym_code_remove),
-                        ArabicText.format(activity, R.string.plan_cancel)},
+                        ArabicText.format(activity, R.string.gym_code_remove)},
                 new ChoiceDialog.Listener() {
                     @Override public void onChoice(int index) {
                         if (index == 0) {
