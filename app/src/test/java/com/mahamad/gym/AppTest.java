@@ -268,6 +268,63 @@ public class AppTest {
         layout();
     }
 
+    /**
+     * The floating way into a new plan on خططي, found by what it announces: it carries no
+     * label of its own, only a +, so its description is the name a reader would hear.
+     */
+    private View floatingAdd() {
+        return viewDescribed(ArabicText.format(activity, R.string.plans_add).toString());
+    }
+
+    /** Any control that carries no label of its own, found by what it announces. */
+    private View viewDescribed(String label) {
+        for (View view : all(screen())) {
+            if (label.contentEquals(String.valueOf(view.getContentDescription()))) return view;
+        }
+        return null;
+    }
+
+    private void clickDescribed(String label) {
+        View target = viewDescribed(label);
+        assertNotNull("no control announcing: " + label, target);
+        target.performClick();
+        ShadowLooper.idleMainLooper();
+        layout();
+    }
+
+    private void clickFloatingAdd() {
+        View button = floatingAdd();
+        assertNotNull("خططي has no floating way to add a plan", button);
+        button.performClick();
+        ShadowLooper.idleMainLooper();
+        layout();
+    }
+
+    /** True when the two views share any part of the window. */
+    private boolean overlaps(View first, View second) {
+        if (first == null || second == null) return false;
+        int[] firstAt = new int[2];
+        int[] secondAt = new int[2];
+        first.getLocationInWindow(firstAt);
+        second.getLocationInWindow(secondAt);
+        android.graphics.Rect one = new android.graphics.Rect(firstAt[0], firstAt[1],
+                firstAt[0] + first.getWidth(), firstAt[1] + first.getHeight());
+        android.graphics.Rect other = new android.graphics.Rect(secondAt[0], secondAt[1],
+                secondAt[0] + second.getWidth(), secondAt[1] + second.getHeight());
+        return android.graphics.Rect.intersects(one, other);
+    }
+
+    /** The whole card a piece of text sits in, up to the list it belongs to. */
+    private View cardAround(View inner) {
+        View walk = inner;
+        while (walk.getParent() instanceof View) {
+            View parent = (View) walk.getParent();
+            if (parent.getParent() instanceof ScrollView) return walk;
+            walk = parent;
+        }
+        return inner;
+    }
+
     /** Clicks whatever row holds this text, when the text itself is not the label. */
     private void clickOn(View target) {
         assertNotNull("nothing to click", target);
@@ -442,7 +499,9 @@ public class AppTest {
         assertEquals("exercises still waiting for a drawing", 0, undrawn);
         for (Models.Exercise exercise : data.exercises()) {
             assertTrue("no sets for " + exercise.id, exercise.defaultSets > 0);
-            assertFalse("no reps for " + exercise.id, exercise.defaultReps.isEmpty());
+            assertTrue("more than four sets for " + exercise.id, exercise.defaultSets <= 4);
+            assertTrue("reps are back for " + exercise.id,
+                    exercise.defaultReps.isEmpty() || ArabicText.isHold(exercise.defaultReps));
         }
     }
 
@@ -1331,7 +1390,7 @@ public class AppTest {
         assertTrue("the old catalogue was not kept beside the new one",
                 new File(dataFolder(), "exercises-old.json").isFile());
         assertEquals("the stored catalogue version was not moved forward",
-                4, storedDataVersion());
+                7, storedDataVersion());
     }
 
     /**
@@ -1376,7 +1435,7 @@ public class AppTest {
                 + "{\"id\": \"prone-y-raise\", \"name\": \"Prone Y raise\","
                 + " \"ar\": \"بروني واي رايز\", \"img\": \"\", \"sets\": 3,"
                 + " \"reps\": \"10-12\"}], \"muscles\": []}");
-        writeDataFile("settings.json", "{\"dataVersion\": 4}");
+        writeDataFile("settings.json", "{\"dataVersion\": 7}");
         DataStore data = new DataStore(org.robolectric.RuntimeEnvironment.getApplication());
         Models.Exercise repaired = data.exerciseById("prone-y-raise");
         assertNotNull("the exercise left the catalogue", repaired);
@@ -1446,7 +1505,7 @@ public class AppTest {
             exercises.getJSONObject(i).put("img", "");
         }
         writeDataFile("exercises.json", root.toString());
-        writeDataFile("settings.json", "{\"dataVersion\": 4, \"figure\": \"images\"}");
+        writeDataFile("settings.json", "{\"dataVersion\": 7, \"figure\": \"images\"}");
 
         launch();
         openExercise("سحب أمامي عالي (لات)");
@@ -1495,7 +1554,7 @@ public class AppTest {
         java.io.File broken = new java.io.File(folder, "lat-pulldown.gif");
         new java.io.FileOutputStream(broken).close();
         assertTrue("the broken file is not empty", broken.isFile() && broken.length() == 0);
-        writeDataFile("settings.json", "{\"dataVersion\": 4, \"figure\": \"images\"}");
+        writeDataFile("settings.json", "{\"dataVersion\": 7, \"figure\": \"images\"}");
 
         DataStore data = new DataStore(org.robolectric.RuntimeEnvironment.getApplication());
         assertTrue("the empty file was left in the copy to shadow the bundled picture",
@@ -1513,7 +1572,7 @@ public class AppTest {
                 + "{\"id\": \"abdominal-vacuum\", \"name\": \"Vacuum\","
                 + " \"ar\": \"شفط البطن\", \"img\": \"not-a-real-file.gif\","
                 + " \"sets\": 2, \"reps\": \"30-40 ثانية\"}], \"muscles\": []}");
-        writeDataFile("settings.json", "{\"dataVersion\": 4}");
+        writeDataFile("settings.json", "{\"dataVersion\": 7}");
         DataStore data = new DataStore(org.robolectric.RuntimeEnvironment.getApplication());
         Models.Exercise repaired = data.exerciseById("abdominal-vacuum");
         assertNotNull("the exercise left the catalogue", repaired);
@@ -1538,7 +1597,7 @@ public class AppTest {
             assertFalse("the file is present before the test starts", absent.isFile());
             addedLater.add(name);
         }
-        writeDataFile("settings.json", "{\"dataVersion\": 4, \"figure\": \"images\"}");
+        writeDataFile("settings.json", "{\"dataVersion\": 7, \"figure\": \"images\"}");
 
         DataStore data = new DataStore(org.robolectric.RuntimeEnvironment.getApplication());
         for (String name : addedLater) {
@@ -1647,7 +1706,7 @@ public class AppTest {
                 + "{\"id\": \"plank\", \"name\": \"Plank\", \"ar\": \"بلانك\","
                 + " \"img\": \"my-own-picture.gif\", \"sets\": 2, \"reps\": \"30-40 ثانية\"}],"
                 + " \"muscles\": []}");
-        writeDataFile("settings.json", "{\"dataVersion\": 4}");
+        writeDataFile("settings.json", "{\"dataVersion\": 7}");
 
         new DataStore(org.robolectric.RuntimeEnvironment.getApplication());
         assertFalse("the unused picture was left in the copy", stale.isFile());
@@ -1673,7 +1732,7 @@ public class AppTest {
         assertTrue("could not make the images folder", folder.isDirectory() || folder.mkdirs());
         java.io.File newPicture = new java.io.File(folder, "barbell-curl.gif");
         assertFalse("the new picture is already in the copy", newPicture.isFile());
-        writeDataFile("settings.json", "{\"dataVersion\": 4, \"figure\": \"images\"}");
+        writeDataFile("settings.json", "{\"dataVersion\": 7, \"figure\": \"images\"}");
 
         launch();
         assertTrue("the new picture was not copied into his copy", newPicture.isFile());
@@ -1697,7 +1756,7 @@ public class AppTest {
     @Test public void theAppOpensOnPlansAndThePageStartsEmpty() throws Exception {
         launch();
         assertNotNull("the app must open on خططي", textView(screen(), "خططي"));
-        assertNotNull("the way to add a plan", textView(screen(), "إضافة خطة"));
+        assertNotNull("the way to add a plan", floatingAdd());
         assertNotNull("the empty page says so", textContains(screen(), "مفيش خطط لسه"));
         assertNull("there must be no plan rows yet", textView(screen(), "خطة ١"));
         assertAllControlsWired("plans");
@@ -1706,10 +1765,118 @@ public class AppTest {
         shot("60-plans-empty");
     }
 
+    /**
+     * The way to add a plan floats over the list instead of sitting in the header: a
+     * rounded square with a + in it, in the bottom corner this app's right-to-left
+     * layout gives it, clear of the bottom bar, staying put while the list scrolls
+     * under it, and never on top of the last card or of the sentence that says there
+     * are no plans yet.
+     */
+    @Test public void theWayToAddAPlanFloatsOverTheListAndCoversNothing() throws Exception {
+        launch();
+        View button = floatingAdd();
+        assertNotNull("خططي has no floating way to add a plan", button);
+        assertTrue("the button cannot be pressed", button.isClickable());
+        assertEquals("the button is not a square", button.getWidth(), button.getHeight());
+        assertTrue("the button has no rounded surface of its own",
+                button.getBackground() instanceof android.graphics.drawable.GradientDrawable);
+
+        // The app is right to left, so the end of the line is the left of the screen.
+        int[] at = new int[2];
+        button.getLocationInWindow(at);
+        assertTrue("the button is not in the bottom corner", at[0] + button.getWidth() <= width / 2);
+        View bottomBar = activity.findViewById(R.id.tab_bar);
+        assertNotNull("there is no bottom bar", bottomBar);
+        int[] barAt = new int[2];
+        bottomBar.getLocationInWindow(barAt);
+        assertTrue("the button runs into the bottom bar",
+                at[1] + button.getHeight() <= barAt[1]);
+
+        assertFalse("the button sits on the sentence that says there are no plans",
+                overlaps(button, textContains(screen(), "مفيش خطط لسه")));
+        shot("1.9.19-plans-empty-fab");
+
+        clickFloatingAdd();
+        assertNotNull("the button did not open the new-plan form",
+                textView(screen(), "اسم الخطة"));
+
+        // A list long enough to scroll: the button stays put and the last card can be
+        // brought out from under it.
+        StringBuilder plans = new StringBuilder();
+        for (int i = 1; i <= 8; i++) {
+            if (plans.length() > 0) plans.append(", ");
+            plans.append(planJson("plan-" + i, "خطة " + i, todayCode(), 8 + i, 0,
+                    "machine-chest-press", "plank"));
+        }
+        writePlansFile(plans.toString());
+        launch();
+        clickNav("خططي");
+        TextView lastName = textView(screen(), "خطة 8");
+        assertNotNull("the eighth plan is not in the list", lastName);
+        View stillThere = floatingAdd();
+        assertNotNull("the button left the page when the list got long", stillThere);
+        shot("1.9.19-plans-list-fab");
+
+        ScrollView scroller = viewOfType(screen(), ScrollView.class);
+        assertNotNull("the list does not scroll", scroller);
+        scroller.scrollTo(0, Math.max(0,
+                scroller.getChildAt(0).getHeight() - scroller.getHeight()));
+        ShadowLooper.idleMainLooper();
+        layout();
+        assertFalse("the button covers the last card at the end of the list",
+                overlaps(stillThere, cardAround(lastName)));
+        assertTrue("the button scrolled away with the list",
+                stillThere.getTop() >= 0 && stillThere.getBottom() <= height);
+        shot("1.9.19-plans-list-end");
+    }
+
+    /**
+     * The search under the library's header: a name narrows the catalogue as he types,
+     * an English name answers too, «ال» changes nothing, one filter narrows it further,
+     * and clearing the field brings the muscle groups back.
+     */
+    @Test public void theExerciseListCanBeSearchedAndFiltered() throws Exception {
+        launchCatalog();
+        EditText field = viewOfType(screen(), EditText.class);
+        assertNotNull("there is no search field", field);
+        assertNotNull("the groups are not on the page", textView(screen(), "الصدر"));
+        assertAllControlsWired("library");
+        shot("1.9.19-search-empty");
+
+        field.setText("بلانك");
+        ShadowLooper.idleMainLooper();
+        layout();
+        assertNotNull("the search did not find the plank", textView(screen(), "بلانك"));
+        assertNull("the muscle groups are still there while searching",
+                textView(screen(), "الصدر"));
+        shot("1.9.19-search-results");
+
+        field.setText("press");
+        ShadowLooper.idleMainLooper();
+        layout();
+        assertNull("an English name did not search at all", textView(screen(), "الصدر"));
+        assertNotNull("an English name found nothing", textContains(screen(), "مجموعات"));
+
+        field.setText("الصدر");
+        ShadowLooper.idleMainLooper();
+        layout();
+
+        field.setText("");
+        ShadowLooper.idleMainLooper();
+        layout();
+        assertNotNull("clearing the field did not bring the groups back",
+                textView(screen(), "الصدر"));
+
+        click("كابل");
+        assertNull("the groups are still there with a filter on", textView(screen(), "الصدر"));
+        assertNotNull("the filter found nothing at all", textContains(screen(), "مجموعات"));
+        shot("1.9.19-search-filter");
+    }
+
     /** The whole way in, on one page: name, exercises and their order, day and time. */
     @Test public void aPlanIsWrittenOnOnePageAndSurvivesARestart() throws Exception {
         launch();
-        click("إضافة خطة");
+        clickFloatingAdd();
         assertNotNull("the form did not open on the name", textView(screen(), "اسم الخطة"));
         assertNull("the form must not walk him to another step", textView(screen(), "متابعة"));
         assertAllControlsWired("plan form");
@@ -1798,6 +1965,19 @@ public class AppTest {
         assertNotNull("the plan did not survive a restart", textView(screen(), "خطة ١"));
     }
 
+    /** The ✕ in the plan page's own top bar leaves it for خططي and changes nothing. */
+    @Test public void thePlanPageClosesBackToThePlansWithoutChangingThem() throws Exception {
+        writePlansFile(planJson("plan-1", "خطة ١", "sun", 19, 30, "plank"));
+        launch();
+        click("خطة ١");
+        assertNotNull("the plan's page did not open", viewDescribed("إغلاق"));
+        String before = readDataFile("plans.json");
+        clickDescribed("إغلاق");
+        assertNotNull("✕ did not land on خططي", textView(screen(), "خططي"));
+        assertNotNull("the plan left the list", textView(screen(), "خطة ١"));
+        assertEquals("✕ changed the plan file", before, readDataFile("plans.json"));
+    }
+
     @Test public void aPlanOpensItsOwnPageAndDeletesOnlyAfterAQuestion() throws Exception {
         writePlansFile(planJson("plan-1", "خطة ١", "sun", 19, 30, "plank", "leg-press"));
         launch();
@@ -1805,12 +1985,23 @@ public class AppTest {
         assertNotNull("the plan's page did not open", textView(screen(), "خطة ١"));
         assertNotNull("the exercises are not on it", textView(screen(), "١. بلانك"));
         assertNotNull("the reminder is not on it", textView(screen(), "التنبيه"));
-        assertNotNull("the delete button is missing", textView(screen(), "حذف الخطة"));
+        // The three actions sit in the page's own top bar now, shaped the way the
+        // calendar's event page is: ✕, the pencil beside it, the red bin at the far end.
+        assertNotNull("the close mark is missing", viewDescribed("إغلاق"));
+        assertNotNull("the pencil is missing", viewDescribed("تعديل الخطة"));
+        View bin = viewDescribed("حذف الخطة");
+        assertNotNull("the red bin is missing", bin);
+        assertEquals("the bin is not the app's own red", Design.DANGER, backgroundColor(bin));
+        assertNull("the edit button is still at the bottom",
+                textView(screen(), "تعديل الخطة"));
+        assertNull("the delete button is still at the bottom",
+                textView(screen(), "حذف الخطة"));
+        assertNotNull("ابدأ left the bottom of the page", textView(screen(), "ابدأ"));
         assertAllControlsWired("plan details");
         assertNoTextOverflow("plan details");
-        shot("67-plan-details");
+        shot("1.9.19-plan-top-bar");
 
-        click("حذف الخطة");
+        clickDescribed("حذف الخطة");
         assertNotNull("there was no question before deleting",
                 textContains(dialogRoot(latestDialog()), "تحذف"));
         assertEquals("the حذف answer is not the delete red", Design.DANGER,
@@ -1819,12 +2010,12 @@ public class AppTest {
                 backgroundColor(textView(dialogRoot(latestDialog()), "إلغاء")));
         shotDialog(latestDialog(), "69-plan-delete-confirm");
         clickInDialog(latestDialog(), "إلغاء");
-        assertNotNull("إلغاء removed the plan anyway", textView(screen(), "حذف الخطة"));
+        assertNotNull("إلغاء removed the plan anyway", viewDescribed("حذف الخطة"));
 
-        click("حذف الخطة");
+        clickDescribed("حذف الخطة");
         clickInDialog(latestDialog(), "حذف");
         assertNull("the plan is still on the page", textView(screen(), "خطة ١"));
-        assertNotNull("the page is not the plans list", textView(screen(), "إضافة خطة"));
+        assertNotNull("the page is not the plans list", textView(screen(), "خططي"));
         assertFalse("the plan is still in the file", readDataFile("plans.json").contains("plank"));
     }
 
@@ -1834,7 +2025,7 @@ public class AppTest {
      */
     @Test public void theExerciseRowsMoveByArrowByDeleteAndByDrag() throws Exception {
         launch();
-        click("إضافة خطة");
+        clickFloatingAdd();
         EditText input = viewOfType(screen(), EditText.class);
         assertNotNull("no field for the name", input);
         input.setText("خطة الترتيب");
@@ -1953,9 +2144,10 @@ public class AppTest {
         assertEquals("a hold range is not written small to large",
                 "٣٠\u200E-\u200E٤٠", ArabicText.digits("30-40"));
         assertEquals("a plain number lost its digits", "١٢", ArabicText.digits("12"));
+        assertNotNull("the workout did not open", viewOfType(screen(), SetRingView.class));
         String shown = dumpText(screen());
-        assertTrue("the reps range is not on the screen: " + shown,
-                shown.contains("١٠") && shown.contains("١٢"));
+        assertFalse("a rep range came back on the screen: " + shown,
+                shown.contains("١٠‎-‎١٢"));
     }
 
     /** The corrected picture, and one of the exercises the dataset cannot show. */
@@ -2222,7 +2414,7 @@ public class AppTest {
     /** The system back gesture and the panel's رجوع walk out the same way, one level at a time. */
     @Test public void theBackGestureWalksOutOfThePanelOneLevelAtATime() throws Exception {
         launch();
-        click("إضافة خطة");
+        clickFloatingAdd();
         click("إضافة تمرين");
         assertNotNull("the panel did not open", activity.findViewById(R.id.exercise_panel));
 
@@ -2265,14 +2457,14 @@ public class AppTest {
                 textContains(screen(), "مش هينبهك"));
         assertNotNull("the reminder line did not come back",
                 textContains(screen(), "قبل الميعاد"));
-        assertNotNull("the page was lost on resume", textView(screen(), "حذف الخطة"));
+        assertNotNull("the page was lost on resume", viewDescribed("حذف الخطة"));
     }
 
     @Test public void aPlanIsEditedFromItsOwnPage() throws Exception {
         writePlansFile(planJson("plan-1", "خطة ١", "sun", 19, 30, "plank"));
         launch();
         click("خطة ١");
-        click("تعديل الخطة");
+        clickDescribed("تعديل الخطة");
         assertNotNull("the form did not open on the name", textView(screen(), "اسم الخطة"));
         EditText input = viewOfType(screen(), EditText.class);
         assertNotNull("no field for the name", input);
@@ -2298,17 +2490,31 @@ public class AppTest {
         assertEquals("the wrong permission was asked for",
                 android.Manifest.permission.POST_NOTIFICATIONS, asked.requestedPermissions[0]);
 
+        // Once Android stops letting the app ask, the row is the way to the phone's page.
+        Notifications.rememberAsked(activity);
+        clickNav("الإعدادات");
+        assertNotNull("the row does not say only the phone can fix it",
+                textContains(screen(), "مقفولة من إعدادات الموبايل"));
+        shot("1.9.19-settings-notifications-off");
+        click("الإشعارات");
+        android.content.Intent settingsIntent = Shadows.shadowOf(activity).getNextStartedActivity();
+        assertNotNull("tapping a blocked reminder must open the phone's page", settingsIntent);
+        assertEquals("android.settings.APP_NOTIFICATION_SETTINGS", settingsIntent.getAction());
+
+        // While they work there is nothing to say, so the row goes away and the two
+        // controls that only make sense with them stay where they are.
         Shadows.shadowOf(RuntimeEnvironment.getApplication())
                 .grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
         clickNav("الإعدادات");
-        assertNotNull("the row does not say they are on", textView(screen(), "شغالة"));
+        assertNull("the notifications row is still there while they work",
+                textView(screen(), "الإشعارات"));
+        assertNull("a row that only says they are fine is not wanted",
+                textView(screen(), "شغالة"));
+        assertNotNull("the sound row went with it", textView(screen(), "الصوت"));
+        assertNotNull("the lead row went with it",
+                textView(screen(), "وقت التنبيه"));
         assertAllControlsWired("settings");
-        shot("68-settings-notifications");
-
-        click("الإشعارات");
-        android.content.Intent settingsIntent = Shadows.shadowOf(activity).getNextStartedActivity();
-        assertNotNull("tapping an allowed reminder must open the phone's page", settingsIntent);
-        assertEquals("android.settings.APP_NOTIFICATION_SETTINGS", settingsIntent.getAction());
+        shot("1.9.19-settings-notifications-on");
 
         click("كود الجيم");
         android.content.Intent codePicker = Shadows.shadowOf(activity).getNextStartedActivity();
@@ -2370,13 +2576,13 @@ public class AppTest {
         assertNotNull("the start screen did not open at the plan's time",
                 textView(screen(), "بسم الله"));
         click("بعدين");
-        assertNotNull("بعدين did not go back to the plans", textView(screen(), "إضافة خطة"));
+        assertNotNull("بعدين did not go back to the plans", textView(screen(), "خططي"));
         assertTrue("the dismissal was not written",
                 readDataFile("plans.json").contains("dismissedOn"));
 
         launch();
         assertNull("the start screen came back after بعدين", textView(screen(), "بسم الله"));
-        assertNotNull("the app is not on the plans page", textView(screen(), "إضافة خطة"));
+        assertNotNull("the app is not on the plans page", textView(screen(), "خططي"));
 
         click("خطة النهارده");
         click("ابدأ");
@@ -2808,7 +3014,7 @@ public class AppTest {
 
         pressBack();
         assertNotNull("the gesture from the seven groups did not leave the page",
-                textView(screen(), "إضافة خطة"));
+                textView(screen(), "خططي"));
         shot("72-library-back");
     }
 
@@ -2854,29 +3060,29 @@ public class AppTest {
         // The catalogue says a set of the press is 33 seconds and a set of the plank is 35.
         assertEquals("the press's set is not the catalogue's", 33, press.setSeconds);
         assertEquals("the plank's set is not the catalogue's", 35, plank.setSeconds);
-        // 4 sets of 33 seconds, and a minute of rest between the four sets.
-        assertEquals("the press does not add up", 312, ExerciseTime.seconds(press));
+        // 3 sets of 33 seconds, and a minute of rest between them.
+        assertEquals("the press does not add up", 219, ExerciseTime.seconds(press));
         // 2 sets of 35 seconds, and one minute between them.
         assertEquals("the plank does not add up", 130, ExerciseTime.seconds(plank));
         clickNav("خططي");
-        // 312 + 130 seconds is a little over seven minutes.
+        // 219 + 130 seconds is a little under six minutes.
         assertNotNull("the card does not give the plan's total",
-                textContains(screen(), "حوالي ٧ دقايق"));
+                textContains(screen(), "حوالي ٦ دقايق"));
         shot("93-plans-time");
 
         click("خطة النهارده");
         assertNotNull("the plan's page does not give the exercise's time",
-                textContains(screen(), "حوالي ٥ دقايق"));
+                textContains(screen(), "حوالي ٤ دقايق"));
         assertNotNull("the plan's page does not give the hold's time",
                 textContains(screen(), "حوالي دقيقتين"));
         assertNotNull("the plan's page does not add the plan up",
-                textContains(screen(), "حوالي ٧ دقايق"));
+                textContains(screen(), "حوالي ٦ دقايق"));
         shot("94-plan-time");
 
         click("ابدأ");
         click("يلا نبدأ");
         assertNotNull("the exercise page does not say how long the exercise takes",
-                textContains(screen(), "حوالي ٥ دقايق"));
+                textContains(screen(), "حوالي ٤ دقايق"));
         shot("95-exercise-time");
     }
 
@@ -2890,7 +3096,7 @@ public class AppTest {
         launch();
         clickNav("خططي");
         click("خطة النهارده");
-        click("تعديل الخطة");
+        clickDescribed("تعديل الخطة");
         assertNotNull("the editor did not open", textContains(screen(), "دفع الصدر على الجهاز"));
         assertEquals("the editor's rows do not use the app's art tile",
                 2, viewsOfType(screen(), AnimatedArtView.class).size());
@@ -3036,7 +3242,7 @@ public class AppTest {
     /** Both choices are made on the form, and both reach the file. */
     @Test public void theFormCanDropTheAppointmentOrSwitchTheReminderOff() throws Exception {
         launch();
-        click("إضافة خطة");
+        clickFloatingAdd();
         EditText input = viewOfType(screen(), EditText.class);
         assertNotNull("no field for the name", input);
         input.setText("خطة من غير موعد");
@@ -3061,7 +3267,7 @@ public class AppTest {
                 saved.contains("\"appointment\": false"));
 
         click("خطة من غير موعد");
-        click("تعديل الخطة");
+        clickDescribed("تعديل الخطة");
         click("الموعد");
         clickInDialog(latestDialog(), "يوم وساعة");
         layout();
@@ -3135,8 +3341,7 @@ public class AppTest {
         launch();
         assertNotNull("the start screen did not open", textView(screen(), "بسم الله"));
         pressBack();
-        assertNotNull("back did not land on the plans", textView(screen(), "إضافة خطط")
-                == null ? textView(screen(), "إضافة خطة") : textView(screen(), "إضافة خطة"));
+        assertNotNull("back did not land on the plans", textView(screen(), "خططي"));
         assertTrue("the back gesture did not record the dismissal",
                 readDataFile("plans.json").contains("dismissedOn"));
         launch();

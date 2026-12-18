@@ -51,7 +51,7 @@ public class GifAnimationTest {
 
     @Test public void everyGifDecodesIntoAnimatedFrames() throws Exception {
         List<String> names = gifNames();
-        assertEquals("gifs in the pack", 60, names.size());
+        assertEquals("gifs in the pack", 87, names.size());
         int animated = 0;
         for (String name : names) {
             GifAnimation animation = GifAnimation.decode(bytes(name));
