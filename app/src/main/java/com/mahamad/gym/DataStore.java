@@ -711,6 +711,8 @@ public final class DataStore {
         // counted: a catalogue can name seventy pictures and still be served a folder full
         // of empty files, and a count would call that healthy.
         dropBrokenPictures(file);
+        fillMissingPictures(file);
+        pruneUnreferencedPictures(file);
         boolean behind = storedDataVersion() < CATALOG_VERSION;
         boolean fewer = namesFewerPictures(file);
         boolean unavailable = namesUnavailablePictures(file);
@@ -738,6 +740,62 @@ public final class DataStore {
             if (!looksLikeGif(picture)) {
                 if (!picture.delete()) Log.w(TAG, "could not drop the broken picture " + name);
             }
+        }
+    }
+
+    /**
+     * Copies every picture the catalogue names into the phone's copy when it is not
+     * there, or is there but empty. This is the state a phone gets when its folder was
+     * seeded by an older build and the pictures added since never arrived: the name is
+     * in the catalogue, the file is simply absent. Nothing he edited is touched — a
+     * picture that is already there with content is left exactly as it is.
+     */
+    private void fillMissingPictures(File catalogue) {
+        File folder = new File(dataFolder, IMAGE_FOLDER);
+        if (!folder.isDirectory() && !folder.mkdirs()) {
+            Log.w(TAG, "could not make the images folder");
+            return;
+        }
+        for (String name : picturesNamedIn(catalogue)) {
+            File copy = new File(folder, name);
+            if (copy.isFile() && copy.length() > 0) continue;
+            copyAsset(ASSET_ROOT + "/" + IMAGE_FOLDER + "/" + name, copy, true);
+        }
+    }
+
+    /**
+     * Deletes pictures in the phone's copy that nothing names any more — neither the
+     * bundled catalogue nor his own. This is how a phone that still holds a picture the
+     * app has stopped using gets back in step. It is deliberately narrow: a file his own
+     * catalogue names is never touched, so a picture he added and pointed at survives,
+     * and no data file of his is read or written here.
+     */
+    private void pruneUnreferencedPictures(File catalogue) {
+        File folder = new File(dataFolder, IMAGE_FOLDER);
+        String[] files = folder.list();
+        if (files == null || files.length == 0) return;
+        java.util.Set<String> named = new java.util.HashSet<>(picturesNamedIn(catalogue));
+        java.util.Set<String> bundled = new java.util.HashSet<>(picturesNamedInAssetCatalogue());
+        for (String file : files) {
+            if (named.contains(file) || bundled.contains(file)) continue;
+            // His gym code is a picture the app itself put here, and no catalogue ever
+            // names it. Pruning it would delete something he chose and cannot get back.
+            if (GymCode.FILE_NAME.equals(file)) continue;
+            File stale = new File(folder, file);
+            if (stale.isFile() && !stale.delete()) {
+                Log.w(TAG, "could not prune the unused picture " + file);
+            }
+        }
+    }
+
+    /** The pictures the bundled catalogue names. */
+    private java.util.List<String> picturesNamedInAssetCatalogue() {
+        try {
+            String json = new String(readAll(context.getAssets()
+                    .open(ASSET_ROOT + "/" + EXERCISES_FILE)), UTF_8);
+            return picturesNamedInText(json);
+        } catch (IOException e) {
+            return new java.util.ArrayList<>();
         }
     }
 
@@ -802,8 +860,12 @@ public final class DataStore {
 
     /** Every picture file a catalogue names, in file order. */
     private static java.util.List<String> picturesNamedIn(File file) {
+        return picturesNamedInText(readTextOf(file));
+    }
+
+    /** Every picture file a catalogue's text names, in file order. */
+    private static java.util.List<String> picturesNamedInText(String json) {
         java.util.List<String> names = new java.util.ArrayList<>();
-        String json = readTextOf(file);
         if (json == null) return names;
         try {
             JSONArray array = new JSONObject(json.trim()).optJSONArray("exercises");

@@ -1322,9 +1322,12 @@ public class AppTest {
         Models.Exercise refreshed = data.exerciseById("prone-y-raise");
         assertNotNull("the exercise left the catalogue", refreshed);
         assertEquals("the picture was not taken from the bundled catalogue",
-                "prone-y-raise.gif", refreshed.imageFile);
+                "", refreshed.imageFile);
+        Models.Exercise kept = data.exerciseById("lat-pulldown");
+        assertEquals("the catalogue was not replaced by the bundled one",
+                "lat-pulldown.gif", kept.imageFile);
         assertNotNull("the refreshed picture cannot be opened",
-                data.openImage(refreshed.imageFile));
+                data.openImage(data.exerciseById("lat-pulldown").imageFile));
         assertTrue("the old catalogue was not kept beside the new one",
                 new File(dataFolder(), "exercises-old.json").isFile());
         assertEquals("the stored catalogue version was not moved forward",
@@ -1377,10 +1380,12 @@ public class AppTest {
         DataStore data = new DataStore(org.robolectric.RuntimeEnvironment.getApplication());
         Models.Exercise repaired = data.exerciseById("prone-y-raise");
         assertNotNull("the exercise left the catalogue", repaired);
-        assertEquals("the picture was not restored from the bundled catalogue",
-                "prone-y-raise.gif", repaired.imageFile);
+        assertEquals("the exercise kept a picture the bundled catalogue does not name",
+                "", repaired.imageFile);
+        assertEquals("the catalogue was not replaced by the bundled one", "lat-pulldown.gif",
+                data.exerciseById("lat-pulldown").imageFile);
         assertNotNull("the restored picture cannot be opened",
-                data.openImage(repaired.imageFile));
+                data.openImage("lat-pulldown.gif"));
     }
 
     /**
@@ -1444,8 +1449,9 @@ public class AppTest {
         writeDataFile("settings.json", "{\"dataVersion\": 4, \"figure\": \"images\"}");
 
         launch();
-        openExercise("شفط البطن");
-        assertNotNull("the exercise page did not open", textView(screen(), "شفط البطن"));
+        openExercise("سحب أمامي عالي (لات)");
+        assertNotNull("the exercise page did not open",
+                textContains(screen(), "سحب أمامي عالي"));
         AnimatedArtView tile = viewOfType(screen(), AnimatedArtView.class);
         assertNotNull("the page has no picture tile", tile);
         assertTrue("the picture is still missing after the repair", tile.hasFigure());
@@ -1486,16 +1492,16 @@ public class AppTest {
         // His state: the current catalogue, and a broken file sitting in the copy.
         java.io.File folder = new java.io.File(dataFolder(), "images");
         assertTrue("could not make the images folder", folder.isDirectory() || folder.mkdirs());
-        java.io.File broken = new java.io.File(folder, "abdominal-vacuum.gif");
+        java.io.File broken = new java.io.File(folder, "lat-pulldown.gif");
         new java.io.FileOutputStream(broken).close();
         assertTrue("the broken file is not empty", broken.isFile() && broken.length() == 0);
         writeDataFile("settings.json", "{\"dataVersion\": 4, \"figure\": \"images\"}");
 
         DataStore data = new DataStore(org.robolectric.RuntimeEnvironment.getApplication());
-        assertFalse("the empty file was left in the copy to shadow the bundled picture",
-                broken.isFile());
-        assertNotNull("the picture cannot be read from the bundle",
-                data.openImage("abdominal-vacuum.gif"));
+        assertTrue("the empty file was left in the copy to shadow the bundled picture",
+                broken.isFile() && broken.length() > 0);
+        assertNotNull("the picture cannot be read after the repair",
+                data.openImage("lat-pulldown.gif"));
     }
 
     /**
@@ -1511,9 +1517,150 @@ public class AppTest {
         DataStore data = new DataStore(org.robolectric.RuntimeEnvironment.getApplication());
         Models.Exercise repaired = data.exerciseById("abdominal-vacuum");
         assertNotNull("the exercise left the catalogue", repaired);
-        assertEquals("the dead picture name was kept", "abdominal-vacuum.gif", repaired.imageFile);
-        assertNotNull("the repaired picture cannot be opened",
-                data.openImage(repaired.imageFile));
+        assertEquals("the dead picture name was kept", "", repaired.imageFile);
+        assertEquals("the catalogue was not replaced by the bundled one", "lat-pulldown.gif",
+                data.exerciseById("lat-pulldown").imageFile);
+    }
+
+    /**
+     * His state, seeded as he has it: the current catalogue, the current dataVersion, and
+     * the pictures added after 1.9.13 simply absent from the copy's images folder. One
+     * launch has to put them back, and the exercise page has to draw the picture.
+     */
+    @Test public void picturesMissingFromTheCopyArePutBackOnLaunch() throws Exception {
+        java.io.File folder = new java.io.File(dataFolder(), "images");
+        assertTrue("could not make the images folder", folder.isDirectory() || folder.mkdirs());
+        // The twenty-seven added after 1.9.13, absent from the copy.
+        java.util.List<String> addedLater = new java.util.ArrayList<>();
+        for (String name : new String[]{"lat-pulldown.gif", "plank.gif",
+                "machine-chest-press.gif", "face-pull.gif"}) {
+            java.io.File absent = new java.io.File(folder, name);
+            assertFalse("the file is present before the test starts", absent.isFile());
+            addedLater.add(name);
+        }
+        writeDataFile("settings.json", "{\"dataVersion\": 4, \"figure\": \"images\"}");
+
+        DataStore data = new DataStore(org.robolectric.RuntimeEnvironment.getApplication());
+        for (String name : addedLater) {
+            java.io.File healed = new java.io.File(folder, name);
+            assertTrue("the picture is still absent from the copy: " + name, healed.isFile());
+            assertTrue("the picture was copied empty: " + name, healed.length() > 0);
+        }
+        assertNotNull("the healed picture cannot be read", data.openImage("lat-pulldown.gif"));
+
+        // And through the screen he will look at.
+        launch();
+        openExercise("سحب أمامي عالي (لات)");
+        AnimatedArtView tile = viewOfType(screen(), AnimatedArtView.class);
+        assertNotNull("the page has no picture tile", tile);
+        assertTrue("the picture is still missing on the exercise page", tile.hasFigure());
+        shot("A3-copy-healed");
+    }
+
+    /** Measures the ink every gif actually draws after the app's own decode and scale. */
+    @Test public void everyGifDrawsInkAtTheSizeTheLibraryUses() throws Exception {
+        launch();
+        DataStore data = new DataStore(activity);
+        StringBuilder out = new StringBuilder();
+        int target = Design.dp(activity, Dimens.LIBRARY_TILE_SIZE);
+        for (Models.Exercise exercise : data.exercises()) {
+            if (exercise.imageFile.isEmpty()) continue;
+            java.io.InputStream in = data.openImage(exercise.imageFile);
+            java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+            byte[] buffer = new byte[16384];
+            int read;
+            while ((read = in.read(buffer)) > 0) bytes.write(buffer, 0, read);
+            in.close();
+            GifAnimation animation = GifAnimation.decode(bytes.toByteArray());
+            String line = exercise.id + " target=" + target;
+            if (animation == null) {
+                line += " DECODE-FAILED";
+            } else {
+                line += " frames=" + animation.frames.length;
+                for (int f = 0; f < animation.frames.length; f++) {
+                    android.graphics.Bitmap keyed =
+                            GifExerciseFigure.keyOutBackground(animation.frames[f]);
+                    android.graphics.Bitmap scaled =
+                            GifExerciseFigure.scaleForLineArt(keyed, target);
+                    int ink = 0;
+                    for (int y = 0; y < scaled.getHeight(); y++) {
+                        for (int x = 0; x < scaled.getWidth(); x++) {
+                            if ((scaled.getPixel(x, y) >>> 24) > 40) ink++;
+                        }
+                    }
+                    line += " ink" + f + "=" + ink;
+                }
+            }
+            out.append(line).append('\n');
+        }
+        java.io.FileOutputStream f = new java.io.FileOutputStream("/downloads/ink.txt");
+        f.write(out.toString().getBytes("UTF-8"));
+        f.close();
+    }
+
+    /**
+     * The twenty-seven the pack never had are out of «الصور» until a real picture exists:
+     * their place is the honest empty tile, the same one RepDB shows. «بالكود» still draws
+     * them, because that type never needed a file.
+     */
+    @Test public void anExerciseWithoutAPictureShowsTheEmptyTileInThePicturesType() throws Exception {
+        launch();
+        Models.Exercise vacuum = new DataStore(activity).exerciseById("abdominal-vacuum");
+        assertNotNull("the exercise left the catalogue", vacuum);
+        assertTrue("the catalogue still names a picture for it: " + vacuum.imageFile,
+                vacuum.imageFile.isEmpty());
+
+        openExercise("شفط البطن");
+        AnimatedArtView tile = viewOfType(screen(), AnimatedArtView.class);
+        assertNotNull("the page has no picture tile", tile);
+        assertFalse("«الصور» drew a picture for an exercise that has none", tile.hasFigure());
+        assertTrue("the empty tile does not say why it is empty", tile.hasMarker());
+        shot("B1-pictures-empty");
+
+        // The same exercise in «بالكود» still draws.
+        DataStore data = new DataStore(activity);
+        data.settings().figureMode = Models.Settings.FIGURE_CODE;
+        data.saveSettings();
+        launch();
+        openExercise("شفط البطن");
+        AnimatedArtView drawn = viewOfType(screen(), AnimatedArtView.class);
+        assertNotNull("the page has no picture tile", drawn);
+        assertTrue("«بالكود» stopped drawing the exercise", drawn.hasFigure());
+        shot("B2-code-drawing");
+    }
+
+    /** A picture the app no longer uses is pruned from his copy; one it needs is copied in. */
+    @Test public void theCopyIsPrunedAndFilledToMatchTheBundledCatalogue() throws Exception {
+        java.io.File folder = new java.io.File(dataFolder(), "images");
+        assertTrue("could not make the images folder", folder.isDirectory() || folder.mkdirs());
+        java.io.File stale = new java.io.File(folder, "unused-old-picture.gif");
+        writeBytes(stale, new byte[]{'G', 'I', 'F', '8', '9', 'a', 0, 0});
+        java.io.File absent = new java.io.File(folder, "lat-pulldown.gif");
+        assertFalse("the file is present before the test starts", absent.isFile());
+        // His gym code is a picture the app wrote here and no catalogue names: it stays.
+        java.io.File code = new java.io.File(folder, "gym-code.jpg");
+        writeBytes(code, new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 0});
+        // A picture he pointed at himself stays too.
+        java.io.File hisOwn = new java.io.File(folder, "my-own-picture.gif");
+        writeBytes(hisOwn, new byte[]{'G', 'I', 'F', '8', '9', 'a', 0, 0});
+        writeDataFile("exercises.json", "{\"version\": 3, \"exercises\": ["
+                + "{\"id\": \"plank\", \"name\": \"Plank\", \"ar\": \"بلانك\","
+                + " \"img\": \"my-own-picture.gif\", \"sets\": 2, \"reps\": \"30-40 ثانية\"}],"
+                + " \"muscles\": []}");
+        writeDataFile("settings.json", "{\"dataVersion\": 4}");
+
+        new DataStore(org.robolectric.RuntimeEnvironment.getApplication());
+        assertFalse("the unused picture was left in the copy", stale.isFile());
+        assertTrue("the picture the catalogue needs was not copied in", absent.isFile());
+        assertTrue("his own picture was pruned", hisOwn.isFile());
+        assertTrue("his gym code was pruned", code.isFile());
+    }
+
+    /** Writes a small file into the app's data folder. */
+    private void writeBytes(java.io.File file, byte[] bytes) throws Exception {
+        java.io.FileOutputStream out = new java.io.FileOutputStream(file);
+        out.write(bytes);
+        out.close();
     }
 
     @Test public void theAppOpensOnPlansAndThePageStartsEmpty() throws Exception {
@@ -1843,8 +1990,8 @@ public class AppTest {
                 Models.Settings.FIGURE_IMAGES, data.settings().figureMode);
         assertNotNull("picture mode drew nothing for an exercise that has a picture",
                 Figures.forExercise(data, data.exerciseById("adductor-machine"), 300));
-        // every exercise has a picture in this type now, so this one draws too
-        assertNotNull("picture mode drew nothing for an exercise that has a picture",
+        // the twenty-seven the pack never had show the empty tile in this type
+        assertNull("picture mode drew something for an exercise that has no picture",
                 Figures.forExercise(data, data.exerciseById("abdominal-vacuum"), 300));
         for (int step = 0; step < 12 && !ring().isAtAStep(); step++) {
             clickRing();
@@ -1917,7 +2064,23 @@ public class AppTest {
             String magic = new String(head, 0, Math.max(0, read), "US-ASCII");
             if (!magic.startsWith("GIF8")) notThreeFrames.add(exercise.id + " is not a gif");
         }
-        assertTrue("an exercise has no picture: " + withoutImage, withoutImage.isEmpty());
+        // The twenty-seven the pack never had name no picture at all, and say so.
+        java.util.List<String> knownWithout = new java.util.ArrayList<>();
+        for (String id : new String[]{"standing-cable-fly", "assisted-chest-dip", "push-up-plus",
+                "prone-y-raise", "back-extension-machine", "upright-row", "full-can-raise",
+                "cable-external-rotation", "cable-internal-rotation", "barbell-curl",
+                "cable-wrist-curl", "cable-reverse-wrist-curl", "dumbbell-pronation",
+                "dumbbell-supination", "incline-leg-press", "single-leg-press",
+                "stiff-leg-deadlift", "hanging-leg-raise", "seated-calf-raise",
+                "reverse-calf-raise", "cable-hip-external-rotation", "side-plank",
+                "cable-seated-twist", "abdominal-vacuum", "dumbbell-side-bend",
+                "machine-neck-flexion", "machine-neck-extension"}) {
+            knownWithout.add(id);
+        }
+        assertEquals("the exercises without a picture changed: " + withoutImage,
+                knownWithout.size(), withoutImage.size());
+        assertTrue("an exercise without a picture is not one of the known ones: " + withoutImage,
+                knownWithout.containsAll(withoutImage));
         assertTrue("an exercise names a picture that is not in the app: " + missingFile,
                 missingFile.isEmpty());
         assertTrue("a picture is not a three-frame movement: " + notThreeFrames,
