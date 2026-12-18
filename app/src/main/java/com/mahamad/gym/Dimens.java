@@ -210,7 +210,6 @@ public final class Dimens {
     /** The one line under a plan's name: count, length and schedule. */
     public static final float PLANS_META_SIZE = 13f;
     /** The gap between a plan's exercises and the line that adds them up. */
-    public static final float PLAN_TOTAL_TOP_GAP = 12f;
     public static final int PLANS_ROW_HEIGHT = 78;
     public static final float PLANS_ROW_TITLE_SIZE = 17f;
     public static final float PLANS_ROW_DUE_SIZE = 13f;
@@ -264,6 +263,13 @@ public final class Dimens {
     public static final float PLAN_BAR_BOTTOM_GAP = 8f;
     public static final float PLAN_BAR_ICON_GAP = 10f;
     public static final float PLAN_BAR_GLYPH_STROKE = 1.8f;
+    /**
+     * The ✕ is drawn at this share of its square, which is the share the pencil and the
+     * bin fill. A cross that spans the whole square reads bigger than a glyph that sits
+     * inside one, so it is drawn smaller to weigh the same; the square itself, and so
+     * the touch target, does not change.
+     */
+    public static final float PLAN_BAR_CROSS_SHARE = 0.70f;
     /** How much of its button the bare icon leaves empty: almost none of it. */
     public static final float PLAN_BAR_GLYPH_INSET = 0.1f;
     public static final float PLAN_BAR_TITLE_GAP = 4f;
