@@ -153,18 +153,18 @@ public final class PlansScreen {
         return strip;
     }
 
-    /** How many exercises, how long it takes, and when it is due: one muted line. */
+    /**
+     * How many exercises and when it is due: one muted line. The length is not shown
+     * anywhere in the app for now, so the card carries the count and the schedule only.
+     */
     private static CharSequence planMeta(Activity activity, DataStore data, Models.Plan plan) {
         String exercises = plan.exerciseIds.size() == 1
                 ? ArabicText.format(activity, R.string.plans_meta_exercise_one).toString()
                 : ArabicText.format(activity, R.string.plans_meta_exercises,
                         ArabicText.digits(plan.exerciseIds.size())).toString();
-        String length = ExerciseTime.text(activity, ExerciseTime.planSeconds(data, plan))
-                .toString();
-        String separator = ArabicText.format(activity, R.string.plans_meta_separator).toString();
-        // Count and length on one line, the schedule on the next: the two halves of what
-        // a card says, rather than a break in the middle of one of them.
-        return exercises + separator + length + "\n" + PlanTime.dueText(activity, plan);
+        // The count on one line, the schedule on the next: the two halves of what a card
+        // says, rather than a break in the middle of one of them.
+        return exercises + "\n" + PlanTime.dueText(activity, plan);
     }
 
     /** What he needs to know about this plan's reminder, in one line, or nothing. */
