@@ -1,6 +1,10 @@
 package com.mahamad.gym;
 
 import android.app.Activity;
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -17,6 +21,7 @@ import android.widget.TextView;
  *   <li>{@link #secondary} — a real action that must not compete, grey card.</li>
  *   <li>{@link #destructive} — the action that takes something away, red.</li>
  *   <li>{@link #icon} — a square with a glyph in it, for a row's own controls.</li>
+ *   <li>{@link #floatingPlus} — the action that floats over a list, in the corner.</li>
  * </ul>
  */
 public final class Buttons {
@@ -60,6 +65,96 @@ public final class Buttons {
                 Design.dp(activity, Dimens.PLAN_ICON_BUTTON_SIZE)));
         press(button);
         return button;
+    }
+
+    /**
+     * The floating action: a rounded square with a + in it, the one control that sits
+     * over a list rather than in it. Same action blue, same corner radius and same
+     * press as the rest of the app; it lifts off the page with a shadow because the
+     * list scrolls underneath it.
+     */
+    public static View floatingPlus(Activity activity, CharSequence description,
+                                    View.OnClickListener listener) {
+        PlusView button = new PlusView(activity);
+        button.setBackground(UiKit.roundedBackground(activity, Dimens.PLANS_FAB_RADIUS,
+                Design.ACTION));
+        button.setContentDescription(description);
+        button.setClickable(true);
+        button.setFocusable(true);
+        button.setOnClickListener(listener);
+        button.setElevation(Design.dp(activity, Dimens.PLANS_FAB_ELEVATION));
+        press(button);
+        return button;
+    }
+
+    /** The + inside the floating button, drawn so it stays centred at every size. */
+    public static final class PlusView extends View {
+        private final Paint paint;
+
+        public PlusView(Context context) {
+            super(context);
+            paint = Icons.strokePaint(context, Dimens.PLANS_FAB_GLYPH_STROKE, Design.TEXT_PRIMARY);
+        }
+
+        @Override protected void onDraw(Canvas canvas) {
+            Icons.plus(canvas, getWidth() / 2f, getHeight() / 2f,
+                    Design.dp(getContext(), Dimens.PLANS_FAB_GLYPH_ARM), paint);
+        }
+    }
+
+    /** The drawn icons a page's top bar can carry. */
+    public static final int ICON_CLOSE = 0;
+    public static final int ICON_EDIT = 1;
+    public static final int ICON_DELETE = 2;
+    public static final int ICON_SEARCH = 3;
+
+    /**
+     * A square button with one of the drawn icons in it, the size of a row's control.
+     * The ✕, the pencil and the bin are paths rather than characters, so they draw the
+     * same on every phone and at the same weight as the rest of the app's icons.
+     */
+    public static View drawnIcon(Activity activity, int icon, int background, int glyphColor,
+                                 CharSequence description, View.OnClickListener listener) {
+        DrawnIcon button = new DrawnIcon(activity, icon, glyphColor);
+        button.setBackground(UiKit.roundedBackground(activity, Dimens.PLAN_ICON_BUTTON_RADIUS,
+                background));
+        button.setContentDescription(description);
+        button.setClickable(true);
+        button.setFocusable(true);
+        button.setOnClickListener(listener);
+        button.setLayoutParams(UiKit.layoutParams(
+                Design.dp(activity, Dimens.PLAN_ICON_BUTTON_SIZE),
+                Design.dp(activity, Dimens.PLAN_ICON_BUTTON_SIZE)));
+        press(button);
+        return button;
+    }
+
+    /** One of the drawn icons, inside the square its button gives it. */
+    public static final class DrawnIcon extends View {
+        private final int icon;
+        private final Paint paint;
+
+        public DrawnIcon(Context context, int icon, int color) {
+            super(context);
+            this.icon = icon;
+            this.paint = Icons.strokePaint(context,
+                    icon == ICON_SEARCH ? Dimens.LIBRARY_SEARCH_LENS_STROKE
+                            : Dimens.PLAN_BAR_GLYPH_STROKE, color);
+        }
+
+        @Override protected void onDraw(Canvas canvas) {
+            float inset = getWidth() * 0.24f;
+            RectF bounds = new RectF(inset, inset, getWidth() - inset, getHeight() - inset);
+            switch (icon) {
+                case ICON_EDIT: Icons.pencil(canvas, bounds, paint); break;
+                case ICON_DELETE: Icons.trash(canvas, bounds, paint); break;
+                case ICON_SEARCH: Icons.magnifier(canvas, bounds, paint); break;
+                default:
+                    Icons.cross(canvas, bounds.centerX(), bounds.centerY(),
+                            Math.min(bounds.width(), bounds.height()), paint);
+                    break;
+            }
+        }
     }
 
     private static TextView filled(Activity activity, CharSequence label, int background,

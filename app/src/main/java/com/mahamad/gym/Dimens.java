@@ -49,6 +49,22 @@ public final class Dimens {
     public static final float RESUME_ROW_RADIUS = 16f;
     public static final float RESUME_ROW_PADDING = 16f;
     public static final float RESUME_ROW_TEXT_SIZE = 14f;
+    /** The search field and its one filter, under the library's header. */
+    public static final int LIBRARY_SEARCH_HEIGHT = 48;
+    public static final float LIBRARY_SEARCH_RADIUS = 16f;
+    public static final float LIBRARY_SEARCH_TEXT_SIZE = 15f;
+    public static final float LIBRARY_SEARCH_PADDING = 16f;
+    public static final float LIBRARY_SEARCH_TOP_GAP = 14f;
+    public static final int LIBRARY_SEARCH_LENS_SIZE = 24;
+    public static final float LIBRARY_SEARCH_LENS_GAP = 12f;
+    public static final float LIBRARY_SEARCH_LENS_STROKE = 1.8f;
+    public static final int LIBRARY_CHIP_HEIGHT = 34;
+    public static final float LIBRARY_CHIP_RADIUS = 12f;
+    public static final float LIBRARY_CHIP_TEXT_SIZE = 13f;
+    public static final float LIBRARY_CHIP_PADDING = 14f;
+    public static final float LIBRARY_CHIP_GAP = 8f;
+    public static final float LIBRARY_CHIP_TOP_GAP = 10f;
+    public static final float LIBRARY_RESULTS_TOP_GAP = 14f;
     public static final float LIBRARY_NOTE_SIZE = 12f;
     public static final int LIBRARY_NOTE_HEIGHT = 20;
     public static final float LIBRARY_NOTE_TOP_GAP = 6f;
@@ -200,6 +216,20 @@ public final class Dimens {
     public static final float PLANS_EMPTY_SIZE = 13f;
     public static final float PLANS_EMPTY_TOP_GAP = 26f;
     public static final float PLANS_LIST_TOP_GAP = 18f;
+    /**
+     * The floating way into a new plan: a rounded square over the list's bottom corner.
+     * Its side, its corner, how far it stops from the page's edge and from the bottom
+     * bar, the + drawn inside it, and the room the list keeps under its last card so
+     * the button covers nothing.
+     */
+    public static final int PLANS_FAB_SIZE = 56;
+    public static final float PLANS_FAB_RADIUS = 18f;
+    public static final float PLANS_FAB_MARGIN = 24f;
+    public static final float PLANS_FAB_BOTTOM_MARGIN = 24f;
+    public static final float PLANS_FAB_CLEARANCE = 96f;
+    public static final float PLANS_FAB_GLYPH_ARM = 13f;
+    public static final float PLANS_FAB_GLYPH_STROKE = 2.5f;
+    public static final float PLANS_FAB_ELEVATION = 8f;
 
     // Plan editor
     public static final int PLAN_INPUT_HEIGHT = 56;
@@ -224,6 +254,15 @@ public final class Dimens {
     public static final int PLAN_ICON_BUTTON_SIZE = 34;
     public static final float PLAN_ICON_BUTTON_RADIUS = 11f;
     public static final float PLAN_ICON_BUTTON_GLYPH_SIZE = 13f;
+    /**
+     * The plan page's own top bar: the ✕, the pencil and the red bin over its top
+     * corner, and how far the title below them starts.
+     */
+    public static final float PLAN_BAR_TOP_GAP = 12f;
+    public static final float PLAN_BAR_BOTTOM_GAP = 8f;
+    public static final float PLAN_BAR_ICON_GAP = 10f;
+    public static final float PLAN_BAR_GLYPH_STROKE = 1.8f;
+    public static final float PLAN_BAR_TITLE_GAP = 4f;
     /** The exercise's own picture at the head of its row. */
     public static final int PLAN_THUMB_SIZE = 40;
     public static final float PLAN_THUMB_RADIUS = 10f;

@@ -68,18 +68,24 @@ public final class SettingsScreen {
                 }));
         screen.body.addView(UiKit.divider(activity));
 
-        // التنبيهات: the switch first, because it is the one he flips.
+        // التنبيهات: the switch first, because it is the one he flips. While they are
+        // working there is nothing to say, so the row only shows when they are not: it
+        // is the way to turn them on, never a badge that says everything is fine. The
+        // sound and the lead time stay where they are either way, because they are his
+        // to set and they are the only place he can change them.
         addSectionLabel(activity, screen.body, R.string.settings_group_alerts,
                 Dimens.SETTINGS_SECTION_TOP, Dimens.SETTINGS_GENERAL_SECTION_BOTTOM);
-        screen.body.addView(noteRow(activity,
-                R.string.settings_notifications, R.string.settings_note_notifications,
-                Notifications.stateLabel(activity),
-                new View.OnClickListener() {
-                    @Override public void onClick(View view) {
-                        Notifications.request(activity);
-                    }
-                }));
-        screen.body.addView(UiKit.divider(activity));
+        if (!Notifications.allowed(activity)) {
+            screen.body.addView(noteRow(activity,
+                    R.string.settings_notifications, R.string.settings_note_notifications,
+                    Notifications.stateLabel(activity),
+                    new View.OnClickListener() {
+                        @Override public void onClick(View view) {
+                            Notifications.request(activity);
+                        }
+                    }));
+            screen.body.addView(UiKit.divider(activity));
+        }
         screen.body.addView(soundRow(activity, data, navigation));
         screen.body.addView(UiKit.divider(activity));
         screen.body.addView(noteRow(activity,

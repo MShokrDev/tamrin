@@ -87,12 +87,10 @@ public final class PlanStartScreen {
     }
 
     private static CharSequence prescription(Activity activity, Models.Exercise exercise) {
-        if (exercise.defaultSets <= 0 || exercise.defaultReps.isEmpty()) {
+        if (exercise.defaultSets <= 0) {
             return ArabicText.format(activity, R.string.value_unknown);
         }
-        return ArabicText.format(activity, R.string.row_sets_reps,
-                ArabicText.digits(exercise.defaultSets),
-                ArabicText.prescription(exercise.defaultReps));
+        return ArabicText.setsLine(activity, exercise.defaultSets, exercise.defaultReps);
     }
 
     private static TextView centered(Activity activity, CharSequence text, float size,

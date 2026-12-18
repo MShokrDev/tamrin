@@ -4,14 +4,15 @@ import android.app.Activity;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * خططي: every plan he made as a card, with the way to add another in the header.
- * A card carries the plan's name, one line about it (how many exercises, how long
- * it takes, when it is due), its first exercises as small pictures at its edge, and
- * anything about its reminder he needs to know.
+ * خططي: every plan he made as a card, with the way to add another floating over the
+ * list in the bottom corner. A card carries the plan's name, one line about it (how
+ * many exercises, how long it takes, when it is due), its first exercises as small
+ * pictures at its edge, and anything about its reminder he needs to know.
  */
 public final class PlansScreen {
 
@@ -25,11 +26,6 @@ public final class PlansScreen {
                 ArabicText.format(activity, R.string.plans_title),
                 data.plans().isEmpty() ? "" : ArabicText.plansCount(activity, data.plans().size())));
 
-        screen.body.addView(addPlanControl(activity, navigation),
-                UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.WRAP_CONTENT,
-                        Design.dp(activity, Dimens.PLANS_ADD_HEIGHT),
-                        Dimens.PLANS_HEADER_ACTION_GAP));
-
         if (data.plans().isEmpty()) {
             TextView empty = UiKit.text(activity, ArabicText.format(activity, R.string.plans_empty),
                     Dimens.PLANS_EMPTY_SIZE, Design.TEXT_MUTED, Design.REGULAR);
@@ -37,42 +33,54 @@ public final class PlansScreen {
             screen.body.addView(empty, UiKit.layoutParamsWithTopMargin(activity,
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                     Dimens.PLANS_EMPTY_TOP_GAP));
-            return screen.root;
+        } else {
+            screen.body.addView(UiKit.space(activity, Dimens.PLANS_LIST_TOP_GAP));
+            for (final Models.Plan plan : data.plans()) {
+                screen.body.addView(planCard(activity, data, plan, new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        navigation.openPlan(plan);
+                    }
+                }), UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT, Dimens.PLANS_CARD_GAP));
+            }
         }
 
-        screen.body.addView(UiKit.space(activity, Dimens.PLANS_LIST_TOP_GAP));
-        for (final Models.Plan plan : data.plans()) {
-            screen.body.addView(planCard(activity, data, plan, new View.OnClickListener() {
-                @Override public void onClick(View view) {
-                    navigation.openPlan(plan);
-                }
-            }), UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, Dimens.PLANS_CARD_GAP));
-        }
-        return screen.root;
+        // Room under the last card, and under the sentence when there are no plans yet,
+        // so the button that floats there covers nothing it did not come to offer.
+        screen.body.addView(UiKit.space(activity, Dimens.PLANS_FAB_CLEARANCE));
+
+        return floatingAdd(activity, screen.root, navigation);
     }
 
     /**
-     * The way into the three steps of a new plan: one small blue button in the header,
-     * so the list underneath is nothing but his plans.
+     * The way into a new plan: a rounded square with a + in it, pinned to the bottom
+     * corner of the page and floating over the list instead of scrolling with it. It
+     * is the app's own action blue, its own corner radius and its own press, so it
+     * reads as part of this app rather than as a control borrowed from another one.
+     * In this app's right-to-left layout that corner is the bottom left.
      */
-    private static View addPlanControl(final Activity activity, final Navigation navigation) {
-        TextView button = UiKit.text(activity, ArabicText.format(activity, R.string.plans_add),
-                Dimens.PLANS_ADD_TEXT_SIZE, Design.TEXT_PRIMARY, Design.BOLD);
-        button.setGravity(Gravity.CENTER);
-        button.setBackground(UiKit.roundedBackground(activity, Dimens.PLANS_ADD_RADIUS,
-                Design.ACTION));
-        int side = Design.dp(activity, Dimens.PLANS_ADD_SIDE_PADDING);
-        button.setPadding(side, 0, side, 0);
-        button.setClickable(true);
-        Buttons.press(button);
-        button.setFocusable(true);
-        button.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                navigation.editPlan(PlanDraft.forNew());
-            }
-        });
-        return button;
+    private static View floatingAdd(final Activity activity, final View list,
+                                    final Navigation navigation) {
+        FrameLayout page = new FrameLayout(activity);
+        page.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        page.setBackgroundColor(Design.BACKGROUND);
+        page.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                Design.dp(activity, Dimens.PLANS_FAB_SIZE),
+                Design.dp(activity, Dimens.PLANS_FAB_SIZE),
+                Gravity.BOTTOM | Gravity.END);
+        params.setMarginEnd(Design.dp(activity, Dimens.PLANS_FAB_MARGIN));
+        params.bottomMargin = Design.dp(activity, Dimens.PLANS_FAB_BOTTOM_MARGIN);
+        page.addView(Buttons.floatingPlus(activity,
+                ArabicText.format(activity, R.string.plans_add),
+                new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        navigation.editPlan(PlanDraft.forNew());
+                    }
+                }), params);
+        return page;
     }
 
     /** One plan: a card with its name, one line about it, and its first pictures. */

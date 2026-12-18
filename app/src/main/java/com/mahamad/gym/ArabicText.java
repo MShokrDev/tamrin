@@ -87,6 +87,22 @@ public final class ArabicText {
      * after it with a space, so the Arabic word cannot drag the two numbers round with
      * it the way it did when the whole line sat inside one left-to-right wrapper.
      */
+    /** True when a prescription is a hold in seconds rather than reps, like «٣٠-٤٠ ثانية». */
+    public static boolean isHold(String prescription) {
+        return prescription != null && prescription.contains("ثانية");
+    }
+
+    /**
+     * «٤ مجموعات», and for a hold «٢ مجموعات × ٣٠-٤٠ ثانية». The app counts sets: a rep
+     * range is no longer asked for, so it is never written next to them.
+     */
+    public static String setsLine(android.app.Activity activity, int sets, String prescription) {
+        String setsText = format(activity, R.string.row_sets, digits(sets)).toString();
+        if (!isHold(prescription)) return setsText;
+        return format(activity, R.string.row_sets_reps, digits(sets),
+                prescription(prescription)).toString();
+    }
+
     public static String prescription(String reps) {
         if (reps == null) return "";
         String trimmed = reps.trim();

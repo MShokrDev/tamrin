@@ -9,8 +9,9 @@ import android.widget.TextView;
 
 /**
  * One plan on its own: what it is called, when it is due, whether it will remind
- * him, and the exercises in the order he set. The red button at the bottom
- * deletes it after one question.
+ * him, and the exercises in the order he set. Its top bar carries the three things
+ * he can do to it — close it, edit it, or delete it in red — and the bottom keeps
+ * the one button that starts it.
  */
 public final class PlanDetailsScreen {
 
@@ -18,7 +19,10 @@ public final class PlanDetailsScreen {
 
     public static View create(final Activity activity, final DataStore data,
                               final Navigation navigation, final Models.Plan plan) {
-        UiKit.Screen screen = UiKit.scrollingScreen(activity, Dimens.PLANS_TOP_PADDING);
+        UiKit.Screen screen = UiKit.scrollingScreen(activity, Dimens.PLAN_BAR_TITLE_GAP);
+        screen.root.addView(topBar(activity, data, navigation, plan), 0,
+                UiKit.layoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT));
         screen.body.addView(UiKit.header(activity,
                 ArabicText.format(activity, R.string.plan_details_label),
                 plan.name,
@@ -27,12 +31,6 @@ public final class PlanDetailsScreen {
 
         screen.body.addView(reminderRow(activity, data, plan));
         screen.body.addView(UiKit.divider(activity));
-        if (plan.appointment) {
-            screen.body.addView(UiKit.valueRow(activity,
-                    ArabicText.format(activity, R.string.plan_next_row),
-                    PlanTime.nextText(activity, plan, System.currentTimeMillis()), false));
-            screen.body.addView(UiKit.divider(activity));
-        }
         screen.body.addView(UiKit.space(activity, Dimens.PLANS_LIST_TOP_GAP));
 
         for (int i = 0; i < plan.exerciseIds.size(); i++) {
@@ -51,32 +49,6 @@ public final class PlanDetailsScreen {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Dimens.PLAN_TOTAL_TOP_GAP));
 
-        TextView edit = UiKit.text(activity, ArabicText.format(activity, R.string.plan_edit),
-                Dimens.PLANS_ADD_TEXT_SIZE, Design.TEXT_PRIMARY, Design.MEDIUM);
-        edit.setGravity(Gravity.CENTER);
-        edit.setBackground(UiKit.roundedBackground(activity, Dimens.PLANS_ADD_RADIUS,
-                Design.SURFACE_CARD));
-        edit.setClickable(true);
-        edit.setFocusable(true);
-        edit.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                navigation.editPlan(PlanDraft.from(plan));
-            }
-        });
-
-        TextView delete = UiKit.text(activity, ArabicText.format(activity, R.string.plan_delete),
-                Dimens.PLANS_ADD_TEXT_SIZE, Design.TEXT_PRIMARY, Design.BOLD);
-        delete.setGravity(Gravity.CENTER);
-        delete.setBackground(UiKit.roundedBackground(activity, Dimens.PLAN_DELETE_RADIUS,
-                Design.DANGER));
-        delete.setClickable(true);
-        delete.setFocusable(true);
-        delete.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                confirmDelete(activity, data, navigation, plan);
-            }
-        });
-
         TextView start = UiKit.text(activity, ArabicText.format(activity, R.string.plan_start_now),
                 Dimens.PLANS_ADD_TEXT_SIZE, Design.TEXT_PRIMARY, Design.BOLD);
         start.setGravity(Gravity.CENTER);
@@ -93,13 +65,55 @@ public final class PlanDetailsScreen {
         screen.footer.addView(UiKit.space(activity, Dimens.PLAN_DETAILS_GAP));
         screen.footer.addView(start, UiKit.layoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 Design.dp(activity, Dimens.PLAN_DELETE_HEIGHT)));
-        screen.footer.addView(edit, UiKit.layoutParamsWithTopMargin(activity,
-                ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.PLANS_ADD_HEIGHT),
-                Dimens.PLAN_DETAILS_GAP));
-        screen.footer.addView(delete, UiKit.layoutParamsWithTopMargin(activity,
-                ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.PLAN_DELETE_HEIGHT),
-                Dimens.PLAN_DETAILS_GAP));
         return screen.root;
+    }
+
+    /**
+     * The page's own top bar, shaped the way the calendar's event page is: the ✕ in
+     * the corner, the pencil beside it, and the red bin alone at the other end where
+     * that page has its three dots. In this app's right-to-left layout the row starts
+     * at the right, so the ✕ is the first thing in it and the bin is the last.
+     */
+    private static View topBar(final Activity activity, final DataStore data,
+                               final Navigation navigation, final Models.Plan plan) {
+        LinearLayout bar = UiKit.horizontalRow(activity);
+        bar.setPadding(Design.dp(activity, Dimens.PAGE_PADDING),
+                Design.dp(activity, Dimens.PLAN_BAR_TOP_GAP),
+                Design.dp(activity, Dimens.PAGE_PADDING),
+                Design.dp(activity, Dimens.PLAN_BAR_BOTTOM_GAP));
+
+        bar.addView(Buttons.drawnIcon(activity, Buttons.ICON_CLOSE, Design.SURFACE_CARD,
+                Design.TEXT_PRIMARY, ArabicText.format(activity, R.string.plan_close),
+                new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        navigation.openPlans();
+                    }
+                }));
+
+        View edit = Buttons.drawnIcon(activity, Buttons.ICON_EDIT, Design.SURFACE_CARD,
+                Design.TEXT_PRIMARY, ArabicText.format(activity, R.string.plan_edit),
+                new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        navigation.editPlan(PlanDraft.from(plan));
+                    }
+                });
+        LinearLayout.LayoutParams editParams = UiKit.layoutParams(
+                Design.dp(activity, Dimens.PLAN_ICON_BUTTON_SIZE),
+                Design.dp(activity, Dimens.PLAN_ICON_BUTTON_SIZE));
+        editParams.setMarginStart(Design.dp(activity, Dimens.PLAN_BAR_ICON_GAP));
+        bar.addView(edit, editParams);
+
+        bar.addView(UiKit.space(activity, 0),
+                UiKit.layoutParams(0, 1, 1f));
+
+        bar.addView(Buttons.drawnIcon(activity, Buttons.ICON_DELETE, Design.DANGER,
+                Design.TEXT_PRIMARY, ArabicText.format(activity, R.string.plan_delete),
+                new View.OnClickListener() {
+                    @Override public void onClick(View view) {
+                        confirmDelete(activity, data, navigation, plan);
+                    }
+                }));
+        return bar;
     }
 
     /**
@@ -141,12 +155,10 @@ public final class PlanDetailsScreen {
 
     /** «٤ مجموعات × ١٠-١٢ · حوالي ٦ دقايق»: what he does, and how long it takes. */
     private static CharSequence prescription(Activity activity, Models.Exercise exercise) {
-        if (exercise.defaultSets <= 0 || exercise.defaultReps.isEmpty()) {
+        if (exercise.defaultSets <= 0) {
             return ArabicText.format(activity, R.string.value_unknown);
         }
-        return ArabicText.format(activity, R.string.row_sets_reps,
-                ArabicText.digits(exercise.defaultSets),
-                ArabicText.prescription(exercise.defaultReps))
+        return ArabicText.setsLine(activity, exercise.defaultSets, exercise.defaultReps)
                 + ArabicText.format(activity, R.string.plans_meta_separator).toString()
                 + ExerciseTime.text(activity, ExerciseTime.seconds(exercise));
     }

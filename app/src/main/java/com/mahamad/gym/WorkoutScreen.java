@@ -113,9 +113,13 @@ public final class WorkoutScreen {
                 ViewGroup.LayoutParams.MATCH_PARENT, Design.dp(activity, Dimens.WORKOUT_META_BOX),
                 Dimens.WORKOUT_META_TOP_GAP));
 
-        screen.body.addView(repsLine(activity, session),
-                UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT, Dimens.WORKOUT_REPS_TOP_GAP));
+        // A hold still says how long it is held. Nothing else has a number to put here:
+        // the workout counts sets, and it never asks him for reps.
+        if (isTimed(session.reps())) {
+            screen.body.addView(repsLine(activity, session),
+                    UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT, Dimens.WORKOUT_REPS_TOP_GAP));
+        }
 
         // How long this exercise takes, from the same count every other screen reads.
         TextView timeLine = UiKit.text(activity,
@@ -306,12 +310,13 @@ public final class WorkoutScreen {
         card.addView(statCell(activity, setsValue(activity, session),
                         ArabicText.format(activity, R.string.stat_set)),
                 UiKit.layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        card.addView(separator(activity), separatorParams(activity));
-        boolean timed = isTimed(session.reps());
-        card.addView(statCell(activity, repsValue(activity, session, timed),
-                        ArabicText.format(activity,
-                                timed ? R.string.stat_seconds : R.string.stat_reps)),
-                UiKit.layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        // The second stat is a hold's seconds, and only a hold has one.
+        if (isTimed(session.reps())) {
+            card.addView(separator(activity), separatorParams(activity));
+            card.addView(statCell(activity, repsValue(activity, session, true),
+                            ArabicText.format(activity, R.string.stat_seconds)),
+                    UiKit.layoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
         return card;
     }
 

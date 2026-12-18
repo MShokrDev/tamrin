@@ -49,7 +49,7 @@ public final class DataStore {
      * a copy, so a shipped exercise actually reaches the phone.
      */
     /** Bumped when the catalogue gains a field, so a phone on the old one re-reads it. */
-    private static final int CATALOG_VERSION = 4;
+    private static final int CATALOG_VERSION = 7;
     private static final Charset UTF_8 = Charset.forName("UTF-8");
     private static final int JSON_INDENT = 2;
 

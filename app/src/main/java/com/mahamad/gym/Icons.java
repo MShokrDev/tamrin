@@ -83,6 +83,78 @@ public final class Icons {
                 bounds.right - width * 0.07f, middle + height * 0.13f, paint);
     }
 
+    /** A plus: the floating way into a new plan. */
+    public static void plus(Canvas canvas, float centerX, float centerY, float arm, Paint paint) {
+        canvas.drawLine(centerX - arm, centerY, centerX + arm, centerY, paint);
+        canvas.drawLine(centerX, centerY - arm, centerX, centerY + arm, paint);
+    }
+
+    /** A close mark: leaving the page without changing anything. */
+    public static void cross(Canvas canvas, float centerX, float centerY, float size, Paint paint) {
+        float half = size / 2f;
+        canvas.drawLine(centerX - half, centerY - half, centerX + half, centerY + half, paint);
+        canvas.drawLine(centerX + half, centerY - half, centerX - half, centerY + half, paint);
+    }
+
+    /** A pencil: the way into editing what the page is showing. */
+    public static void pencil(Canvas canvas, RectF bounds, Paint paint) {
+        float width = bounds.width();
+        float height = bounds.height();
+        float left = bounds.left;
+        float top = bounds.top;
+        Path body = new Path();
+        body.moveTo(left + width * 0.16f, top + height * 0.84f);   // the point
+        body.lineTo(left + width * 0.26f, top + height * 0.54f);   // up one side
+        body.lineTo(left + width * 0.60f, top + height * 0.16f);   // to the eraser end
+        body.lineTo(left + width * 0.84f, top + height * 0.40f);   // across the end
+        body.lineTo(left + width * 0.50f, top + height * 0.74f);   // down the other side
+        body.close();
+        canvas.drawPath(body, paint);
+        // The band near the end, where the pencil is held.
+        canvas.drawLine(left + width * 0.52f, top + height * 0.24f,
+                left + width * 0.76f, top + height * 0.48f, paint);
+    }
+
+    /** A magnifier: the search this field is for. */
+    public static void magnifier(Canvas canvas, RectF bounds, Paint paint) {
+        float width = bounds.width();
+        float height = bounds.height();
+        float radius = Math.min(width, height) * 0.34f;
+        float centerX = bounds.left + width * 0.42f;
+        float centerY = bounds.top + height * 0.42f;
+        canvas.drawCircle(centerX, centerY, radius, paint);
+        float reach = radius * 0.72f;
+        canvas.drawLine(centerX + reach, centerY + reach,
+                bounds.right - width * 0.04f, bounds.bottom - height * 0.04f, paint);
+    }
+
+    /** A bin: the action that takes a plan away. */
+    public static void trash(Canvas canvas, RectF bounds, Paint paint) {
+        float width = bounds.width();
+        float height = bounds.height();
+        float left = bounds.left;
+        float top = bounds.top;
+        // The lid, its handle, and the body under them.
+        canvas.drawLine(left + width * 0.16f, top + height * 0.28f,
+                left + width * 0.84f, top + height * 0.28f, paint);
+        Path handle = new Path();
+        handle.moveTo(left + width * 0.36f, top + height * 0.28f);
+        handle.lineTo(left + width * 0.36f, top + height * 0.16f);
+        handle.lineTo(left + width * 0.64f, top + height * 0.16f);
+        handle.lineTo(left + width * 0.64f, top + height * 0.28f);
+        canvas.drawPath(handle, paint);
+        Path body = new Path();
+        body.moveTo(left + width * 0.24f, top + height * 0.36f);
+        body.lineTo(left + width * 0.30f, top + height * 0.84f);
+        body.lineTo(left + width * 0.70f, top + height * 0.84f);
+        body.lineTo(left + width * 0.76f, top + height * 0.36f);
+        canvas.drawPath(body, paint);
+        canvas.drawLine(left + width * 0.42f, top + height * 0.46f,
+                left + width * 0.44f, top + height * 0.74f, paint);
+        canvas.drawLine(left + width * 0.58f, top + height * 0.46f,
+                left + width * 0.56f, top + height * 0.74f, paint);
+    }
+
     /** Three sliders: the settings page. */
     public static void sliders(Canvas canvas, RectF bounds, Paint paint) {
         float width = bounds.width();
