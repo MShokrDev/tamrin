@@ -158,8 +158,11 @@ public final class Buttons {
                 case ICON_DELETE: Icons.trash(canvas, bounds, paint); break;
                 case ICON_SEARCH: Icons.magnifier(canvas, bounds, paint); break;
                 default:
+                    // The cross is drawn at the share the pencil and the bin fill, so the
+                    // three read as one weight; only the drawn glyph shrinks.
                     Icons.cross(canvas, bounds.centerX(), bounds.centerY(),
-                            Math.min(bounds.width(), bounds.height()), paint);
+                            Math.min(bounds.width(), bounds.height()) * Dimens.PLAN_BAR_CROSS_SHARE,
+                            paint);
                     break;
             }
         }
