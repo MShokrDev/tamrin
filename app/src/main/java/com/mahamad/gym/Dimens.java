@@ -199,6 +199,8 @@ public final class Dimens {
     /** A plan is a card: its corner, its padding, and the gap to the next card. */
     public static final float PLANS_CARD_RADIUS = 24f;
     public static final float PLANS_CARD_PADDING = 14f;
+    /** A card is a little taller than its picture strip, so the two meta lines sit well. */
+    public static final int PLANS_CARD_MIN_HEIGHT = 88;
     public static final float PLANS_CARD_GAP = 12f;
     /** The plan's exercises, as overlapping tiles at the card's edge. */
     public static final int PLANS_THUMB_SIZE = 46;
@@ -227,7 +229,7 @@ public final class Dimens {
     public static final float PLANS_FAB_MARGIN = 24f;
     public static final float PLANS_FAB_BOTTOM_MARGIN = 24f;
     public static final float PLANS_FAB_CLEARANCE = 96f;
-    public static final float PLANS_FAB_GLYPH_ARM = 13f;
+    public static final float PLANS_FAB_GLYPH_ARM = 11f;
     public static final float PLANS_FAB_GLYPH_STROKE = 2.5f;
     public static final float PLANS_FAB_ELEVATION = 8f;
 
@@ -262,6 +264,8 @@ public final class Dimens {
     public static final float PLAN_BAR_BOTTOM_GAP = 8f;
     public static final float PLAN_BAR_ICON_GAP = 10f;
     public static final float PLAN_BAR_GLYPH_STROKE = 1.8f;
+    /** How much of its button the bare icon leaves empty: almost none of it. */
+    public static final float PLAN_BAR_GLYPH_INSET = 0.1f;
     public static final float PLAN_BAR_TITLE_GAP = 4f;
     /** The exercise's own picture at the head of its row. */
     public static final int PLAN_THUMB_SIZE = 40;
