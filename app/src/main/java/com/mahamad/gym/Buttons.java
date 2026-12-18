@@ -116,8 +116,11 @@ public final class Buttons {
     public static View drawnIcon(Activity activity, int icon, int background, int glyphColor,
                                  CharSequence description, View.OnClickListener listener) {
         DrawnIcon button = new DrawnIcon(activity, icon, glyphColor);
-        button.setBackground(UiKit.roundedBackground(activity, Dimens.PLAN_ICON_BUTTON_RADIUS,
-                background));
+        // No background means a bare icon: the square is only the touch target then.
+        if (background != android.graphics.Color.TRANSPARENT) {
+            button.setBackground(UiKit.roundedBackground(activity,
+                    Dimens.PLAN_ICON_BUTTON_RADIUS, background));
+        }
         button.setContentDescription(description);
         button.setClickable(true);
         button.setFocusable(true);
@@ -142,8 +145,13 @@ public final class Buttons {
                             : Dimens.PLAN_BAR_GLYPH_STROKE, color);
         }
 
+        /** The colour this icon is drawn in, so a test can read it. */
+        public int glyphColor() {
+            return paint.getColor();
+        }
+
         @Override protected void onDraw(Canvas canvas) {
-            float inset = getWidth() * 0.24f;
+            float inset = getWidth() * Dimens.PLAN_BAR_GLYPH_INSET;
             RectF bounds = new RectF(inset, inset, getWidth() - inset, getHeight() - inset);
             switch (icon) {
                 case ICON_EDIT: Icons.pencil(canvas, bounds, paint); break;
