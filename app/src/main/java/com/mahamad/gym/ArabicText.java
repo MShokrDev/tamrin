@@ -92,10 +92,27 @@ public final class ArabicText {
      * ones. One place words it, so the row, the dialog and the plan page cannot differ.
      */
     public static String lead(android.app.Activity activity, int minutes) {
-        if (minutes == 15) return format(activity, R.string.lead_quarter).toString();
-        if (minutes == 30) return format(activity, R.string.lead_half).toString();
-        if (minutes == 60) return format(activity, R.string.lead_hour).toString();
-        return format(activity, R.string.lead_minutes, digits(minutes)).toString();
+        // Every offset says its minutes; «قبل الموعد بـ» takes the dual in the genitive,
+        // so two reads «بدقيقتين» rather than «بدقيقتان».
+        return format(activity, R.string.lead_minutes,
+                minutesPhrase(activity, minutes, true)).toString();
+    }
+
+    /**
+     * A count of minutes with its noun: «دقيقة» at one, «دقيقتان» at two, «١٠ دقائق» at
+     * three to ten, and «دقيقة» again from eleven up. {@code afterPreposition} gives the
+     * dual its genitive form, which is what a phrase opening with «بـ» needs.
+     */
+    public static String minutesPhrase(Context context, int minutes, boolean afterPreposition) {
+        if (minutes == 1) return context.getString(R.string.minute_one);
+        if (minutes == 2) {
+            return context.getString(afterPreposition
+                    ? R.string.minute_two_after : R.string.minute_two);
+        }
+        if (minutes >= 3 && minutes <= 10) {
+            return format(context, R.string.minute_few, digits(minutes)).toString();
+        }
+        return format(context, R.string.minute_many, digits(minutes)).toString();
     }
 
     /** True when a prescription is a hold in seconds rather than reps, like «٣٠-٤٠ ثانية». */
