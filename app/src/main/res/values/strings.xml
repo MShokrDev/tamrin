@@ -169,10 +169,10 @@
     <string name="settings_group_plans">الخطط</string>
     <string name="settings_group_app">التطبيق</string>
     <string name="settings_figure_mode">رسم الحركة</string>
-    <string name="figure_images">الصور</string>
-    <string name="figure_code">بالكود</string>
-    <string name="figure_repdb">رسومات RepDB</string>
-    <string name="figure_missing">مفيش صورة للتمرين ده في النوع ده</string>
+    <string name="figure_images">الستايل ١</string>
+    <string name="figure_code">الستايل ٢</string>
+    <string name="figure_repdb">الستايل ٣</string>
+    <string name="figure_missing">مفيش صورة للتمرين ده في الستايل ده</string>
     <string name="settings_figure_dialog">رسم الحركة</string>
     <string name="settings_about">عن التطبيق</string>
     <string name="settings_update">تحديث التطبيق</string>
@@ -218,6 +218,7 @@
     <string name="about_counts">%1$s تمرين في المكتبة</string>
     <string name="about_purpose">خططك انت، وسجل جلساتك، وكل حاجة على جهازك.</string>
     <string name="about_repdb">Exercise data by RepDB (repdb.co)</string>
+    <string name="about_guide_pictures">صور التمارين في «الستايل ١» من مكتبة workout-guide لـ Bryl Lim، وأوضاع الجسم فيها مشتقة من Everkinetic، بترخيص CC BY-SA 4.0.</string>
 
     <!-- Session details -->
 

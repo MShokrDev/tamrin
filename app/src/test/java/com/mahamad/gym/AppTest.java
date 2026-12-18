@@ -914,19 +914,19 @@ public class AppTest {
         clickNav("الإعدادات");
         assertNotNull("the drawing choice is not on the account screen",
                 textView(screen(), "رسم الحركة"));
-        click("الصور");
-        assertNotNull("the choice dialog is missing", textView(dialogRoot(latestDialog()), "بالكود"));
+        click("الستايل ١");
+        assertNotNull("the choice dialog is missing", textView(dialogRoot(latestDialog()), "الستايل ٢"));
         shotDialog(latestDialog(), "26-figure-choice-dialog");
-        clickInDialog(latestDialog(), "بالكود");
+        clickInDialog(latestDialog(), "الستايل ٢");
 
         assertTrue("the choice was not saved: " + readDataFile("settings.json"),
                 readDataFile("settings.json").contains("\"figure\": \"code\""));
-        assertNotNull("the row should show the choice", textView(screen(), "بالكود"));
+        assertNotNull("the row should show the choice", textView(screen(), "الستايل ٢"));
         shot("25-settings-figure-row");
 
         launchCatalog();
         clickNav("الإعدادات");
-        assertNotNull("the choice was lost on relaunch", textView(screen(), "بالكود"));
+        assertNotNull("the choice was lost on relaunch", textView(screen(), "الستايل ٢"));
         clickNav("التمارين");
         AnimatedArtView after = viewOfType(screen(), AnimatedArtView.class);
         assertTrue("home still draws the gif: " + after.figure(),
@@ -950,8 +950,8 @@ public class AppTest {
         shot("17-workout-gif");
 
         clickNav("الإعدادات");
-        click("الصور");
-        clickInDialog(latestDialog(), "بالكود");
+        click("الستايل ١");
+        clickInDialog(latestDialog(), "الستايل ٢");
         clickNav("التمارين");
         openExercise(exercise);
         AnimatedArtView art = viewOfType(screen(), AnimatedArtView.class);
@@ -975,8 +975,8 @@ public class AppTest {
             shot("30-gif-" + samples[i][2]);
         }
         clickNav("الإعدادات");
-        click("الصور");
-        clickInDialog(latestDialog(), "بالكود");
+        click("الستايل ١");
+        clickInDialog(latestDialog(), "الستايل ٢");
         for (int i = 0; i < samples.length; i++) {
             clickNav("التمارين");
             openExercise((String) samples[i][1]);
@@ -1025,7 +1025,7 @@ public class AppTest {
         assertAllControlsWired("settings");
         click("رسم الحركة");
         assertAllControlsWired("figure dialog", dialogRoot(latestDialog()));
-        clickInDialog(latestDialog(), "الصور");
+        clickInDialog(latestDialog(), "الستايل ١");
         clickNav("التمارين");
         openTodaysSession();
         assertAllControlsWired("workout from the plan day");
@@ -1322,7 +1322,7 @@ public class AppTest {
         Models.Exercise refreshed = data.exerciseById("prone-y-raise");
         assertNotNull("the exercise left the catalogue", refreshed);
         assertEquals("the picture was not taken from the bundled catalogue",
-                "", refreshed.imageFile);
+                "prone-y-raise.gif", refreshed.imageFile);
         Models.Exercise kept = data.exerciseById("lat-pulldown");
         assertEquals("the catalogue was not replaced by the bundled one",
                 "lat-pulldown.gif", kept.imageFile);
@@ -1380,8 +1380,8 @@ public class AppTest {
         DataStore data = new DataStore(org.robolectric.RuntimeEnvironment.getApplication());
         Models.Exercise repaired = data.exerciseById("prone-y-raise");
         assertNotNull("the exercise left the catalogue", repaired);
-        assertEquals("the exercise kept a picture the bundled catalogue does not name",
-                "", repaired.imageFile);
+        assertEquals("the picture was not restored from the bundled catalogue",
+                "prone-y-raise.gif", repaired.imageFile);
         assertEquals("the catalogue was not replaced by the bundled one", "lat-pulldown.gif",
                 data.exerciseById("lat-pulldown").imageFile);
         assertNotNull("the restored picture cannot be opened",
@@ -1661,6 +1661,37 @@ public class AppTest {
         java.io.FileOutputStream out = new java.io.FileOutputStream(file);
         out.write(bytes);
         out.close();
+    }
+
+    /**
+     * Upgrading from 1.9.17: the phone's copy predates the fifteen new pictures, and one
+     * launch has to copy them in — no reinstall — while the twelve with no picture stay
+     * on the honest empty tile.
+     */
+    @Test public void theFifteenNewPicturesReachTheCopyOnUpgrade() throws Exception {
+        java.io.File folder = new java.io.File(dataFolder(), "images");
+        assertTrue("could not make the images folder", folder.isDirectory() || folder.mkdirs());
+        java.io.File newPicture = new java.io.File(folder, "barbell-curl.gif");
+        assertFalse("the new picture is already in the copy", newPicture.isFile());
+        writeDataFile("settings.json", "{\"dataVersion\": 4, \"figure\": \"images\"}");
+
+        launch();
+        assertTrue("the new picture was not copied into his copy", newPicture.isFile());
+        assertTrue("the copied picture is empty", newPicture.length() > 0);
+        openExercise("بايسبس بالبار");
+        AnimatedArtView tile = viewOfType(screen(), AnimatedArtView.class);
+        assertNotNull("the page has no picture tile", tile);
+        assertTrue("the new picture does not draw", tile.hasFigure());
+        shot("C1-new-picture");
+
+        // And one of the twelve that still has none.
+        openExercise("شفط البطن");
+        AnimatedArtView empty = viewOfType(screen(), AnimatedArtView.class);
+        assertNotNull("the page has no picture tile", empty);
+        assertFalse("«الستايل ١» drew a picture for an exercise that has none",
+                empty.hasFigure());
+        assertTrue("the empty tile does not say why it is empty", empty.hasMarker());
+        shot("C2-still-empty");
     }
 
     @Test public void theAppOpensOnPlansAndThePageStartsEmpty() throws Exception {
@@ -2064,17 +2095,13 @@ public class AppTest {
             String magic = new String(head, 0, Math.max(0, read), "US-ASCII");
             if (!magic.startsWith("GIF8")) notThreeFrames.add(exercise.id + " is not a gif");
         }
-        // The twenty-seven the pack never had name no picture at all, and say so.
+        // The twelve the pack never had name no picture at all, and say so.
         java.util.List<String> knownWithout = new java.util.ArrayList<>();
-        for (String id : new String[]{"standing-cable-fly", "assisted-chest-dip", "push-up-plus",
-                "prone-y-raise", "back-extension-machine", "upright-row", "full-can-raise",
-                "cable-external-rotation", "cable-internal-rotation", "barbell-curl",
-                "cable-wrist-curl", "cable-reverse-wrist-curl", "dumbbell-pronation",
-                "dumbbell-supination", "incline-leg-press", "single-leg-press",
-                "stiff-leg-deadlift", "hanging-leg-raise", "seated-calf-raise",
-                "reverse-calf-raise", "cable-hip-external-rotation", "side-plank",
-                "cable-seated-twist", "abdominal-vacuum", "dumbbell-side-bend",
-                "machine-neck-flexion", "machine-neck-extension"}) {
+        for (String id : new String[]{"full-can-raise", "cable-external-rotation",
+                "cable-internal-rotation", "dumbbell-pronation", "dumbbell-supination",
+                "single-leg-press", "reverse-calf-raise", "cable-hip-external-rotation",
+                "cable-seated-twist", "abdominal-vacuum", "machine-neck-flexion",
+                "machine-neck-extension"}) {
             knownWithout.add(id);
         }
         assertEquals("the exercises without a picture changed: " + withoutImage,
@@ -3151,7 +3178,7 @@ public class AppTest {
         launch();
         clickNav("الإعدادات");
         click("رسم الحركة");
-        clickInDialog(latestDialog(), "رسومات RepDB");
+        clickInDialog(latestDialog(), "الستايل ٣");
         layout();
         assertTrue("the choice was not saved: " + readDataFile("settings.json"),
                 readDataFile("settings.json").contains("\"figure\": \"repdb\""));

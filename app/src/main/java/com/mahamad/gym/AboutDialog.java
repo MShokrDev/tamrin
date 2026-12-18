@@ -40,6 +40,9 @@ public final class AboutDialog {
                 ArabicText.digits(data.exerciseCount()))));
         content.addView(info(activity, ArabicText.format(activity, R.string.about_purpose)));
         content.addView(credit(activity));
+        // The gif pack's licence: CC BY-SA 4.0 wants the author, the derivation and the
+        // licence itself named, and the line sits right under the RepDB credit.
+        content.addView(info(activity, ArabicText.format(activity, R.string.about_guide_pictures)));
 
         TextView close = Buttons.primary(activity,
                 ArabicText.format(activity, R.string.dialog_close));
