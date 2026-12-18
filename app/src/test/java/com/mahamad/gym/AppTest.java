@@ -2575,16 +2575,17 @@ public class AppTest {
         launch();
         clickNav("الإعدادات");
         assertNotNull("there is no lead row", textView(screen(), "وقت التنبيه"));
-        assertNotNull("the lead is not shown", textContains(screen(), "ربع ساعة"));
+        assertNotNull("the lead is not shown",
+                textContains(screen(), "قبل الموعد بـ " + ArabicText.digits(15) + " دقيقة"));
         click("وقت التنبيه");
-        clickInDialog(latestDialog(), "قبل الموعد بـ نصف ساعة");
+        clickInDialog(latestDialog(), "قبل الموعد بـ " + ArabicText.digits(30) + " دقيقة");
         assertTrue("the lead was not saved: " + readDataFile("settings.json"),
                 readDataFile("settings.json").contains("\"lead\": 30"));
 
         clickNav("خططي");
         click("خطة ١");
         assertNotNull("the plan page does not read the lead back",
-                textContains(screen(), "نصف ساعة"));
+                textContains(screen(), "قبل الموعد بـ " + ArabicText.digits(30) + " دقيقة"));
         DataStore stored = new DataStore(activity);
         ShadowAlarmManager alarms = Shadows.shadowOf(
                 (AlarmManager) activity.getSystemService(Context.ALARM_SERVICE));
@@ -3076,8 +3077,9 @@ public class AppTest {
     }
 
     /**
-     * One count of time for everything: an exercise's length, and the plan's total, are
-     * the same number on the exercise page, on the plan's page and on its card.
+     * The estimate of how long a set, an exercise or a plan takes is worked out in one
+     * place, and it is not shown anywhere in the app for now: the card, the plan's page
+     * and the exercise page all keep it off screen while the numbers stay in the data.
      */
     @Test public void everyScreenTellsTheSameTime() throws Exception {
         writePlansFile(planJson("plan-1", "خطة النهارده", todayCode(), 12, 30,
@@ -3093,24 +3095,22 @@ public class AppTest {
         // 2 sets of 35 seconds, and one minute between them.
         assertEquals("the plank does not add up", 130, ExerciseTime.seconds(plank));
         clickNav("خططي");
-        // 219 + 130 seconds is a little under six minutes.
-        assertNotNull("the card does not give the plan's total",
-                textContains(screen(), "حوالي ٦ دقائق"));
+        assertNull("the card still gives a length", textContains(screen(), "حوالي"));
+        assertNotNull("the card lost its exercise count", textContains(screen(), "تمارين"));
         shot("93-plans-time");
 
         click("خطة النهارده");
-        assertNotNull("the plan's page does not give the exercise's time",
-                textContains(screen(), "حوالي ٤ دقائق"));
-        assertNotNull("the plan's page does not give the hold's time",
-                textContains(screen(), "حوالي دقيقتين"));
-        assertNotNull("the plan's page does not add the plan up",
-                textContains(screen(), "حوالي ٦ دقائق"));
+        assertNull("the plan's page still gives an exercise's time",
+                textContains(screen(), "حوالي"));
+        assertNull("the plan's page still adds the plan up",
+                textContains(screen(), "الخطة كلها"));
+        assertNotNull("the plan's rows lost their sets", textContains(screen(), "مجموعات"));
         shot("94-plan-time");
 
         click("ابدأ");
         click("هيا نبدأ");
         assertNull("the exercise page still says how long it takes",
-                textContains(screen(), "حوالي ٤ دقائق"));
+                textContains(screen(), "حوالي"));
         // The line where the duration used to be carries the movement now.
         assertNotNull("the exercise page does not say how the movement is done",
                 textContains(screen(), "تجلس وظهرك مستند"));
@@ -3167,7 +3167,8 @@ public class AppTest {
         String line = plank.getText().toString();
         assertTrue("the hold's range is not small to large: " + line,
                 line.indexOf('٣') >= 0 && line.indexOf("٣٠") < line.indexOf("٤٠"));
-        assertNotNull("the hold's line lost its spacing", textContains(screen(), " · حوالي"));
+        assertNull("the hold's row still carries a length", textContains(screen(), "حوالي"));
+        assertTrue("the hold's row lost its sets: " + line, line.contains("مجموعات"));
         shot("97d-plan-hold-row");
     }
 
@@ -3211,10 +3212,9 @@ public class AppTest {
         assertNotNull("the plan is not on the page", textView(screen(), "خطة النهارده"));
         assertNotNull("the card does not count its exercises",
                 textContains(screen(), "٣ تمارين"));
-        assertNotNull("the card does not say how long it takes",
-                textContains(screen(), "حوالي"));
+        assertNull("the card still says how long it takes", textContains(screen(), "حوالي"));
         assertNotNull("the card does not say when it is due", textContains(screen(), "١٢:٣٠"));
-        TextView meta = textContains(screen(), "حوالي");
+        TextView meta = textContains(screen(), "تمارين");
         assertNotNull("the card has no meta line", meta);
         assertEquals("the meta line does not wrap to two lines", 2, meta.getMaxLines());
         assertNotNull("the meta line has no layout", meta.getLayout());
@@ -3467,6 +3467,40 @@ public class AppTest {
         assertNotNull("the credit does not open anything", opened);
         assertEquals("the credit does not open repdb.co",
                 "https://repdb.co", String.valueOf(opened.getData()));
+    }
+
+    /** Every minute offset says its minutes the way Arabic counts them. */
+    @Test public void everyMinuteCountNextToTheWordForMinuteAgreesWithIt() throws Exception {
+        launch();
+        String d = ArabicText.digits(5);
+        assertEquals("one minute", "قبل الموعد بـ دقيقة", ArabicText.lead(activity, 1));
+        assertEquals("two minutes", "قبل الموعد بـ دقيقتين", ArabicText.lead(activity, 2));
+        assertEquals("five minutes", "قبل الموعد بـ " + d + " دقائق", ArabicText.lead(activity, 5));
+        assertEquals("ten minutes", "قبل الموعد بـ " + ArabicText.digits(10) + " دقائق",
+                ArabicText.lead(activity, 10));
+        assertEquals("twenty minutes", "قبل الموعد بـ " + ArabicText.digits(20) + " دقيقة",
+                ArabicText.lead(activity, 20));
+        assertEquals("two minutes standing alone", "دقيقتان",
+                ArabicText.minutesPhrase(activity, 2, false));
+        assertEquals("two minutes after «بـ»", "دقيقتين",
+                ArabicText.minutesPhrase(activity, 2, true));
+    }
+
+    /** The reminder-times sheet counts its minutes the way Arabic counts them. */
+    @Test public void theReminderTimesSheetCountsItsMinutesCorrectly() throws Exception {
+        launch();
+        clickNav("الإعدادات");
+        click("وقت التنبيه");
+        String sheet = dumpText(dialogRoot(latestDialog()));
+        assertTrue("one minute is not written as one: " + sheet,
+                sheet.contains("قبل الموعد بـ دقيقة"));
+        assertFalse("a five-minute choice appeared in place of the one-minute one: " + sheet,
+                sheet.contains("قبل الموعد بـ " + ArabicText.digits(5)));
+        assertTrue("ten minutes is not written as a few: " + sheet,
+                sheet.contains("قبل الموعد بـ " + ArabicText.digits(10) + " دقائق"));
+        assertFalse("a minute count still takes the singular where it should not: " + sheet,
+                sheet.contains(ArabicText.digits(10) + " دقيقة"));
+        shotDialog(latestDialog(), "A4-lead-sheet");
     }
 
     /** The dataset id an exercise maps to, read the way the app reads it. */
