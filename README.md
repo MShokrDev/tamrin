@@ -88,8 +88,8 @@ Exercise data by RepDB (repdb.co): [https://repdb.co](https://repdb.co). The thi
 pictures are bundled, in `app/src/main/assets/repdb/`. `tools/repdb-map.py` holds the mapping and
 fetches exactly those files. Used under the RepDB free-tier licence (in-app use, attribution).
 
-The exercise pictures in the «الصور» type come from the workout-guide library by Bryl Lim,
-whose pose artwork derives from Everkinetic, and are used under CC BY-SA 4.0. The app names
-the author, the derivation and the licence in «عن التطبيق». No URL is written here because
-none was taken from the pack itself; the pack's own attribution file is the place to copy
-the exact links from, and that file is not in this repository.
+The exercise pictures in the «الستايل ١» type come from the workout-guide library by Bryl Lim
+(https://github.com/bryllim/workout-guide), whose pose artwork derives from Everkinetic
+(https://github.com/everkinetic/data), and are used under CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/). The app names the work, the author, the
+source and the licence in «عن التطبيق».

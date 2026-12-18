@@ -42,7 +42,15 @@ public final class AboutDialog {
         content.addView(credit(activity));
         // The gif pack's licence: CC BY-SA 4.0 wants the author, the derivation and the
         // licence itself named, and the line sits right under the RepDB credit.
-        content.addView(info(activity, ArabicText.format(activity, R.string.about_guide_pictures)));
+        // One line per fact, and each link kept whole and left to right, so a link cannot be
+        // split across two lines and read back in the wrong order on a right-to-left page.
+        // Read raw, not through ArabicText.format, which inserts direction marks at hyphens.
+        content.addView(info(activity, activity.getString(R.string.about_guide_pictures)));
+        // The lines are read raw as well: leftToRight() would put direction marks around the
+        // hyphens inside the links, which is invisible but breaks the link as a link.
+        content.addView(info(activity, activity.getString(R.string.about_guide_source)));
+        content.addView(info(activity, activity.getString(R.string.about_guide_poses)));
+        content.addView(info(activity, activity.getString(R.string.about_guide_licence)));
 
         TextView close = Buttons.primary(activity,
                 ArabicText.format(activity, R.string.dialog_close));

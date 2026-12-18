@@ -2001,7 +2001,17 @@ public class AppTest {
                 box.contains("RepDB"));
         assertTrue("the credit does not link to repdb.co: " + box,
                 box.contains("repdb.co"));
-        shotDialog(latestDialog(), "85-about-credit");
+        // The gif pack's licence, with the work, the author, the source and the licence.
+        assertTrue("the picture credit is missing from About: " + box,
+                box.contains("Bryl Lim"));
+        assertTrue("the credit does not name the library: " + box,
+                box.contains("bryllim/workout-guide"));
+        assertTrue("the credit does not name Everkinetic: " + box,
+                box.contains("everkinetic/data"));
+        assertTrue("the credit does not name the licence: " + box,
+                box.contains("CC BY-SA 4.0")
+                        && box.contains("creativecommons.org/licenses/by-sa/4.0"));
+        shotDialog(latestDialog(), "D1-about-credit");
     }
 
     /** The exercise page follows the chosen visual type, so a picture is a picture. */
