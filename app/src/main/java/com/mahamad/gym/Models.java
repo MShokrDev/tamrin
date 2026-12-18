@@ -18,6 +18,11 @@ public final class Models {
         public String imageFile = "";
         /** The muscle group this exercise is filed under, in Arabic, from exercises.json. */
         public String muscleName = "";
+        /** The part of that muscle this exercise is filed under, in Arabic. */
+        public String partName = "";
+        /** One line on how the movement is done, from the catalogue: Arabic, then English. */
+        public String arabicDescription = "";
+        public String englishDescription = "";
         public String equipment = "";
         public int defaultSets;
         public String defaultReps = "";
