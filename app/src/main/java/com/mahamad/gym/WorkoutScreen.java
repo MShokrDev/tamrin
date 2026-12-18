@@ -115,20 +115,25 @@ public final class WorkoutScreen {
 
         // A hold still says how long it is held. Nothing else has a number to put here:
         // the workout counts sets, and it never asks him for reps.
+        // The line that used to hold the duration holds the movement in one sentence now.
+        // A catalogue without descriptions shows nothing here rather than an empty gap.
+        Models.Exercise shown = session.chosenExercise();
+        if (!shown.arabicDescription.isEmpty()) {
+            TextView description = UiKit.text(activity, shown.arabicDescription,
+                    Dimens.WORKOUT_REPS_SIZE, Design.TEXT_MUTED, Design.REGULAR);
+            description.setSingleLine(false);
+            description.setMaxLines(2);
+            description.setGravity(Gravity.CENTER);
+            screen.body.addView(description, UiKit.layoutParamsWithTopMargin(activity,
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Dimens.WORKOUT_REPS_TOP_GAP));
+        }
+
         if (isTimed(session.reps())) {
             screen.body.addView(repsLine(activity, session),
                     UiKit.layoutParamsWithTopMargin(activity, ViewGroup.LayoutParams.MATCH_PARENT,
                             ViewGroup.LayoutParams.WRAP_CONTENT, Dimens.WORKOUT_REPS_TOP_GAP));
         }
-
-        // How long this exercise takes, from the same count every other screen reads.
-        TextView timeLine = UiKit.text(activity,
-                ExerciseTime.text(activity, ExerciseTime.seconds(exercise)),
-                Dimens.WORKOUT_REPS_SIZE, Design.TEXT_MUTED, Design.REGULAR);
-        timeLine.setGravity(Gravity.CENTER);
-        screen.body.addView(timeLine, UiKit.layoutParamsWithTopMargin(activity,
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                Dimens.WORKOUT_REPS_TOP_GAP));
 
         // The set counter is the ring: a segment per set, filled as he records them.
         LinearLayout ringRow = UiKit.horizontalRow(activity);
@@ -221,6 +226,13 @@ public final class WorkoutScreen {
     /** "جهاز · صدر" for the exercise on screen: the counts have their own lines now. */
     private static String metaLine(Activity activity, WorkoutSession session) {
         Models.Exercise exercise = session.chosenExercise();
+        // Which part of the muscle this is, not only the muscle: «كابل · الظهر · العضلة
+        // المستديرة». A catalogue that files the exercise under no part keeps two lines.
+        if (!exercise.partName.isEmpty()) {
+            return ArabicText.format(activity, R.string.workout_meta_with_part,
+                    ArabicText.equipment(activity, exercise.equipment), exercise.muscleName,
+                    exercise.partName).toString();
+        }
         return ArabicText.format(activity, R.string.workout_meta_without_sets,
                 ArabicText.equipment(activity, exercise.equipment), exercise.muscleName);
     }
