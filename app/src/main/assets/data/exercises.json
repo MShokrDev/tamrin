@@ -700,8 +700,7 @@
       "ar": "دفع مائل على الجهاز",
       "img": "incline-machine-press.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33,
       "also_ids": [
         "incline-dumbbell-press-alt-inclinepressm"
@@ -713,8 +712,7 @@
       "ar": "دفع الصدر على الجهاز",
       "img": "machine-chest-press.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -723,8 +721,7 @@
       "ar": "بيك ديك",
       "img": "pec-deck.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33,
       "also_ids": [
         "machine-chest-press-alt-pecdeck"
@@ -736,8 +733,7 @@
       "ar": "دفع الصدر بالدمبل",
       "img": "dumbbell-bench-press-alt-chestpressm.gif",
       "equip": "dumbbell",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -746,8 +742,7 @@
       "ar": "فلاي واقف بالكابل",
       "img": "standing-cable-fly.gif",
       "equip": "cable",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -756,8 +751,7 @@
       "ar": "غطس صدر مساعد",
       "img": "assisted-chest-dip.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -766,8 +760,7 @@
       "ar": "بوش أب بلس",
       "img": "push-up-plus.gif",
       "equip": "bodyweight",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -776,8 +769,7 @@
       "ar": "سحب أمامي عالي (لات)",
       "img": "lat-pulldown.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33,
       "also_ids": [
         "assisted-pull-up-alt-latpulldown"
@@ -789,8 +781,7 @@
       "ar": "سحب مساعد",
       "img": "assisted-pull-up.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33,
       "also_ids": [
         "lat-pulldown-alt-asst"
@@ -802,8 +793,7 @@
       "ar": "شراغ على الجهاز",
       "img": "machine-shrug.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -812,8 +802,7 @@
       "ar": "سحب أرضي جالس",
       "img": "seated-cable-row.gif",
       "equip": "cable",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33,
       "also_ids": [
         "chest-supported-row-alt-cablerow"
@@ -825,8 +814,7 @@
       "ar": "سحب كابل بدراع واحدة",
       "img": "one-arm-cable-row.gif",
       "equip": "cable",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33,
       "also_ids": [
         "seated-cable-row-alt-onearmrow"
@@ -838,8 +826,7 @@
       "ar": "رفعة Y على البطن",
       "img": "prone-y-raise.gif",
       "equip": "dumbbell",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -848,8 +835,7 @@
       "ar": "شراغ على الجهاز",
       "img": "dumbbell-shrug-alt-machineshrug.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -858,8 +844,7 @@
       "ar": "سحب على بنش بمسند صدر",
       "img": "chest-supported-machine-row.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33,
       "also_ids": [
         "one-arm-dumbbell-row-alt-chestsupportedrow"
@@ -871,8 +856,7 @@
       "ar": "تمديد الظهر على الجهاز",
       "img": "back-extension-machine.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -881,8 +865,7 @@
       "ar": "سحب الكابل من بين الرجلين",
       "img": "cable-pull-through.gif",
       "equip": "cable",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33,
       "also_ids": [
         "back-extension-alt-pullthrough"
@@ -894,8 +877,7 @@
       "ar": "دفع الكتف على الجهاز",
       "img": "machine-shoulder-press.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -904,8 +886,7 @@
       "ar": "دفع الكتف بالدمبل",
       "img": "seated-dumbbell-press-alt-shoulderpressm.gif",
       "equip": "dumbbell",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -914,8 +895,7 @@
       "ar": "رف جانبي بالكابل",
       "img": "cable-lateral-raise.gif",
       "equip": "cable",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -924,8 +904,7 @@
       "ar": "رف جانبي على الجهاز",
       "img": "lateral-raise-machine-alt-cablelateral.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -934,8 +913,7 @@
       "ar": "تجديف عالي بالبار",
       "img": "upright-row.gif",
       "equip": "barbell",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -944,8 +922,7 @@
       "ar": "فيس بول",
       "img": "face-pull.gif",
       "equip": "cable",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33,
       "also_ids": [
         "reverse-pec-deck-alt-facepull"
@@ -957,8 +934,7 @@
       "ar": "ريورس بيك ديك",
       "img": "reverse-pec-deck.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33,
       "also_ids": [
         "face-pull-alt-reversefly"
@@ -970,8 +946,7 @@
       "ar": "رف جانبي فُل كان",
       "img": "",
       "equip": "dumbbell",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -980,8 +955,7 @@
       "ar": "دوران الكتف للخارج بالكابل",
       "img": "",
       "equip": "cable",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -990,8 +964,7 @@
       "ar": "دوران الكتف للداخل بالكابل",
       "img": "",
       "equip": "cable",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1000,8 +973,7 @@
       "ar": "كيرل بالكابل",
       "img": "cable-curl.gif",
       "equip": "cable",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1010,8 +982,7 @@
       "ar": "بريتشر كيرل بالكابل",
       "img": "machine-preacher-curl-alt-cablecurl.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1020,8 +991,7 @@
       "ar": "بايسبس بالبار",
       "img": "barbell-curl.gif",
       "equip": "barbell",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1030,8 +1000,7 @@
       "ar": "بريتشر كيرل على الجهاز",
       "img": "machine-preacher-curl.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33,
       "also_ids": [
         "cable-curl-alt-preachercurl"
@@ -1043,8 +1012,7 @@
       "ar": "دفع الحبل للترايسبس",
       "img": "rope-pushdown.gif",
       "equip": "cable",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33,
       "also_ids": [
         "rope-pushdown-day-4"
@@ -1056,8 +1024,7 @@
       "ar": "دفع بالبار",
       "img": "bar-pushdown-alt-ropepushdown.gif",
       "equip": "cable",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33,
       "also_ids": [
         "bar-pushdown-alt-ropepushdownd4"
@@ -1069,8 +1036,7 @@
       "ar": "تمديد الترايسبس من فوق",
       "img": "overhead-cable-extension.gif",
       "equip": "cable",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33,
       "also_ids": [
         "dumbbell-overhead-extension-alt-overheadtri"
@@ -1082,8 +1048,7 @@
       "ar": "هايل هامر بالحبل",
       "img": "rope-hammer-curl.gif",
       "equip": "cable",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33,
       "also_ids": [
         "rope-hammer-curl-day-2"
@@ -1095,8 +1060,7 @@
       "ar": "هامر كيرل بالدمبل",
       "img": "dumbbell-hammer-curl-alt-ropehammer.gif",
       "equip": "dumbbell",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33,
       "also_ids": [
         "dumbbell-hammer-curl-alt-ropehammercurl"
@@ -1108,8 +1072,7 @@
       "ar": "كيرل رسغ بالكابل",
       "img": "cable-wrist-curl.gif",
       "equip": "cable",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1118,8 +1081,7 @@
       "ar": "كيرل رسغ عكسي بالكابل",
       "img": "cable-reverse-wrist-curl.gif",
       "equip": "cable",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1128,8 +1090,7 @@
       "ar": "برونيشن بالدمبلة",
       "img": "",
       "equip": "dumbbell",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1138,8 +1099,7 @@
       "ar": "سوبينيشن بالدمبلة",
       "img": "",
       "equip": "dumbbell",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1148,8 +1108,7 @@
       "ar": "دفع الأرجل (ليج برس)",
       "img": "leg-press.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1158,8 +1117,7 @@
       "ar": "دفع الأرجل المائل (ليج برس ٤٥)",
       "img": "incline-leg-press.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1169,7 +1127,6 @@
       "img": "",
       "equip": "machine",
       "sets": 3,
-      "reps": "6-12",
       "set_seconds": 27
     },
     {
@@ -1178,8 +1135,7 @@
       "ar": "هاك سكوات",
       "img": "hack-squat-alt-legpress.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1188,8 +1144,7 @@
       "ar": "تمديد الأرجل",
       "img": "leg-extension.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1198,8 +1153,7 @@
       "ar": "سكوات كامل الحركة",
       "img": "light-full-range-squat-alt-legextension.gif",
       "equip": "bodyweight",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1208,8 +1162,7 @@
       "ar": "ثني الأرجل جالس",
       "img": "seated-leg-curl.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1218,8 +1171,7 @@
       "ar": "ثني الأرجل مستلقي",
       "img": "lying-leg-curl-alt-seatedlegcurl.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1228,8 +1180,7 @@
       "ar": "رفعة ميتة برجل مستقيمة",
       "img": "stiff-leg-deadlift.gif",
       "equip": "barbell",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1238,8 +1189,7 @@
       "ar": "هب ثرست على الجهاز",
       "img": "hip-thrust-machine.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33,
       "also_ids": [
         "barbell-hip-thrust-alt-hipthrustm"
@@ -1251,8 +1201,7 @@
       "ar": "جهاز فتح الفخذ",
       "img": "abductor-machine.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1261,8 +1210,7 @@
       "ar": "مشي جانبي بالاستيك",
       "img": "band-lateral-walk-alt-abductor.gif",
       "equip": "bodyweight",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1271,8 +1219,7 @@
       "ar": "جهاز ضم الفخذ",
       "img": "adductor-machine.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1281,8 +1228,7 @@
       "ar": "سومو سكوات",
       "img": "sumo-squat-alt-adductor.gif",
       "equip": "dumbbell",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1291,8 +1237,7 @@
       "ar": "رفع الأرجل معلّق",
       "img": "hanging-leg-raise.gif",
       "equip": "bodyweight",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1301,8 +1246,7 @@
       "ar": "رف السمانة واقف",
       "img": "standing-calf-raise.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1311,8 +1255,7 @@
       "ar": "رف السمانة على الليج برس",
       "img": "leg-press-calf-raise-alt-calfraise.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1321,8 +1264,7 @@
       "ar": "رفع السمانة قاعد",
       "img": "seated-calf-raise.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1331,8 +1273,7 @@
       "ar": "رفع السمانة عكسي",
       "img": "",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1341,8 +1282,7 @@
       "ar": "دوران الورك للخارج بالكابل",
       "img": "",
       "equip": "cable",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1351,8 +1291,7 @@
       "ar": "كرانش بالكابل",
       "img": "cable-crunch.gif",
       "equip": "cable",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1361,8 +1300,7 @@
       "ar": "كرانش على الجهاز",
       "img": "machine-crunch-alt-cablecrunch.gif",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1381,8 +1319,7 @@
       "ar": "دد بج",
       "img": "dead-bug-alt-plank.gif",
       "equip": "bodyweight",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1401,8 +1338,7 @@
       "ar": "لف الجذع قاعد بالكابل",
       "img": "",
       "equip": "cable",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1421,8 +1357,7 @@
       "ar": "ميل جانبي بالدمبلة",
       "img": "dumbbell-side-bend.gif",
       "equip": "dumbbell",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1431,8 +1366,7 @@
       "ar": "ثني الرقبة على الجهاز",
       "img": "",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     },
     {
@@ -1441,8 +1375,7 @@
       "ar": "تمدد الرقبة على الجهاز",
       "img": "",
       "equip": "machine",
-      "sets": 4,
-      "reps": "10-12",
+      "sets": 3,
       "set_seconds": 33
     }
   ]
