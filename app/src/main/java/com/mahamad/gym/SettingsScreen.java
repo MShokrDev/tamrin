@@ -196,7 +196,7 @@ public final class SettingsScreen {
     }
 
     /** The leads he can choose, in minutes; 0 is "at its time". */
-    private static final int[] LEAD_CHOICES = {0, 5, 10, 15, 30, 60};
+    private static final int[] LEAD_CHOICES = {0, 1, 10, 15, 30, 60};
 
     private static String[] leadOptions(Activity activity) {
         String[] labels = new String[LEAD_CHOICES.length];
