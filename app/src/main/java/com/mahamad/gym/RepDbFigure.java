@@ -60,8 +60,11 @@ public final class RepDbFigure {
         // entry already uses: one asset, two entries, and no exercise left without one.
         IDS.put("machine-preacher-curl", "machine-preacher-curl");
         IDS.put("barbell-curl", "barbell-curl");
-        IDS.put("rope-pushdown", "tricep-pushdown");
-        IDS.put("bar-pushdown-alt-ropepushdown", "v-bar-tricep-pushdown");
+        // The dataset files were crossed here: tricep-pushdown draws a single straight
+        // bar and v-bar-tricep-pushdown draws the two-handled rope, so each exercise
+        // takes the attachment it actually uses.
+        IDS.put("rope-pushdown", "v-bar-tricep-pushdown");
+        IDS.put("bar-pushdown-alt-ropepushdown", "tricep-pushdown");
         IDS.put("overhead-cable-extension", "cable-overhead-tricep-extension");
         IDS.put("rope-hammer-curl", "cable-hammer-curl");
         IDS.put("dumbbell-hammer-curl-alt-ropehammer", "hammer-curl");
