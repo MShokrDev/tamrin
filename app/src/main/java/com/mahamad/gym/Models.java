@@ -121,8 +121,30 @@ public final class Models {
         /** Whether the set ring makes its tone. On unless he turns it off. */
         public boolean sound = true;
 
-        /** How long before a plan the reminder comes, in minutes; 0 means at its time. */
+        /** How long before a plan the reminder comes, in minutes. */
         public static final int DEFAULT_LEAD_MINUTES = 15;
+
+        /** The leads he can pick, in minutes before the plan: the only three offered. */
+        public static final int[] LEAD_CHOICES = {15, 30, 60};
+
+        /**
+         * The allowed lead nearest to a stored one. A plan saved when «في الموعد» or ten
+         * minutes was still offered keeps a reminder instead of losing one: anything
+         * below the shortest allowed lead becomes that lead, and a value between two
+         * allowed ones takes the nearer, the longer one on a tie.
+         */
+        public static int nearestLead(int minutes) {
+            int best = LEAD_CHOICES[0];
+            int bestDistance = Math.abs(minutes - best);
+            for (int choice : LEAD_CHOICES) {
+                int distance = Math.abs(minutes - choice);
+                if (distance < bestDistance) {
+                    best = choice;
+                    bestDistance = distance;
+                }
+            }
+            return best;
+        }
 
         /** Check for a new build by itself, every few hours. */
         public static final String UPDATE_AUTO = "auto";
