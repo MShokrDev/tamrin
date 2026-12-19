@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The app's mark, drawn as a vector for the adaptive icon: the barbell over the bracket,
+  the same shapes and the same proportions as the icon that shipped as a bitmap. It sits
+  inside the 72dp safe zone, so no launcher mask can clip it.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#F2F5F9"
+        android:pathData="M31.00,38.67 L33.99,38.67 L33.99,46.15 L31.00,46.15 Z M74.01,38.67 L77.00,38.67 L77.00,46.15 L74.01,46.15 Z M33.99,41.28 L74.01,41.28 L74.01,44.28 L33.99,44.28 Z M42.97,55.50 L64.66,55.50 L64.66,56.62 L42.97,56.62 Z M41.85,56.62 L66.15,56.62 L66.15,58.49 L41.85,58.49 Z M41.85,58.49 L44.84,58.49 L44.84,69.33 L41.85,69.33 Z M63.16,58.49 L66.15,58.49 L66.15,69.33 L63.16,69.33 Z" />
+</vector>
