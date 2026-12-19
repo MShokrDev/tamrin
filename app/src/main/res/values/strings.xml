@@ -120,7 +120,6 @@
     <string name="plan_start_now">ابدأ</string>
     <string name="plan_replay">إعادة تشغيل الرسم</string>
     <string name="settings_lead">وقت التنبيه</string>
-    <string name="lead_exact">في الموعد تمامًا</string>
     <string name="lead_minutes">قبل الموعد بـ %1$s</string>
     <string name="settings_gym_code">كود الجيم</string>
     <string name="settings_note_figure">شكل صورة التمرين في المكتبة</string>
