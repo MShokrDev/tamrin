@@ -567,7 +567,10 @@ public final class DataStore {
         try {
             JSONObject object = new JSONObject(json);
             result.figureMode = object.optString("figure", Models.Settings.FIGURE_IMAGES);
-            result.leadMinutes = object.optInt("lead", Models.Settings.DEFAULT_LEAD_MINUTES);
+            // A lead saved before the sheet was cut to three still has to remind him, so
+            // it is read as the nearest of the three the sheet now offers.
+            result.leadMinutes = Models.Settings.nearestLead(
+                    object.optInt("lead", Models.Settings.DEFAULT_LEAD_MINUTES));
             result.sound = object.optBoolean("sound", true);
             result.dataVersion = object.optInt("dataVersion", 0);
             result.updateMode = object.optString("updateMode", Models.Settings.UPDATE_AUTO);
