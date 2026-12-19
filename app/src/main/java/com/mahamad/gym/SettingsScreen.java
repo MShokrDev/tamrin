@@ -97,7 +97,8 @@ public final class SettingsScreen {
                                 ArabicText.format(activity, R.string.settings_lead),
                                 leadOptions(activity), new ChoiceDialog.Listener() {
                                     @Override public void onChoice(int index) {
-                                        data.settings().leadMinutes = LEAD_CHOICES[index];
+                                        data.settings().leadMinutes =
+                                                Models.Settings.LEAD_CHOICES[index];
                                         data.saveSettings();
                                         PlanAlarms.syncAll(activity, data.plans());
                                         navigation.openTab(Navigation.TAB_ACCOUNT);
@@ -195,19 +196,15 @@ public final class SettingsScreen {
         return row;
     }
 
-    /** The leads he can choose, in minutes; 0 is "at its time". */
-    private static final int[] LEAD_CHOICES = {0, 1, 10, 15, 30, 60};
-
     private static String[] leadOptions(Activity activity) {
-        String[] labels = new String[LEAD_CHOICES.length];
-        for (int i = 0; i < LEAD_CHOICES.length; i++) labels[i] = leadLabel(activity, LEAD_CHOICES[i]);
+        int[] choices = Models.Settings.LEAD_CHOICES;
+        String[] labels = new String[choices.length];
+        for (int i = 0; i < choices.length; i++) labels[i] = leadLabel(activity, choices[i]);
         return labels;
     }
 
     private static String leadLabel(Activity activity, int minutes) {
-        return minutes <= 0
-                ? ArabicText.format(activity, R.string.lead_exact).toString()
-                : ArabicText.lead(activity, minutes);
+        return ArabicText.lead(activity, minutes);
     }
 
     /** With a picture already set he can change it or take it away. */
