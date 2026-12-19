@@ -98,6 +98,16 @@ public final class RepDbFigure {
         // same name; each is the closest movement the dataset has for the same muscle.
         IDS.put("adductor-machine", "hip-adduction");
         IDS.put("cable-hip-external-rotation", "banded-clamshell");
+        // The eight the dataset never had. These are drawn for this app, not dataset
+        // art, and each is filed under the exercise's own id.
+        IDS.put("prone-y-raise", "prone-y-raise");
+        IDS.put("cable-internal-rotation", "cable-internal-rotation");
+        IDS.put("dumbbell-pronation", "dumbbell-pronation");
+        IDS.put("dumbbell-supination", "dumbbell-supination");
+        IDS.put("leg-press-calf-raise-alt-calfraise", "leg-press-calf-raise-alt-calfraise");
+        IDS.put("abdominal-vacuum", "abdominal-vacuum");
+        IDS.put("machine-neck-flexion", "machine-neck-flexion");
+        IDS.put("machine-neck-extension", "machine-neck-extension");
     }
 
     private RepDbFigure() {}
