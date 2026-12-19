@@ -350,6 +350,18 @@ public class AppTest {
         return decor;
     }
 
+    /** The tappable choices in a dialog, in the order they are shown. */
+    private java.util.List<String> dialogOptions(Dialog dialog) {
+        java.util.List<String> options = new java.util.ArrayList<>();
+        for (View view : all(dialogRoot(dialog))) {
+            if (view instanceof TextView && view.isClickable()) {
+                CharSequence text = ((TextView) view).getText();
+                if (text != null && text.length() > 0) options.add(text.toString());
+            }
+        }
+        return options;
+    }
+
     private void clickInDialog(Dialog dialog, String label) {
         clickIn(dialogRoot(dialog), label);
     }
@@ -3486,21 +3498,55 @@ public class AppTest {
                 ArabicText.minutesPhrase(activity, 2, true));
     }
 
-    /** The reminder-times sheet counts its minutes the way Arabic counts them. */
+    /** The reminder-times sheet offers three leads, and counts its minutes correctly. */
     @Test public void theReminderTimesSheetCountsItsMinutesCorrectly() throws Exception {
         launch();
         clickNav("الإعدادات");
         click("وقت التنبيه");
+        java.util.List<String> options = dialogOptions(latestDialog());
+        assertEquals("the sheet does not offer three leads: " + options, 3, options.size());
+        assertEquals("fifteen minutes is not the first lead", "قبل الموعد بـ "
+                + ArabicText.digits(15) + " دقيقة", options.get(0));
+        assertEquals("thirty minutes is not the second lead", "قبل الموعد بـ "
+                + ArabicText.digits(30) + " دقيقة", options.get(1));
+        assertEquals("sixty minutes is not the third lead", "قبل الموعد بـ "
+                + ArabicText.digits(60) + " دقيقة", options.get(2));
         String sheet = dumpText(dialogRoot(latestDialog()));
-        assertTrue("one minute is not written as one: " + sheet,
+        assertFalse("an at-its-time choice is still offered: " + sheet,
+                sheet.contains("في الموعد"));
+        assertFalse("a ten-minute choice is still offered: " + sheet,
+                sheet.contains(ArabicText.digits(10)));
+        assertFalse("a one-minute choice is still offered: " + sheet,
                 sheet.contains("قبل الموعد بـ دقيقة"));
-        assertFalse("a five-minute choice appeared in place of the one-minute one: " + sheet,
-                sheet.contains("قبل الموعد بـ " + ArabicText.digits(5)));
-        assertTrue("ten minutes is not written as a few: " + sheet,
-                sheet.contains("قبل الموعد بـ " + ArabicText.digits(10) + " دقائق"));
-        assertFalse("a minute count still takes the singular where it should not: " + sheet,
-                sheet.contains(ArabicText.digits(10) + " دقيقة"));
         shotDialog(latestDialog(), "A4-lead-sheet");
+    }
+
+    /**
+     * A lead saved before the sheet was cut to three still reminds him: it reads as the
+     * nearest of the three, the row shows that one, and the alarm is set from it.
+     */
+    @Test public void anOldLeadThatIsNoLongerOfferedBecomesTheNearestOne() throws Exception {
+        writeDataFile("settings.json", "{\"lead\": 10}");
+        writePlansFile(planJson("plan-1", "خطة ١", "sun", 19, 30, "plank"));
+        Shadows.shadowOf(RuntimeEnvironment.getApplication())
+                .grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
+        launch();
+        clickNav("الإعدادات");
+        assertNotNull("the row does not show the lead it settled on",
+                textContains(screen(), "قبل الموعد بـ " + ArabicText.digits(15) + " دقيقة"));
+        DataStore data = new DataStore(activity);
+        assertEquals("the stored lead did not settle on the nearest allowed one",
+                15, data.settings().leadMinutes);
+        ShadowAlarmManager alarms = Shadows.shadowOf(
+                (AlarmManager) activity.getSystemService(Context.ALARM_SERVICE));
+        ShadowAlarmManager.ScheduledAlarm alarm = alarms.getNextScheduledAlarm();
+        assertNotNull("the plan lost its reminder", alarm);
+        assertEquals("the alarm does not use the lead the row shows",
+                PlanTime.notifyAt(data.planById("plan-1"), System.currentTimeMillis(), 15)
+                        .getTimeInMillis(), alarm.triggerAtTime);
+        assertEquals("the lead the app would use for a new plan is not one of the three",
+                true, Models.Settings.nearestLead(Models.Settings.DEFAULT_LEAD_MINUTES)
+                        == Models.Settings.DEFAULT_LEAD_MINUTES);
     }
 
     /** The dataset id an exercise maps to, read the way the app reads it. */
