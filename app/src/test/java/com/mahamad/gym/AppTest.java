@@ -567,8 +567,8 @@ public class AppTest {
                 + " drawings=" + drawings + "/" + total + " repdb=" + repdb + "/" + total);
         System.out.println("no gif: " + noGif);
         System.out.println("no code drawing: " + noDrawing);
-        // eight exercises have no equivalent in the dataset: they show no picture at all
-        assertEquals("the RepDB coverage changed", 62, repdb);
+        // every exercise has a picture in this type: the dataset's, or one drawn for it
+        assertEquals("the RepDB coverage changed", total, repdb);
     }
 
     /** Every id in plan.json finds its exercise, through the muscle tree. */
@@ -1533,18 +1533,19 @@ public class AppTest {
         assertFalse("the tile still carries the missing marker", tile.hasMarker());
         shot("A1-repaired-picture");
 
-        // And the honest empty one, for the same exercise, in the RepDB type.
+        // And the same exercise in the RepDB type: 1.9.24 drew its picture, so it is
+        // no longer the empty one. Nothing in the map is left without art now.
         DataStore data = new DataStore(activity);
         data.settings().figureMode = Models.Settings.FIGURE_REPDB;
         data.saveSettings();
         launch();
         openExercise("شفط البطن");
-        AnimatedArtView empty = viewOfType(screen(), AnimatedArtView.class);
-        assertNotNull("the page has no picture tile", empty);
-        assertFalse("the RepDB type drew a picture for an exercise the dataset lacks",
-                empty.hasFigure());
-        assertTrue("the empty tile does not say why it is empty", empty.hasMarker());
-        shot("A2-repdb-empty");
+        AnimatedArtView drawn = viewOfType(screen(), AnimatedArtView.class);
+        assertNotNull("the page has no picture tile", drawn);
+        assertTrue("the RepDB type did not draw the picture 1.9.24 added",
+                drawn.hasFigure());
+        assertFalse("the tile still carries the missing marker", drawn.hasMarker());
+        shot("A2-repdb-vacuum-drawn");
     }
 
     /** One bundled asset as bytes, for a test that has to rebuild a file from it. */
@@ -2208,11 +2209,11 @@ public class AppTest {
         ShadowLooper.idleMainLooper(SetRingView.STEP_BEAT_MS + 200,
                 java.util.concurrent.TimeUnit.MILLISECONDS);
         layout();
-        assertNotNull("the workout did not move on to the exercise with no picture",
+        assertNotNull("the workout did not move on to the vacuum",
                 textContains(screen(), "شفط البطن"));
-        assertFalse("an exercise with no equivalent in the dataset kept a picture",
+        assertTrue("the vacuum lost the picture drawn for it",
                 RepDbFigure.has("abdominal-vacuum"));
-        shot("83-picture-missing");
+        shot("83-picture-vacuum");
     }
 
     /** Settings scrolled to the end shows «عن التطبيق», and About carries the credit. */
@@ -2276,7 +2277,7 @@ public class AppTest {
         shot("87-blank-images-mode");
     }
 
-    /** The remapped RepDB picture, and a blanked one, in the RepDB visual type itself. */
+    /** The remapped RepDB picture, and one of the eight drawn for the app, in style 3. */
     @Test public void theRepDbPicturesAreTheCorrectedOnes() throws Exception {
         Calendar now = Calendar.getInstance();
         writeDataFile("settings.json", "{\"figure\": \"repdb\"}");
@@ -2302,9 +2303,11 @@ public class AppTest {
                 java.util.concurrent.TimeUnit.MILLISECONDS);
         layout();
         assertNotNull("the workout did not move on", textContains(screen(), "شفط البطن"));
-        assertFalse("an exercise with no picture kept a RepDB picture",
+        assertTrue("the drawn picture for the vacuum is not in the map",
                 RepDbFigure.has("abdominal-vacuum"));
-        shot("90-blank-repdb-mode");
+        assertNotNull("the vacuum drew no picture in style 3",
+                Figures.forExercise(data, data.exerciseById("abdominal-vacuum"), 300));
+        shot("90-vacuum-repdb-mode");
     }
 
     /** Every exercise names a picture, and that picture is really in the app. */
@@ -3413,8 +3416,8 @@ public class AppTest {
     }
 
     /**
-     * The RepDB visual: every exercise it covers has its picture in the app, the ones
-     * it does not cover still draw something, and the credit is on screen.
+     * The RepDB visual covers every exercise in the catalogue: each one has its picture
+     * bundled, and the credit is on screen.
      */
     @Test public void theRepDbVisualCoversMostOfTheLibraryAndFallsBackCleanly() throws Exception {
         launch();
@@ -3433,8 +3436,9 @@ public class AppTest {
                 fallback++;
             }
         }
-        assertEquals("the number of covered exercises changed", 62, covered);
-        assertEquals("the exercises without a picture changed", 8, fallback);
+        assertEquals("an exercise is still without a picture", 0, fallback);
+        assertEquals("the number of covered exercises changed",
+                data.exercises().size(), covered);
         assertTrue("the second leg press machine is not the seated horizontal one",
                 "horizontal-leg-press".equals(datasetIdOf("leg-press")));
         assertTrue("single-leg press lost its own picture",
@@ -3457,12 +3461,17 @@ public class AppTest {
         assertNotNull("the part's exercises did not open", textView(screen(), "دفع الصدر على الجهاز"));
         DataStore data = new DataStore(activity);
         Models.Exercise covered = data.exerciseById("machine-chest-press");
-        Models.Exercise uncovered = data.exerciseById("prone-y-raise");
-        assertNull("an exercise with no picture drew another movement's picture",
-                Figures.forExercise(data, uncovered, 300));
         ExerciseFigure figure = Figures.forExercise(data, covered, 300);
         assertNotNull("an exercise with a picture did not draw", figure);
         assertEquals("the RepDB picture is not a still frame", 1, figure.frameCount());
+        // The eight drawn for the app draw in this type too, each its own picture.
+        for (String id : new String[]{"prone-y-raise", "cable-internal-rotation",
+                "dumbbell-pronation", "dumbbell-supination",
+                "leg-press-calf-raise-alt-calfraise", "abdominal-vacuum",
+                "machine-neck-flexion", "machine-neck-extension"}) {
+            assertNotNull("nothing draws for " + id,
+                    Figures.forExercise(data, data.exerciseById(id), 300));
+        }
         shot("78-repdb-library");
     }
 
@@ -3547,6 +3556,38 @@ public class AppTest {
         assertEquals("the lead the app would use for a new plan is not one of the three",
                 true, Models.Settings.nearestLead(Models.Settings.DEFAULT_LEAD_MINUTES)
                         == Models.Settings.DEFAULT_LEAD_MINUTES);
+    }
+
+    /**
+     * The eight pictures drawn for the app, on the library pages they belong to, in the
+     * RepDB visual: none of those rows is an empty tile any more.
+     */
+    @Test public void theEightDrawnPicturesShowInTheStyleThreeLibrary() throws Exception {
+        writeDataFile("settings.json", "{\"figure\": \"repdb\"}");
+        launch();
+        String[][] places = {
+                {"الظهر", "الترابيس السفلي", "prone-y-raise", "A5-repdb-prone-y-raise"},
+                {"الأكتاف", "تحت الكتفية", "cable-internal-rotation",
+                        "A5-repdb-cable-internal-rotation"},
+                {"الدراعات", "البرونيشن", "dumbbell-pronation", "A5-repdb-dumbbell-pronation"},
+                {"الدراعات", "السوبينيشن", "dumbbell-supination", "A5-repdb-dumbbell-supination"},
+                {"الأرجل", "السمانة", "leg-press-calf-raise-alt-calfraise",
+                        "A5-repdb-leg-press-calf-raise"},
+                {"البطن", "المستعرضة", "abdominal-vacuum", "A5-repdb-abdominal-vacuum"},
+                {"الرقبة", "الرقبة الأمامية", "machine-neck-flexion", "A5-repdb-neck-flexion"},
+                {"الرقبة", "الرقبة الخلفية", "machine-neck-extension",
+                        "A5-repdb-neck-extension"},
+        };
+        DataStore data = new DataStore(activity);
+        for (String[] place : places) {
+            clickNav("التمارين");
+            click(place[0]);
+            click(place[1]);
+            assertNotNull("the part did not open: " + place[1], textView(screen(), place[1]));
+            assertNotNull("the exercise is not on its part's page: " + place[2],
+                    textContains(screen(), data.exerciseById(place[2]).arabicName));
+            shot(place[3]);
+        }
     }
 
     /** The dataset id an exercise maps to, read the way the app reads it. */
